@@ -16,12 +16,12 @@ const MOMENTOS = [
   { f: 0.14, cielo: ['#8cb8dc', '#f6dca8'], hemi: ['#f6f0e4', '#948a5c', 1.4],  sol: '#ffe6b8', nube: '#fbeedc' },   // tarde
   { f: 0.20, cielo: ['#8e9cc8', '#f7c894'], hemi: ['#ffe2c4', '#7f7260', 1.25], sol: '#ffc07a', nube: '#fcdcbc' },   // tarde dorada
   { f: 0.25, cielo: ['#6f6aa4', '#f1a877'], hemi: ['#ffd2b8', '#5f5470', 1.05], sol: '#ff9258', nube: '#f5b89a' },   // atardecer
-  { f: 0.30, cielo: ['#3b3d7c', '#c48a92'], hemi: ['#b4a4d4', '#3a3452', 0.8],  sol: '#ff8a64', nube: '#9c8db4' },   // crepúsculo
-  { f: 0.37, cielo: ['#161c3e', '#34366a'], hemi: ['#6a7cc4', '#1a1c30', 0.55], sol: '#ffffff', nube: '#646a90' },   // anochecer
-  { f: 0.43, cielo: ['#0f1530', '#2b2e5a'], hemi: ['#6076c0', '#161828', 0.5],  sol: '#ffffff', nube: '#5d6388' },   // noche
-  { f: 0.57, cielo: ['#0f1530', '#2b2e5a'], hemi: ['#6076c0', '#161828', 0.5],  sol: '#ffffff', nube: '#5d6388' },   // noche
-  { f: 0.64, cielo: ['#1c2250', '#4a4270'], hemi: ['#7a82c4', '#1e1e34', 0.58], sol: '#ffffff', nube: '#6e6c96' },   // antes del alba
-  { f: 0.70, cielo: ['#43457e', '#d0969a'], hemi: ['#b8a8d4', '#3c3654', 0.82], sol: '#ff9a74', nube: '#a894b6' },   // alba
+  { f: 0.30, cielo: ['#3b3d7c', '#c48a92'], hemi: ['#b4a4d4', '#3a3452', 0.8],  sol: '#ff8a64', nube: '#b9aed0' },   // crepúsculo
+  { f: 0.37, cielo: ['#161c3e', '#34366a'], hemi: ['#6a7cc4', '#1a1c30', 0.55], sol: '#ffffff', nube: '#9aa3cc' },   // anochecer
+  { f: 0.43, cielo: ['#0f1530', '#2b2e5a'], hemi: ['#6076c0', '#161828', 0.5],  sol: '#ffffff', nube: '#939cc8' },   // noche
+  { f: 0.57, cielo: ['#0f1530', '#2b2e5a'], hemi: ['#6076c0', '#161828', 0.5],  sol: '#ffffff', nube: '#939cc8' },   // noche
+  { f: 0.64, cielo: ['#1c2250', '#4a4270'], hemi: ['#7a82c4', '#1e1e34', 0.58], sol: '#ffffff', nube: '#a09fca' },   // antes del alba
+  { f: 0.70, cielo: ['#43457e', '#d0969a'], hemi: ['#b8a8d4', '#3c3654', 0.82], sol: '#ff9a74', nube: '#c4b2d2' },   // alba
   { f: 0.75, cielo: ['#7f80b4', '#f5b88c'], hemi: ['#ffd8c4', '#655a6c', 1.08], sol: '#ffa46a', nube: '#f7c4a6' },   // amanecer
   { f: 0.82, cielo: ['#8ab4da', '#f7d8ac'], hemi: ['#fff0dc', '#8a805c', 1.3],  sol: '#ffdca8', nube: '#fbead6' },   // mañana
   { f: 1.00, cielo: ['#86bfe0', '#f3dfb4'], hemi: ['#eaf4ff', '#9a9460', 1.45], sol: '#fff3dc', nube: '#f7f3ec' },   // mediodía
@@ -54,4 +54,14 @@ export function luzDelDia(f, penumbra) {
     estrellas: suave(Math.max(0, Math.min(1, (0.38 - luz) / 0.3))),
     luz,
   };
+}
+
+/* EL CIELO ROJO (escenafinal.js, la escena de después del final): tiñe la luz del momento hacia un atardecer de película de máquinas.
+   k: 0 (nada) … 1 (todo). Solo cambia el color: el sol y la luna siguen donde estaban. */
+const ROJO = { cielo: ['#2a0a10', '#c8452c'], hemi: ['#ff9c7a', '#3a1418'], sol: '#ff5a3c', nube: '#8a3a34' };
+export function tenirRojo(L, k) {
+  if (!(k > 0)) return L;
+  return { ...L, cielo: [mezcla(L.cielo[0], ROJO.cielo[0], k), mezcla(L.cielo[1], ROJO.cielo[1], k)],
+    hemi: [mezcla(L.hemi[0], ROJO.hemi[0], k), mezcla(L.hemi[1], ROJO.hemi[1], k), L.hemi[2] * (1 - 0.2 * k)],
+    sol: { ...L.sol, color: mezcla(L.sol.color, ROJO.sol, k) }, nube: mezcla(L.nube, ROJO.nube, k), estrellas: L.estrellas * (1 - k) };
 }

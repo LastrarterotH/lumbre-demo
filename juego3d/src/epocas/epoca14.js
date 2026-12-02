@@ -278,7 +278,7 @@ export default {
         luzM.intensity = ve ? 1.0 + 0.25 * Math.sin(t * 8) : 0; brillo.material.opacity = 0.35 + 0.15 * Math.sin(t * 6);
         if (!ve) return;
         ch.userData.titilar(t);
-        tocable(x, z, { k: 'secreto', id: 'mitreo', x, y: z }, { rx: 22, ry: 16, dy: 12 });
+        secretoALaVista('mitreo'); tocable(x, z, { k: 'secreto', id: 'mitreo', x, y: z }, { rx: 22, ry: 16, dy: 12 });
       };
     })();
 

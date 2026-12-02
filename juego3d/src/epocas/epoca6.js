@@ -226,7 +226,7 @@ export default {
         if (!ve) return;
         ch.userData.titilar(t); ci.userData.llama.scale.set(1, 1 + 0.3 * Math.sin(t * 13), 1);
         ci.userData.tablilla.material.opacity = 0.75 + 0.25 * Math.sin(t * 1.7);
-        tocable(x, z, { k: 'secreto', id: 'ikhwan', x, y: z }, { rx: 24, ry: 15, dy: (h + 0.1) * Z2D });
+        secretoALaVista('ikhwan'); tocable(x, z, { k: 'secreto', id: 'ikhwan', x, y: z }, { rx: 24, ry: 15, dy: (h + 0.1) * Z2D });
       };
     })();
 

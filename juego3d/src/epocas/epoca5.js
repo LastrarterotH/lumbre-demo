@@ -159,7 +159,7 @@ export default {
         luzV.intensity = ve ? 1.3 + 0.35 * Math.sin(t * 7) * Math.sin(t * 2.3) : 0;
         if (!ve) return;
         ch.userData.titilar(t); horno.userData.llama.scale.set(1, 1 + 0.3 * Math.sin(t * 13), 1);
-        tocable(x + 0.08, z + 0.08, { k: 'secreto', id: 'hermes', x, y: z }, { rx: 20, ry: 13, dy: (h + 0.1) * Z2D });
+        secretoALaVista('hermes'); tocable(x + 0.08, z + 0.08, { k: 'secreto', id: 'hermes', x, y: z }, { rx: 20, ry: 13, dy: (h + 0.1) * Z2D });
       };
     })();
     function sincronizar(t, dt) {

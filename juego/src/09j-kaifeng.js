@@ -89,5 +89,5 @@ const ORDEN_MODOS_CH = ['memoria', 'asuntos', 'entender'];
    no podían presentarse: ⚖️ Li Qingzhao lo dice la primera vez. El talento y el origen (de la ciudad o de una aldea) los
    pone la regla al llegar, siempre iguales para el mismo número de llegada (el bot y el jugador ven lo mismo). */
 const CANDIDATOS_CH = ['Zhang Ji', 'Li Heng', 'Wang Shu', 'Chen Mu', 'Liu Gong', 'Zhao Qian', 'Sun Zhi', 'Zhou Bo', 'Wu Tan', 'Huang Lin',
-  'Lin Chu', 'Xu Guang', 'He Shen', 'Gao Ming', 'Lü Ning', 'Fan Yi', 'Cai Ru', 'Song Lian', 'Ma Yuan', 'Tang Jie', 'Han Du', 'Peng Shi'];
+  'Lin Chu', 'Xu Guang', 'He Run', 'Gao Ming', 'Lü Ning', 'Fan Yi', 'Cai Ru', 'Song Ping', 'Ma Yuan', 'Tang Jie', 'Han Du', 'Peng Shi'];
 const TALENTOS_CH = [0, 0.15, 0.15, 0, 0.3, 0.15, 0, 0.3, 0.15, 0];   // ★, ★★ y ★★★ (cuatro, cuatro y dos de cada diez), por el número de llegada

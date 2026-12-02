@@ -44,7 +44,7 @@ const OBRAS_AM = {
   cartilla: { n: 'una cartilla', ic: '🔤', comp: 25, pago: [60, 8], lectores: 2, saber: 6, rep: 0, cae: 0.08, pide: 65,
     dice: 'el abecedario y las primeras lecturas de la escuela del barrio: hace lectores' },
   mapa: { n: 'un mapa', ic: '🗺️', comp: 45, pago: [70, 9], lectores: 0, saber: 30, rep: 0.5, cae: 0.15, pide: 66,
-    dice: 'el mundo grabado en cobre e iluminado a mano: pocos lo compran, pero da renombre y saber' },
+    dice: 'el mundo grabado en cobre e iluminado a mano: su mercado se llena pronto, pero da renombre y saber' },
   orbis: { n: 'el Orbis Pictus', ic: '🖼️', comp: 35, pago: [90, 11], lectores: 4, saber: 20, rep: 0.25, cae: 0.06, pide: 68,
     dice: 'el mundo en imágenes para los niños: cada cosa con su dibujo y su nombre' }
 };

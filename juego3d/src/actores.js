@@ -10,13 +10,16 @@ import * as THREE from 'three';
 import { PAL, normalesDeTinta, materialTintaPiel } from './kit.js';
 import { mergeGeometries } from '../vendor/addons/BufferGeometryUtils.js';
 
+let GEO_BICORNIO = null;
 export const PIELES = ['#f2c9a0', '#dcae84', '#c08a60', '#9a6a45'];
 const ESCALA = { adulto: 0.88, nino: 0.64, anciana: 0.8 };
 
-/* opciones: { edad, piel (0-3), pelo: 'greñas'|'melena'|'revuelto'|'moño'|'corto'|'rapado'|'trenza'|'rizos'|'mechon'|'peluca', colorPelo,
-   barba, disco, ropa: 'tunica'|'corta'|'falda'|'traje'|'kaunakes', colorRopa, colorMechon, orla, torsoDesnudo, sinFlecos,
+/* opciones: { edad, piel (0-3), pelo: 'greñas'|'melena'|'revuelto'|'moño'|'corto'|'rapado'|'trenza'|'rizos'|'mechon'|'peluca'|'despeinado', colorPelo,
+   barba, nariz, disco, ropa: 'tunica'|'corta'|'falda'|'traje'|'kaunakes', colorRopa, colorMechon, orla, torsoDesnudo, sinFlecos,
    vincha, pluma, collar, usej (el collar ancho de Egipto), corona ('doble'|'nemes'), turbante (su color; cola: false sin la
-   cola que cae atrás), velo (su color), penacho (true o sus colores), tonsura (true | 'ancha'), capucha (su color), bonete (su color), pielHombro, chal, titulo, texto }
+   cola que cae atrás), velo (su color), penacho (true o sus colores), tonsura (true | 'ancha'), capucha (su color), bonete (su color), pielHombro, chal, titulo, texto;
+   de Florencia: cappuccio (su color; becchetto: false sin la cola), gorroAlto, toca, delantal, capa (sus colores);
+   de Yverdon 1810 (los mismos nombres que yverdon/comun.js vestir): sombrero ('copa'|'bicornio'|'ala'|'capota'|'armenio', con colorSombrero), faldones, cuello (sus colores), corbata, volante, cofia, talle (color) }
    LA PERSONA ES UNA SOLA MALLA CON ESQUELETO (2026-09-28): cada parte se pega a su hueso con el color
    horneado en los vértices, así que una persona son dos llamadas de dibujo (cuerpo y tinta) en vez de
    setenta. Las poses mueven huesos; el parpadeo escala el hueso de los ojos. */
@@ -92,6 +95,12 @@ export function crearPersona(K, o = {}) {
   }
   if (peinado === 'melena') parte(cabeza, K.capsula(0.13, 0.12, 0.7), pelo, [0, -0.05, -0.1], [1.25, 1, 0.7]);
   if (peinado === 'revuelto') [[0.1, 0.17, 0.02], [-0.09, 0.18, -0.03], [0.02, 0.21, -0.1]].forEach(q => parte(cabeza, K.esfera(0.075, 0.5), pelo, q));
+  if (peinado === 'despeinado') {                      // Pestalozzi en sus retratos: poca frente, el pelo canoso en todas direcciones, sin peinar
+    [[0.14, 0.15, 0.0], [-0.14, 0.15, 0.0], [0.0, 0.2, -0.05], [0.1, 0.19, -0.12], [-0.1, 0.19, -0.12], [0.17, 0.05, -0.08], [-0.17, 0.05, -0.08], [0.0, 0.1, -0.2]].forEach(q => parte(cabeza, K.esfera(0.07, 0.5), pelo, q));
+    [-1, 1].forEach(l => parte(cabeza, K.capsula(0.035, 0.14, 0.5), pelo, [l * 0.2, -0.08, -0.04], [1, 1, 0.9], [0, 0, l * 0.25]));
+    [-1, 1].forEach(l => parte(cabeza, K.cono(0.03, 0.14, 4), pelo, [l * 0.07, 0.27, -0.02], [1, 1, 1], [0.2, 0, -l * 0.7]));
+  }
+  if (o.nariz) parte(cabeza, K.cono(0.05, 0.14, 6), '#' + new THREE.Color(piel).lerp(new THREE.Color('#c8705a'), 0.22).getHexString(), [0, -0.03, 0.205], [1, 1, 1], [Math.PI / 2 + 0.25, 0, 0]);   // la nariz grande y larga
   if (peinado === 'moño') parte(cabeza, K.esfera(0.085, 0.55), pelo, [0, 0.14, -0.17]);
   if (peinado === 'trenza') { parte(cabeza, K.esfera(0.07, 0.5), pelo, [0, 0.05, -0.2]); parte(cabeza, K.capsula(0.045, 0.2, 0.5), pelo, [0, -0.12, -0.22], [1, 1, 0.9], [0.25, 0, 0]); }
   if (peinado === 'rizos') { [-1, 1].forEach(l => { for (let i = 0; i < 3; i++) parte(cabeza, K.esfera(0.058 - i * 0.006, 0.45), pelo, [l * 0.2, -0.02 - i * 0.075, -0.04]); }); parte(cabeza, K.capsula(0.12, 0.1, 0.6), pelo, [0, -0.06, -0.12], [1.3, 1, 0.7]); }   // los bucles laterales y el pelo recogido atrás (Enheduanna, en su disco)
@@ -137,6 +146,46 @@ export function crearPersona(K, o = {}) {
     if (o.alas) [-1, 1].forEach(l => parte(cabeza, K.caja(0.36, 0.014, 0.035), fu, [l * 0.33, 0.13, -0.15]));
   }
   if (o.panuelo) parte(cabeza, K.esfera(0.21, 0.7), o.panuelo, [0, 0.11, -0.05], [1.03, 0.7, 1.08], [-0.25, 0, 0]);   // el pañuelo blando de los letrados (el fujin), atado atrás
+  if (o.cappuccio) {                                   // FLORENCIA: el cappuccio de los ciudadanos: el mazzocchio (el rollo acolchado), la foggia (el paño de arriba, caído a un lado) y el becchetto (la cola que cae al hombro)
+    const cp = o.cappuccio, cpD = '#' + new THREE.Color(cp).multiplyScalar(0.8).getHexString();
+    parte(cabeza, K.toro(0.18, 0.062, Math.PI * 2, 0.55), cp, [0, 0.13, -0.02], [1, 1, 1], [Math.PI / 2 - 0.12, 0, 0]);
+    parte(cabeza, K.esfera(0.165, 0.7), cpD, [0.01, 0.2, -0.04], [1.05, 0.55, 1.0]);
+    parte(cabeza, K.esfera(0.08, 0.5), cp, [0.14, 0.22, 0.0], [1.15, 0.8, 1.1]);
+    if (o.becchetto !== false) parte(cabeza, K.capsula(0.036, 0.3, 0.5), cpD, [-0.18, -0.12, -0.07], [1.2, 1, 0.7], [0.15, 0, -0.18]);
+  }
+  if (o.gorroAlto) { parte(cabeza, K.cilindro(0.165, 0.19, 0.24, 12), o.gorroAlto, [0, 0.23, -0.02]); parte(cabeza, K.esfera(0.165, 0.6), o.gorroAlto, [0, 0.35, -0.02], [1, 0.42, 1]); }   // el gorro alto y redondo (el de Vittorino en la medalla de Pisanello)
+  if (o.toca) { parte(cabeza, K.toro(0.172, 0.042, Math.PI * 2, 0.5), o.toca, [0, -0.02, 0.1], [1, 1.12, 1]); parte(cabeza, K.esfera(0.13, 0.6), o.toca, [0, -0.2, 0.03], [1.25, 0.6, 1.05]); }   // la toca blanca de las monjas, que enmarca la cara y cubre el cuello
+  if (o.sombrero) {                                    // YVERDON 1810 (los mismos nombres que yverdon/comun.js `vestir`): el sombrero de copa, el bicornio, el de ala del campo o la capota
+    const sb = o.colorSombrero || '#2d2a2b';
+    if (o.sombrero === 'copa') {
+      parte(cabeza, K.cilindro(0.255, 0.255, 0.016, 16), sb, [0, 0.165, -0.02], [1, 1, 1.08], [-0.06, 0, 0]);
+      parte(cabeza, K.cilindro(0.192, 0.17, 0.28, 14), sb, [0, 0.305, -0.028], [1, 1, 1], [-0.06, 0, 0]);
+      parte(cabeza, K.cilindro(0.174, 0.174, 0.045, 14), '#4a3f38', [0, 0.2, -0.024], [1, 1, 1], [-0.06, 0, 0]);
+    } else if (o.sombrero === 'bicornio') {
+      if (!GEO_BICORNIO) { const sh = new THREE.Shape(); sh.moveTo(-0.34, 0); sh.quadraticCurveTo(-0.2, 0.05, -0.12, 0.2); sh.quadraticCurveTo(0, 0.26, 0.12, 0.2); sh.quadraticCurveTo(0.2, 0.05, 0.34, 0); sh.closePath(); GEO_BICORNIO = new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.012, bevelSegments: 1, curveSegments: 6 }); GEO_BICORNIO.translate(0, 0, -0.07); }
+      parte(cabeza, GEO_BICORNIO, sb, [0, 0.13, -0.02]);
+      parte(cabeza, K.cilindro(0.04, 0.04, 0.01, 10), '#a9473b', [0.14, 0.2, 0.09], [1, 1, 1], [Math.PI / 2, 0, 0]);   // la escarapela
+    } else if (o.sombrero === 'ala') {
+      parte(cabeza, K.cilindro(0.3, 0.3, 0.014, 16), '#5a4a3a', [0, 0.16, -0.02]);
+      parte(cabeza, K.cilindro(0.17, 0.18, 0.13, 14), '#5a4a3a', [0, 0.23, -0.02]);
+    } else if (o.sombrero === 'armenio') {            // el gorro de piel del traje armenio de Rousseau (Allan Ramsay, 1766): la banda de piel, abultada, y el fondo de tela (colorSombrero) que cae a un lado
+      parte(cabeza, K.cilindro(0.2, 0.215, 0.17, 14), '#4a3626', [0, 0.17, -0.02]);
+      parte(cabeza, K.toro(0.205, 0.04, Math.PI * 2, 0.5), '#5a4330', [0, 0.1, -0.02], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      parte(cabeza, K.esfera(0.19, 0.6), sb, [0.03, 0.3, -0.02], [1, 0.55, 1], [0, 0, -0.18]);
+    } else if (o.sombrero === 'capota') {
+      parte(cabeza, K.esfera(0.21, 0.7), '#efe3c4', [0, 0.07, -0.06], [1.06, 1.0, 1.08]);
+      parte(cabeza, K.toro(0.23, 0.035, Math.PI * 2, 0.5), '#efe3c4', [0, 0.09, 0.07], [1, 1, 1], [Math.PI / 2 - 0.35, 0, 0]);   // el ala que enmarca la cara
+      parte(cabeza, K.toro(0.2, 0.018, Math.PI * 2, 0.5), '#a9c4dc', [0, 0.0, 0.0], [1, 1, 1], [Math.PI / 2 - 0.3, 0, 0]);       // la cinta
+    }
+  }
+  if (o.cofia) parte(cabeza, K.esfera(0.214, 0.7), '#f4f0e6', [0, 0.06, -0.04], [1.05, 0.84, 1.05]);            // la cofia blanca
+  if (o.faldones) [-1, 1].forEach(l => parte(tronco, K.caja(0.15, 0.3, 0.03), o.faldones, [l * 0.075, -0.15, -0.175], [1, 1, 1], [0.16, 0, l * 0.04]));   // los faldones de la casaca, que caen atrás hasta la rodilla
+  if (o.cuello) parte(tronco, K.toro(0.12, 0.04, Math.PI * 2, 0.5), o.cuello, [0, 0.37, -0.02], [1, 1, 1], [Math.PI / 2 + 0.25, 0, 0]);            // el cuello alto de la casaca
+  if (o.corbata) parte(tronco, K.esfera(0.085, 0.5), '#f4f0e6', [0, 0.36, 0.1], [1, 0.7, 0.62]);                                                 // la corbata blanca anudada
+  if (o.volante) parte(tronco, K.toro(0.14, 0.035, Math.PI * 2, 0.5), '#f4f0e6', [0, 0.35, 0.02], [1, 1, 1], [Math.PI / 2 + 0.2, 0, 0]);           // el cuello abierto de volantes de los niños
+  if (o.talle) parte(tronco, K.toro(0.165, 0.022, Math.PI * 2, 0.5), o.talle, [0, 0.26, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);                        // la cinta bajo el pecho del vestido de talle alto
+  if (o.delantal) parte(tronco, K.caja(0.25, 0.36, 0.024), o.delantal, [0, 0.05, 0.2], [1, 1, 1], [-0.12, 0, 0]);   // el delantal de trabajo del taller
+  if (o.capa) { parte(tronco, K.caja(0.46, 0.62, 0.05), o.capa, [0, 0.0, -0.2], [1, 1, 1], [0.12, 0, 0]); parte(tronco, K.esfera(0.15, 0.6), o.capa, [0, 0.32, -0.04], [1.26, 0.52, 0.9]); }   // la capa que cae por la espalda (la de las dominicas, negra sobre el hábito blanco)
   const rubor = '#' + new THREE.Color(piel).lerp(new THREE.Color('#e27b5a'), 0.45).getHexString();
   [-1, 1].forEach(l => parte(cabeza, K.esfera(0.034, 0.35), rubor, [l * 0.12, -0.06, 0.165], [1, 0.6, 0.35]));
   const ojos = hueso(cabeza, 0, 0, 0);

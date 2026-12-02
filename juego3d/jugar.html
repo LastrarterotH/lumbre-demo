@@ -30,6 +30,64 @@
     border: 1px solid rgba(232, 165, 30, .85); background: rgba(253, 246, 228, .92); color: #3a3226;
     box-shadow: 0 0 0 3px rgba(232, 165, 30, .16), 0 4px 14px rgba(30, 60, 90, .18); animation: convite 1.8s ease-in-out infinite; }
   @keyframes convite { 50% { box-shadow: 0 0 0 6px rgba(232, 165, 30, .1), 0 4px 14px rgba(30, 60, 90, .18); } }
+  @media (min-width: 641px) and (min-height: 521px) { #ideas-fila { gap: 6px; } #ideas-fila .medallon { width: var(--md, 46px); height: var(--md, 46px); } }   /* ui3d.js reparte el alto entre los medallones que hay */
+  /* LAS IDEAS NO SE DESLIZAN (src/ideas3d.js, 2026-12-02): la columna o fila muestra los medallones que caben y junta los demás en el
+     "+N", que abre "Los pensadores". Sin desplazamiento ni desvanecido en los bordes: lo que no cabe ya no existe en la fila */
+  body.ui-3d #ideas-fila { overflow: visible; max-height: none; padding: 0; margin: 0; touch-action: manipulation; -webkit-mask-image: none; mask-image: none; }
+  body.ui-3d #ideas-fila .medallon-wrap.recogido { display: none !important; }
+  body.ui-3d #ideas-mas { box-sizing: content-box; flex: none; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center;
+    font: 800 13px/1 "Avenir Next", "Nunito", "Segoe UI", sans-serif; color: var(--texto); letter-spacing: -.3px; }
+  body.ui-3d #ideas-mas:focus-visible, body.ui-3d .pz-caja button:focus-visible { outline: 3px solid #2c6fb7; outline-offset: 2px; }
+  @media (min-width: 641px) and (min-height: 521px) {   /* la ficha flotante se abre hacia arriba desde el sexto medallón A LA VISTA */
+    body.ui-3d .medallon-wrap:nth-child(n+6) .tarjeta-pensador { top: -8px; bottom: auto; }
+    body.ui-3d .medallon-wrap.abre-arriba .tarjeta-pensador { top: auto; bottom: -8px; }
+  }
+  @media (max-height: 520px) and (min-width: 641px) {   /* celular de lado: la columna empieza bajo la línea del objetivo (la pisaba) */
+    body.ui-3d #ideas { top: max(80px, var(--techo-ideas, 0px)); }   /* --techo-ideas: ideas3d.js, bajo la última línea del objetivo (a veces son dos) */
+  }
+  @media (max-height: 520px) and (min-width: 641px) and (max-width: 700px) {   /* de lado y angosto: los materiales van a lo ancho, la fila va bajo el objetivo */
+    body.ui-3d #ideas { top: max(112px, var(--techo-ideas, 0px)); }
+  }
+  /* la tarjeta "Los pensadores": todas las caras en una grilla, sin desplazamiento */
+  #pensadores { position: fixed; inset: 0; z-index: 104; display: none; align-items: center; justify-content: center; pointer-events: auto; font-family: -apple-system, "Segoe UI", sans-serif;
+    background: rgba(14, 20, 38, .38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #pensadores .pz-caja { box-sizing: border-box; max-width: calc(100vw - 20px); padding: 8px 12px 10px; border-radius: 16px;
+    background: rgba(253, 248, 236, .97); border: 1px solid var(--linea); box-shadow: 0 16px 44px rgba(20, 30, 60, .35); color: var(--texto); }
+  #pensadores .pz-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 36px; margin-bottom: 2px; }
+  #pensadores h2 { margin: 0; font: 800 15px/1.2 "Avenir Next", "Nunito", "Segoe UI", sans-serif; letter-spacing: .3px; }
+  #pensadores .pz-cerrar { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linea); background: rgba(255, 255, 255, .7);
+    color: var(--texto); font-size: 15px; cursor: pointer; padding: 0; }
+  #pensadores .pz-grilla { display: grid; grid-template-columns: repeat(var(--pz-cols, 6), minmax(0, 1fr)); gap: 4px; }
+  #pensadores .pz-cara { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 3px; margin: 0;
+    border: 1px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, .5); color: var(--texto); cursor: pointer; font: inherit; text-align: center; }
+  #pensadores .pz-cara:hover { background: rgba(255, 255, 255, .95); border-color: var(--linea); }
+  #pensadores .pz-medallon { flex: none; display: block; width: var(--pz-cara, 48px); height: var(--pz-cara, 48px); border-radius: 50%; overflow: hidden;
+    border: 2px solid rgba(58, 50, 38, .18); background: var(--vidrio); }
+  #pensadores .pz-medallon canvas { width: 100%; height: 100%; display: block; }
+  #pensadores .adoptado .pz-medallon { border-color: var(--verde); }
+  #pensadores .pendiente { background: rgba(253, 236, 196, .9); border-color: rgba(232, 165, 30, .7); }
+  #pensadores .pendiente .pz-medallon { border-color: var(--dorado); animation: pz-aro 1.2s ease-in-out infinite; }
+  @keyframes pz-aro { 0%, 100% { box-shadow: 0 0 0 2px rgba(232, 165, 30, .45); } 50% { box-shadow: 0 0 0 5px rgba(232, 165, 30, .2), 0 0 14px rgba(232, 165, 30, .55); } }
+  #pensadores .abierto .pz-medallon { box-shadow: 0 0 0 3px rgba(232, 165, 30, .5); }
+  #pensadores .pz-txt { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; max-width: 100%; }
+  #pensadores .pz-nom { display: block; max-width: 100%; font-size: 11.5px; font-weight: 800; line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  #pensadores .pz-sub { display: block; max-width: 100%; font-size: 10.5px; line-height: 1.15; color: #6d6150; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  #pensadores .pz-lugar, #pensadores .pz-anios { display: block; }
+  #pensadores .pz-punto { display: none; }
+  /* la celda de lado (la elige ideas3d.js cuando deja la cara más grande, sobre todo en el celular vertical) */
+  #pensadores .pz-grilla.lado .pz-cara { flex-direction: row; align-items: center; gap: 7px; padding: 3px 6px 3px 3px; text-align: left; }
+  #pensadores .pz-grilla.lado .pz-txt { align-items: flex-start; flex: 1 1 auto; }
+  #pensadores .pz-grilla.lado .pz-lugar, #pensadores .pz-grilla.lado .pz-anios { display: inline; }
+  #pensadores .pz-grilla.lado .pz-punto { display: inline; }
+  #pensadores .pz-grilla.lado .pz-anios { white-space: nowrap; }
+  #pensadores .pz-grilla.breve .pz-sub.con-lugar .pz-anios, #pensadores .pz-grilla.breve .pz-sub.con-lugar .pz-punto { display: none; }   /* sin sitio: solo el lugar */   /* si no cabe, ideas3d.js lo nota y elige otra grilla */
+  #pensadores .pz-aviso { display: block; font-size: 10.5px; font-weight: 800; line-height: 1.15; color: #8a5a08; }
+  @media (prefers-reduced-motion: reduce) { #pensadores .pendiente .pz-medallon { animation: none; box-shadow: 0 0 0 4px rgba(232, 165, 30, .5); } }
+  /* la línea del objetivo es clara: sobre una nube del cielo 3D no se leía (juego de los agentes) */
+  body.ui-3d .title #progreso, body.ui-3d .title #era-chip { text-shadow: 0 1px 2px rgba(14, 20, 38, .85), 0 0 8px rgba(14, 20, 38, .6);
+    /* y una mancha suave detrás (como la del título del cruce en frontera.js): de día, sobre cielo claro, blanco sobre celeste no se leía (validación 2026-11-15) */
+    background: linear-gradient(90deg, rgba(18, 26, 46, .46), rgba(18, 26, 46, .3) 65%, rgba(18, 26, 46, 0)); border-radius: 9px; padding: 3px 18px 3px 9px; margin-left: -9px; box-sizing: border-box; }
+  body.ui-3d .title #progreso { color: rgba(255, 255, 255, .95); } body.ui-3d .title #progreso .ok { color: rgba(255, 255, 255, .78); } body.ui-3d .title #progreso .meta { color: rgba(255, 255, 255, .85); }
   .ancla.progreso i { display: block; height: 5px; margin-top: 4px; border-radius: 3px; background: linear-gradient(90deg, #e4b04a var(--p), rgba(58, 50, 38, .15) var(--p)); }
   .golpe { animation: golpe .45s ease-out; }
   @keyframes golpe { 30% { transform: scale(1.3); } 100% { transform: scale(1); } }
@@ -62,7 +120,7 @@
      arriba a la derecha, a la altura de Las Ideas (×1 ×5 ⋯): el borde inferior pierde una fila y el mundo la gana. */
   @media (max-width: 640px) and (orientation: portrait) {
     body.ui-3d #toasts .toast:not(.abierta) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body.ui-3d #dev { position: fixed; top: calc(112px + env(safe-area-inset-top)); right: 8px; z-index: 95; flex-wrap: wrap; justify-content: flex-end; max-width: 190px; gap: 5px; padding: 5px; border-radius: 12px; }
+    body.ui-3d #dev { position: fixed; top: calc(112px + var(--rec-extra, 0px) + env(safe-area-inset-top)); right: 8px; z-index: 95; flex-wrap: wrap; justify-content: flex-end; max-width: 190px; gap: 5px; padding: 5px; border-radius: 12px; }
     body.ui-3d #dev > :not([data-warp]):not(#b-mas) { display: none; }
     body.ui-3d #dev.abierto > button:not(#importar-archivo) { display: inline-flex; align-items: center; justify-content: center; }
     body.ui-3d #b-mas { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
@@ -72,12 +130,13 @@
     body.ui-3d #chip-porvenir { display: none !important; }
     body.ui-3d #dock .chip { padding-left: 8px; padding-right: 8px; font-size: 12.5px; }
     body.ui-3d #dock { gap: 4px; }
+    body.ui-3d #dock .div { display: none; } /* al partirse en dos filas, el separador quedaba pegado al borde y parecía un chip cortado (juego de los agentes) */
     /* el nombre de la época también en el celular (lista de cotejo F3): una línea chica bajo el progreso */
-    body.ui-3d .title #era-chip { display: block; position: fixed; top: calc(106px + env(safe-area-inset-top)); left: 11px; right: 11px; margin: 0;
+    body.ui-3d .title #era-chip { display: block; position: fixed; top: calc(106px + var(--rec-extra, 0px) + env(safe-area-inset-top)); left: 11px; right: 11px; margin: 0;
       font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body.ui-3d #ideas { top: calc(126px + env(safe-area-inset-top)); }
-    body.ui-3d #dev { top: calc(126px + env(safe-area-inset-top)); }
-    body.ui-3d #avisos { top: calc(174px + env(safe-area-inset-top)); }
+    body.ui-3d #ideas { top: calc(126px + var(--rec-extra, 0px) + env(safe-area-inset-top)); }
+    body.ui-3d #dev { top: calc(126px + var(--rec-extra, 0px) + env(safe-area-inset-top)); }
+    body.ui-3d #avisos { top: calc(174px + var(--rec-extra, 0px) + env(safe-area-inset-top)); }
   }
   #cargando { position: fixed; inset: 0; display: grid; place-items: center; z-index: 5; color: #fff; font: 800 18px "Avenir Next", "Nunito", sans-serif; text-shadow: 0 2px 10px rgba(20, 60, 90, .4); pointer-events: none; transition: opacity .4s; }
 
@@ -110,6 +169,239 @@
   @keyframes secretoSello { 0% { transform: scale(.3) rotate(-40deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
   @media (prefers-reduced-motion: reduce) { #secreto.abre .caja, #secreto.abre .orla, #secreto.abre .sello { animation: none; } }
   @media (max-width: 640px) { #secreto .caja { padding: 22px 22px 22px; } #secreto h2 { font-size: 22px; } #secreto p { font-size: 14px; } }
+
+  /* ---------- LA CARTA DE DICIEMBRE DE 2026 (el epílogo; src/fiesta.js) en TRES LÁMINAS que se pasan (2026-12-01, Luis: el texto
+     que se desplazaba «hace ver que no lo logró sintetizar»). Las láminas se apilan en la misma celda de una grilla: la tarjeta mide
+     lo que la más alta y no salta al pasar. Nada se desplaza en ningún tamaño. Con 760 px o más de ancho (o el celular de lado) las
+     láminas 1 y 3 van en dos columnas (.ca-a | .ca-b).
+     EL IDIOMA DE LUMBRE (2026-12-02, Luis vio la lámina 1 en pergamino con serif y dijo: Muy "claude"): la misma tarjeta, letra,
+     fichas y botón que la bienvenida y el agradecimiento, sin serif ni cursiva, y el degradado de la cinta de las épocas (la brasa
+     #f06a1c del fogón a la chispa #3f9dff de la IA) en la franja de arriba, la escalera, las barras y los puntos ---------- */
+  #carta { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 106; pointer-events: auto;
+    background: rgba(25, 45, 75, .5); --brasa: #f06a1c; --rosa: #c8679a; --chispa: #3f9dff; --tinta: #2c2416; --texto: #3a2f20; --suave: #6b5b42; --linea: rgba(138, 106, 58, .22);
+    --ficha: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 250, 236, .4)); --ficha-borde: inset 0 0 0 1px rgba(201, 170, 110, .55), 0 2px 6px rgba(120, 90, 40, .08);
+    --letra: "Avenir Next", "Nunito", "Segoe UI", -apple-system, sans-serif; }
+  #carta .caja { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(560px, calc(100% - 40px)); max-height: calc(100% - 40px); overflow: hidden; color: var(--texto);
+    padding: 24px 30px 14px; border-radius: 22px; background: linear-gradient(160deg, #fbf6e8, #efe6cf); box-shadow: 0 24px 70px rgba(0, 0, 0, .55); font-family: var(--letra); }
+  #carta .caja::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, var(--brasa), var(--rosa) 50%, var(--chispa)); }
+  #carta .ca-cab { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--linea); }
+  #carta .sup { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border-radius: 99px; background: var(--ficha); box-shadow: var(--ficha-borde);
+    font: 700 12.5px/1.25 var(--letra); color: var(--suave); }
+  #carta .sup::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--brasa), var(--chispa)); }
+  #carta h2 { font: 900 26px/1.3 var(--letra); letter-spacing: -.2px; margin: 0; color: var(--tinta); text-wrap: balance; }
+  #carta .ca-laminas { flex: 0 1 auto; min-height: 0; display: grid; touch-action: pan-y; }
+  #carta .ca-lam { grid-area: 1 / 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 12px;
+    transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s; }
+  #carta .ca-lam.on { transition: opacity .3s ease, transform .3s ease, visibility 0s; }
+  #carta .ca-lam:not(.on) { opacity: 0; visibility: hidden; transform: translateX(calc(var(--lado, 1) * 22px)); }
+  #carta.quieto .ca-lam { transition: none; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #carta .ca-lam { transition: none !important; transform: none !important; } }
+  #carta .ca-a, #carta .ca-b { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  #carta .ca-lam.l2 { align-content: stretch; grid-template-rows: auto 1fr; }   /* la lámina mide lo que la más alta: el gráfico se centra en lo que sobra */
+  #carta .ca-barras { display: flex; flex-direction: column; justify-content: center; gap: 0; }
+  #carta .ca-lam.l3 { align-content: stretch; }
+  #carta .l3 .ca-firma { margin-top: auto; }
+  /* el título de cada lámina, con la rayita de la cinta debajo */
+  #carta .ca-tit { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; font: 800 21px/1.2 var(--letra); color: var(--tinta); text-wrap: balance; }
+  #carta .ca-tit::after { content: ""; width: 38px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--brasa), var(--chispa)); }
+  #carta p { font: 500 15px/1.5 var(--letra); text-align: left; margin: 0; }
+  #carta .ca-texto { display: flex; flex-direction: column; gap: 8px; }
+  #carta b { font-weight: 800; color: var(--tinta); background: linear-gradient(transparent 60%, rgba(240, 106, 28, .24) 0); border-radius: 2px; padding: 0 1px; }
+  #carta i { font-style: normal; font-weight: 700; color: var(--tinta); }
+  #carta .ca-fuente { font: 500 12px/1.45 var(--letra); color: var(--suave); border-top: 1px solid var(--linea); padding-top: 9px; }
+  /* la cuenta: una escalera (un peldaño por duplicación, todos de la misma altura: la escala es logarítmica) con el trazo grueso del
+     juego, encendida de la brasa a la chispa; «27 h» en su ficha al pie y quien lee, en la suya, arriba en la punta */
+  #carta .ca-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  /* el área del dibujo deja márgenes (--t arriba para la ficha de quien lee, --b abajo para las fechas, --l para la ficha de «27 h»);
+     todo lo que se rotula va en .cc por porcentaje del área (--x, --y de 0 a 1), así nada sale de la caja */
+  #carta .cc { position: relative; height: 186px; --t: 58px; --r: 10px; --b: 24px; --l: 66px; }
+  #carta .cc-area { position: absolute; inset: var(--t) var(--r) var(--b) var(--l); }
+  #carta .cc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #carta .cc-en { position: absolute; left: calc(var(--l) + (100% - var(--l) - var(--r)) * var(--x, 0)); top: calc(var(--t) + (100% - var(--t) - var(--b)) * var(--y, 0)); }
+  #carta .cc-y0 { position: absolute; left: 0; top: calc(100% - var(--b)); transform: translateY(-50%); box-sizing: border-box; width: calc(var(--l) - 18px); padding: 5px 0 6px; border-radius: 12px; text-align: center;
+    background: var(--ficha); box-shadow: inset 0 0 0 2px rgba(240, 106, 28, .55), 0 2px 6px rgba(120, 90, 40, .1); font: 900 20px/1.1 var(--letra); letter-spacing: -.3px; color: var(--tinta); white-space: nowrap; }
+  #carta .cc-x { top: calc(100% - var(--b) + 6px); transform: translateX(-50%); font: 700 12px/1.25 var(--letra); color: #8a6a3a; white-space: nowrap; }
+  #carta .cc-x.ini { transform: none; } #carta .cc-x.fin { transform: translateX(-100%); }
+  #carta .cc-x.fin.tu { color: #1f68b8; font-weight: 800; }
+  #carta .cc-ini { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--brasa); box-shadow: 0 0 0 3px #fbf6e8, 0 0 10px rgba(240, 106, 28, .6); }
+  #carta .cc-punto { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--chispa); box-shadow: 0 0 0 3px #fbf6e8, 0 0 0 6px rgba(63, 157, 255, .25), 0 0 16px rgba(63, 157, 255, .8); }
+  #carta .cc-tu { transform: translate(-100%, -100%); margin: -14px 0 0 8px; padding: 6px 12px 7px; border-radius: 14px; text-align: right; white-space: nowrap;
+    background: var(--ficha); box-shadow: inset 0 0 0 2px rgba(63, 157, 255, .55), 0 2px 6px rgba(40, 80, 140, .12); }
+  #carta .cc-tu small { display: block; font: 700 12px/1.25 var(--letra); color: var(--suave); }
+  #carta .cc-tu strong { display: block; font: 900 18px/1.15 var(--letra); letter-spacing: -.2px; color: var(--tinta); }
+  #carta .cc-paso { position: absolute; left: var(--l); top: calc(var(--t) - 40px); padding: 4px 11px; border-radius: 99px; background: var(--ficha); box-shadow: var(--ficha-borde);
+    font: 800 13px/1.2 var(--letra); color: #1f68b8; white-space: nowrap; }
+  #carta .ca-hoy { font: 500 14px/1.5 var(--letra); color: var(--texto); }
+  /* cada vez más cerca: cuatro barras redondas que se acortan, en escala logarítmica, cada una en su tramo de la cinta (de la brasa
+     a la chispa), con su cifra en una ficha; y la chispa donde iría la quinta */
+  #carta .cb { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 10px; margin: 0; }
+  #carta .cb-fila { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 5px; }
+  #carta .cb-rot { font: 700 13px/1.3 var(--letra); color: var(--texto); }
+  #carta .cb-pista { position: relative; height: 28px; border-radius: 99px; background: rgba(138, 106, 58, .1); }
+  #carta .cb-pista::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, rgba(138, 106, 58, .3) 0 2px, transparent 2px var(--decada)); }
+  #carta .cb-barra { position: relative; height: 100%; width: var(--w); box-sizing: border-box; display: flex; align-items: center; padding: 0 4px; border-radius: 99px;
+    background: linear-gradient(90deg, var(--de), var(--a)); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 6px rgba(120, 90, 40, .15); }
+  #carta .cb-fila:nth-child(1) .cb-barra { --de: #f06a1c; --a: #dc685b; }
+  #carta .cb-fila:nth-child(2) .cb-barra { --de: #dc685b; --a: #c8679a; }
+  #carta .cb-fila:nth-child(3) .cb-barra { --de: #c8679a; --a: #8482cc; }
+  #carta .cb-fila:nth-child(4) .cb-barra { --de: #8482cc; --a: #3f9dff; }
+  #carta .cb-barra span { padding: 3px 9px; border-radius: 99px; background: rgba(255, 255, 255, .92); font: 800 12.5px/1.15 var(--letra); color: var(--tinta); white-space: nowrap; }
+  #carta .cb-eje { position: relative; height: 18px; }
+  #carta .cb-eje span { position: absolute; top: 2px; transform: translateX(-50%); font: 700 11.5px/1.25 var(--letra); color: #8a6a3a; white-space: nowrap; }
+  #carta .cb-eje span:first-child { transform: none; }
+  #carta .cb-ahora { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  #carta .cb-brasa { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: var(--chispa); box-shadow: 0 0 0 3px #fbf6e8, 0 0 0 6px rgba(63, 157, 255, .25), 0 0 16px rgba(63, 157, 255, .8); }
+  #carta .cb-ahora p { font: 900 24px/1.2 var(--letra); letter-spacing: -.3px; color: var(--tinta); text-wrap: balance; }
+  #carta .cb-nota { font: 500 12px/1.3 var(--letra); color: var(--suave); }
+  /* la Abuela: la pregunta en grande, en su ficha con la franja de la cinta, y la firma */
+  #carta .ca-preg { position: relative; overflow: hidden; font: 900 21px/1.3 var(--letra); letter-spacing: -.2px; color: var(--tinta); text-align: center; text-wrap: balance;
+    padding: 16px 14px 13px; border-radius: 16px; background: var(--ficha); box-shadow: var(--ficha-borde); }
+  #carta .ca-preg::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--brasa), var(--rosa) 50%, var(--chispa)); }
+  #carta .ca-firma { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  #carta .ca-firma > div:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  #carta .firma { font: 800 17px/1.2 var(--letra); color: var(--tinta); text-align: right; }
+  #carta .ca-fecha { padding: 3px 10px; border-radius: 99px; background: var(--ficha); box-shadow: var(--ficha-borde); font: 700 12px/1.25 var(--letra); color: var(--suave); white-space: nowrap; }
+  #carta .ca-escribir { display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; background: rgba(255, 252, 240, .7); border: 1px solid rgba(138, 106, 58, .5);
+    font: 700 13.5px var(--letra); color: #5a4424; text-decoration: none; }
+  #carta .ca-escribir:hover { background: #fffaf0; }
+  /* el pie: Atrás, los puntos y el botón principal (Siguiente; en la última, Seguir), como los de la bienvenida */
+  #carta .ca-pie { flex: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linea); }
+  #carta .ca-pie button { width: auto; margin: 0; }
+  #carta .ca-atras { justify-self: start; min-height: 40px; padding: 0 15px; border-radius: 10px; background: rgba(255, 252, 240, .7); color: #5a4424; border: 1px solid rgba(138, 106, 58, .5); font: 700 13.5px var(--letra); }
+  #carta .ca-atras:hover { background: #fffaf0; }
+  #carta .ca-atras:disabled { visibility: hidden; }
+  #carta #b-carta { justify-self: end; min-height: 42px; min-width: 120px; padding: 0 22px; border-radius: 12px; font: 800 14.5px/1 var(--letra); letter-spacing: .2px; box-shadow: 0 6px 16px rgba(60, 120, 40, .28); }
+  #carta .ca-puntos { display: flex; }
+  #carta .ca-pie .ca-punto { position: relative; width: 36px; height: 40px; padding: 0; background: transparent; border-radius: 10px; }
+  #carta .ca-punto::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 5px; background: rgba(138, 106, 58, .32); transition: width .25s, margin .25s, background .25s; }
+  #carta .ca-punto[aria-current]::after { width: 26px; margin-left: -13px; background: linear-gradient(90deg, var(--brasa), var(--chispa)); }
+  #carta button:focus-visible, #carta a:focus-visible { outline: 2.5px solid #2f7fd0; outline-offset: 2px; }
+  #carta .ca-estado { position: absolute; left: 0; bottom: 0; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+  #carta.abre .caja { animation: secretoAbre .7s cubic-bezier(.2, .9, .3, 1.15) both; }
+  @media (prefers-reduced-motion: reduce) { #carta.abre .caja { animation: none; } }
+  /* dos columnas: escritorio y tableta (760 px o más) y el celular de lado */
+  @media (min-width: 760px) {
+    #carta .caja { width: min(780px, calc(100% - 48px)); padding: 22px 34px 14px; }
+    #carta .ca-lam.dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 30px; }
+    #carta .ca-lam.dos > .ca-fuente { grid-column: 1 / -1; }
+    #carta .cb-fila { grid-template-columns: 250px minmax(0, 1fr); column-gap: 16px; align-items: center; }
+    #carta .cb-nota { margin-left: 266px; }
+    #carta .cb-ahora { margin-left: 266px; }
+    #carta .l3 .ca-b { justify-content: center; }
+  }
+  @media (max-width: 640px) {
+    #carta .caja { width: calc(100% - 24px); max-height: calc(100% - 24px); padding: 18px 16px 10px; border-radius: 20px; }
+    #carta .ca-cab { gap: 6px; padding-bottom: 9px; margin-bottom: 11px; }
+    #carta .sup { font-size: 12.5px; padding: 3px 11px 3px 8px; }
+    #carta .cb-eje { height: 18px; }
+    #carta h2 { font-size: 21px; }
+    #carta .ca-lam { row-gap: 10px; }
+    #carta .ca-a, #carta .ca-b { gap: 8px; }
+    #carta .ca-tit { font-size: 18px; gap: 5px; }
+    #carta .ca-tit::after { height: 4px; width: 32px; }
+    #carta p { font-size: 13.5px; line-height: 1.48; }
+    #carta .ca-texto { gap: 6px; }
+    #carta .ca-hoy { font-size: 13px; }
+    #carta .ca-fuente { font-size: 11.5px; padding-top: 6px; }
+    #carta .cc { height: 164px; --t: 52px; --r: 6px; --b: 24px; --l: 64px; }
+    #carta .cc-y0 { font-size: 17px; padding: 4px 0 5px; width: calc(var(--l) - 16px); }
+    #carta .cc-x, #carta .cc-tu small, #carta .cb-eje span, #carta .ca-fecha { font-size: 12.5px; }
+    #carta .cc-tu { padding: 5px 10px 6px; }
+    #carta .cc-tu strong { font-size: 15.5px; }
+    #carta .cc-paso { top: calc(var(--t) - 36px); font-size: 12.5px; }
+    #carta .cb-rot { font-size: 12.5px; }
+    #carta .cb-pista { height: 26px; }
+    #carta .cb-barra span { font-size: 12.5px; padding: 3px 8px; }
+    #carta .cb-nota { font-size: 12.5px; }
+    #carta .cb-ahora p { font-size: 20px; }
+    #carta .ca-preg { font-size: 17.5px; padding: 13px 10px 10px; }
+    #carta .firma { font-size: 16px; }
+    #carta .ca-pie { margin-top: 10px; padding-top: 8px; }
+    #carta .ca-atras { padding: 0 12px; font-size: 13px; }
+    #carta #b-carta { min-width: 100px; padding: 0 12px; font-size: 13.5px; white-space: nowrap; }
+    #carta .ca-pie .ca-punto { width: 36px; }
+  }
+  @media (max-width: 640px) and (max-height: 700px) {   /* 360×640: lo justo */
+    #carta .ca-cab { padding-bottom: 7px; margin-bottom: 9px; }
+    #carta h2 { font-size: 19px; }
+    #carta p { font-size: 13px; line-height: 1.44; }
+    #carta .ca-hoy { font-size: 12.5px; }
+    #carta .cc { height: 144px; --t: 48px; }
+    #carta .cb { row-gap: 7px; }
+    #carta .cb-pista { height: 24px; }
+    #carta .ca-preg { font-size: 16.5px; }
+  }
+  @media (max-height: 520px) and (min-width: 560px) {   /* el celular de lado: dos columnas y todo más junto */
+    #carta .caja { width: min(780px, calc(100% - 24px)); max-height: calc(100% - 16px); padding: 13px 22px 8px; border-radius: 18px; }
+    #carta .caja::before { height: 5px; }
+    #carta .ca-cab { flex-direction: row; justify-content: center; gap: 10px; padding-bottom: 6px; margin-bottom: 8px; }
+    #carta .sup { font-size: 12.5px; padding: 2px 10px 2px 8px; }
+    #carta h2 { font-size: 18px; }
+    #carta .ca-lam { row-gap: 8px; }
+    #carta .ca-lam.dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; }
+    #carta .ca-lam.dos > .ca-fuente { grid-column: 1 / -1; }
+    #carta .ca-a, #carta .ca-b { gap: 6px; }
+    #carta .ca-tit { font-size: 16px; gap: 4px; }
+    #carta .ca-tit::after { height: 4px; width: 28px; }
+    #carta p { font-size: 12.5px; line-height: 1.42; }
+    #carta .ca-texto { gap: 5px; }
+    #carta .ca-hoy { font-size: 12.5px; line-height: 1.4; }
+    #carta .ca-fuente { font-size: 11.5px; line-height: 1.35; padding-top: 5px; }
+    #carta .cc { height: 132px; --t: 46px; --r: 8px; --b: 22px; --l: 60px; }
+    #carta .cc-y0 { font-size: 16px; padding: 3px 0 4px; width: calc(var(--l) - 16px); }
+    #carta .cc-x, #carta .cc-tu small, #carta .cb-eje span, #carta .ca-fecha { font-size: 12.5px; }
+    #carta .cc-tu { padding: 4px 10px 5px; margin-top: -12px; }
+    #carta .cc-tu small { line-height: 1.3; }
+    #carta .cc-tu strong { font-size: 14.5px; }
+    #carta .cc-paso { top: calc(var(--t) - 34px); font-size: 12.5px; }
+    #carta .cb-nota { font-size: 12.5px; }
+    #carta .cb-eje { height: 18px; }
+    #carta .cb { row-gap: 5px; }
+    #carta .cb-fila { grid-template-columns: 230px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+    #carta .cb-rot { font-size: 12.5px; }
+    #carta .cb-pista { height: 22px; }
+    #carta .cb-barra { padding: 0 3px; }
+    #carta .cb-barra span { font-size: 12.5px; padding: 1px 8px; }
+    #carta .cb-nota { margin-left: 244px; }
+    #carta .cb-ahora { margin: 2px 0 0 236px; }
+    #carta .cb-ahora p { font-size: 18px; }
+    #carta .ca-preg { font-size: 15.5px; padding: 10px 8px 7px; border-radius: 14px; }
+    #carta .firma { font-size: 15px; }
+    #carta .l3 .ca-b { justify-content: center; }
+    #carta .ca-pie { margin-top: 8px; padding-top: 6px; }
+    #carta .ca-atras, #carta #b-carta, #carta .ca-pie .ca-punto { min-height: 36px; height: 36px; }
+  }
+  /* ---------- UNA ESCENA MÁS (src/escenafinal.js, que arma el #escena): las franjas de cine, el título, lo que se dice y el final.
+     Mientras dura, la interfaz se retira ---------- */
+  #escena { position: fixed; inset: 0; z-index: 110; pointer-events: none; display: none; overflow: hidden; }
+  #escena.on { display: block; }
+  #escena .es-franja { position: absolute; left: 0; right: 0; height: 11%; background: #0b0a10; transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
+  #escena .es-arriba { top: 0; transform: translateY(-101%); }
+  #escena .es-abajo { bottom: 0; transform: translateY(101%); }
+  #escena.cine .es-franja { transform: none; }
+  #escena .es-titulo { position: absolute; left: 16px; right: 16px; top: 36%; text-align: center; color: #fff4e0; opacity: 0; transition: opacity .9s; text-shadow: 0 2px 14px rgba(0, 0, 0, .9), 0 0 44px rgba(0, 0, 0, .7); }
+  #escena .es-titulo small { display: block; font: 700 12px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 3.2px; text-transform: uppercase; opacity: .9; }
+  #escena .es-titulo b { display: block; font: 700 40px/1.12 Georgia, "Times New Roman", serif; margin: 10px 0; text-wrap: balance; }
+  #escena .es-fin b { font-size: 54px; margin-bottom: 6px; }
+  #escena .es-fin small { letter-spacing: 1.2px; text-transform: none; font-size: 15px; font-style: italic; font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+  #escena .es-titulo.ve { opacity: 1; }
+  #escena .es-dicho { position: absolute; left: 0; top: 0; width: max-content; max-width: min(250px, 64vw); padding: 8px 13px; border-radius: 14px; background: #fffdf6; color: #2c2416;
+    font: 600 14.5px/1.3 -apple-system, "Segoe UI", sans-serif; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); opacity: 0; transition: opacity .35s; }
+  #escena .es-dicho::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 13px; height: 13px; margin-left: -6px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+  #escena .es-dicho.ve { opacity: 1; }
+  #escena .es-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* lo que pasa, dicho para quien escucha la pantalla */
+  #escena .es-saltar { position: absolute; right: 14px; bottom: 2.6%; width: auto; min-height: 36px; margin: 0; padding: 0 15px; border-radius: 18px; background: rgba(255, 255, 255, .14); color: #f3ead8;
+    border: 1px solid rgba(255, 255, 255, .32); font: 600 13px -apple-system, "Segoe UI", sans-serif; box-shadow: none; opacity: 0; pointer-events: none; transition: opacity .5s; }
+  #escena.cine .es-saltar { opacity: 1; pointer-events: auto; }
+  body.en-escena #hud > .title, body.en-escena #ideas, body.en-escena #recursos, body.en-escena #hudinfo, body.en-escena #mats, body.en-escena #avisos,
+  body.en-escena #abajo, body.en-escena #consejo, body.en-escena #ficha, body.en-escena #anclas { opacity: 0 !important; pointer-events: none !important; transition: opacity .5s; }
+  body.en-escena #scene { opacity: 0; transition: opacity .5s; }   /* lo que el pase 2D pinta sobre el mundo (nombres, las luces con su «+1») también se retira; el lienzo sigue recibiendo el dedo */
+  @media (max-width: 640px) { #escena .es-franja { height: 9%; } #escena .es-titulo b { font-size: 28px; } #escena .es-fin b { font-size: 42px; } #escena .es-dicho { font-size: 13.5px; } }
+  @media (prefers-reduced-motion: reduce) { #escena .es-franja { transition: none; } }
+  /* lo que el agradecimiento del final deja a mano: volver a la carta y la escena de después (más quietos que «Seguir en la fiesta») */
+  #gracias button.gr-otro { background: rgba(255, 252, 240, .7); color: #5a4424; border: 1px solid rgba(138, 106, 58, .5); box-shadow: none; }
+  #gracias button.gr-otro:hover { background: #fffaf0; }
+  @media (max-width: 640px) { #gracias .botones { gap: 6px; } #gracias .botones button, #gracias .botones .boton { padding: 8px 11px; font-size: 13px; } }
   /* EL CATÁLOGO DE ALEJANDRÍA (los Pínakes): el rollo del muelle y sus cuatro estantes; táctil primero */
   #catalogo { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
     background: radial-gradient(ellipse at 50% 45%, rgba(30, 40, 60, .32), rgba(10, 14, 28, .6)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
@@ -278,13 +570,197 @@
   #examen #b-examen-preparar:disabled { background: #e6dcc6; color: #6a5a46; border-color: #cdbb98; box-shadow: none; cursor: default; font-weight: 500; }
   #examen #b-examen-cerrar { display: block; margin: 8px auto 0; width: auto; min-height: 38px; padding: 7px 18px; background: transparent; color: #3a3026; border: 1px solid #a8926e; font-weight: 600; border-radius: 5px; }
   @media (max-width: 400px) { #examen .caja { padding: 12px 9px 10px; } #examen h4 { font-size: 18px; } #examen .cand { padding: 6px 6px 7px; } #examen .modos { gap: 4px; } #examen .modo { font-size: 11.5px; padding: 4px 2px; } #examen .modo small { font-size: 10px; } #examen .prep { grid-template-columns: 1fr 1fr; } }
+  /* LA CAMPANA DE LA FÁBRICA (New Lanark, el gesto, era18-plan): cada mañana, los niños de la aldea con sus dos destinos (la
+     hilandería, en ladrillo; la escuela, en verde), el taco del monitor silencioso junto a los que estuvieron en el molino, la
+     elección de los monitores de Lancaster y el atajo del capataz. Una hoja de algodón crudo con el gris pizarra de los techos.
+     Altura fija con la lista desplazable y el pie fijo, como #pregunta. Táctil primero: cabe en 390 px y nada baja de 36 px. */
+  #jornada { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(20, 22, 26, .36), rgba(8, 10, 12, .64)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #jornada .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); height: min(700px, calc(100% - 24px)); display: flex; flex-direction: column; overflow: hidden; color: #22262b; padding: 16px 16px 12px; border-radius: 6px;
+    background: linear-gradient(180deg, #f6f3ec, #ebe6da); box-shadow: 0 0 0 2px #8e96a0, 0 0 0 6px #4a5562, 0 24px 60px rgba(0, 0, 0, .5); }
+  #jornada .caja > * { flex: none; }
+  #jornada #b-jornada-cerrar { position: absolute; top: 6px; right: 6px; z-index: 2; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; border: 1px solid #b8b2a2; background: #fffef9; color: #3e444b; font: 700 17px/1 "Avenir Next", -apple-system, sans-serif; cursor: pointer; }
+  #jornada #b-jornada-cerrar:hover { background: #f0ece2; }
+  #jornada .estado .junto { white-space: nowrap; }
+  #jornada .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #8a4430; }
+  #jornada h4 { text-align: center; margin: 6px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #22262b; }
+  #jornada .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #3e444b; margin-bottom: 8px; }
+  #jornada .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2e343a; margin-bottom: 8px; }
+  #jornada .estado b.falta, #jornada .estado .falta { color: #a43a22; }
+  #jornada .estado .lug { display: inline-flex; align-items: center; gap: 4px; width: auto; min-height: 36px; padding: 4px 12px; margin: 2px 0; border: 1px dashed #8e96a0; border-radius: 10px; background: #fbfaf6; color: #2e343a; font: inherit; cursor: pointer; }
+  #jornada .estado .det { margin-top: 4px; padding: 5px 8px; border-radius: 5px; background: #f0eee6; border: 1px dashed #8e96a0; font-size: 11.5px; line-height: 1.35; text-align: left; }
+  #jornada #jo-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+  #jornada h5 { margin: 8px 0 5px; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #5a626b; }
+  #jornada .nino { border-radius: 6px; padding: 7px 8px 8px; margin: 0 0 6px; background: rgba(255, 254, 250, .82); border: 1px solid #c8c4b6; }
+  #jornada .nino.elegido { border-color: #6a7a8a; box-shadow: inset 3px 0 0 #6a7a8a; }
+  #jornada .nino header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+  #jornada .nino header b { font: 700 15px/1.2 Georgia, serif; }
+  #jornada .nino header i { font: 500 11px/1 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #5a626b; }
+  #jornada .taco { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font: 700 11.5px/1.2 "Avenir Next", -apple-system, sans-serif; border: 1px solid #b8b2a2; background: #fffdf6; color: #2e343a; white-space: nowrap; }
+  #jornada .taco.t-negro { background: #2e2e30; color: #f4f2ec; border-color: #2e2e30; }
+  #jornada .taco.t-azul { background: #dce8f4; border-color: #6a8eb4; }
+  #jornada .taco.t-amarillo { background: #fbf0c2; border-color: #c9a83a; }
+  #jornada .nota { font: italic 12px/1.35 Georgia, serif; color: #4a5058; margin: 2px 0 6px; min-height: 16px; }
+  #jornada .dest { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #jornada .dest button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 5px 6px; border-radius: 6px; cursor: pointer; text-align: center;
+    background: #fffef9; color: #22262b; border: 1px solid #b8b2a2; font: 700 14px/1.2 "Avenir Next", -apple-system, sans-serif; }
+  #jornada .dest button small { margin-top: 3px; font-weight: 500; font-size: 11px; color: #4a5058; }
+  #jornada .dest .d-hil.si { border-color: #9a4a32; box-shadow: inset 0 0 0 2px #9a4a32; background: #f8ebe4; }
+  #jornada .dest .d-esc.si { border-color: #3e7a4a; box-shadow: inset 0 0 0 2px #3e7a4a; background: #e9f3e8; }
+  #jornada .dest button:hover:not(:disabled) { border-color: #4a5562; }
+  #jornada .dest button:disabled { cursor: default; opacity: .5; }
+  #jornada .lanc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; padding: 6px; border-radius: 6px; background: #eef0f2; border: 1px solid #b4bcc6; }
+  #jornada .lanc > span { grid-column: 1 / -1; font: 700 11px/1.2 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: #4a5562; }
+  #jornada .lanc button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 6px; cursor: pointer; background: #fffef9; color: #22262b; border: 1px solid #b4bcc6; font: 700 13px/1.2 "Avenir Next", -apple-system, sans-serif; }
+  #jornada .lanc button small { margin-top: 2px; font-weight: 500; font-size: 10.5px; color: #4a5058; }
+  #jornada .lanc button.si { border-color: #3a5a78; box-shadow: inset 0 0 0 2px #3a5a78; background: #e6eef6; }
+  #jornada .turno { display: flex; flex-direction: column; gap: 4px; padding: 8px; margin: 2px 0 8px; border-radius: 6px; background: #fffef9; border: 1px solid #c8c4b6; font: 600 13px/1.3 "Avenir Next", -apple-system, sans-serif; }
+  #jornada .turno small { font: italic 12px/1.3 Georgia, serif; color: #4a5058; }
+  #jornada .turno .barra { position: relative; height: 7px; border-radius: 4px; background: #e2ded2; overflow: hidden; }
+  #jornada .turno .barra i { position: absolute; left: 0; top: 0; bottom: 0; background: #9a4a32; border-radius: 4px; }
+  #jornada .prep { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+  #jornada .vacio { grid-column: 1 / -1; font: italic 12px/1.3 Georgia, serif; color: #5a626b; padding: 6px 2px; }
+  #jornada .en { display: flex; flex-direction: column; gap: 3px; min-height: 40px; padding: 5px 7px; border-radius: 5px; background: #fffef9; border: 1px solid #cdc8ba; font: 500 11.5px/1.25 "Avenir Next", -apple-system, sans-serif; color: #2e343a; }
+  #jornada .en.hil { border-color: #c49a88; background: #fbf2ee; }
+  #jornada .en.esc, #jornada .en.par { border-color: #8ab494; background: #f0f7ef; }
+  #jornada .en .nom { display: flex; justify-content: space-between; gap: 4px; font: 700 13px/1.2 Georgia, serif; color: #22262b; }
+  #jornada .en .nom i { font: 500 11.5px/1.2 "Avenir Next", -apple-system, sans-serif; font-style: normal; white-space: nowrap; }
+  #jornada #b-jornada-todos { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0 0 6px; padding: 7px 12px; border-radius: 6px; cursor: pointer; background: #fffef9; color: #3a5a78; border: 1px solid #3a5a78; font: 600 13px/1.25 "Avenir Next", -apple-system, sans-serif; }
+  #jornada #b-jornada-todos small { display: block; font-weight: 500; font-size: 11px; color: #5a626b; }
+  #jornada #b-jornada-todos:hover { background: #eef2f6; }
+  #jornada #b-jornada-empezar { display: block; box-sizing: border-box; margin: 10px 0 0; width: 100%; min-height: 48px; padding: 7px 14px; background: #9a4a32; color: #fffaf4; border: 1px solid #7a3826; border-radius: 6px; box-shadow: 0 2px 0 #7a3826; font: 700 15px/1.2 "Avenir Next", -apple-system, sans-serif; cursor: pointer; }
+  #jornada #b-jornada-empezar small { display: block; margin-top: 2px; font-weight: 500; font-size: 11.5px; opacity: .92; }
+  #jornada #b-jornada-empezar:hover { filter: brightness(1.06); }
+  @media (max-width: 400px) { #jornada .caja { padding: 12px 9px 10px; } #jornada h4 { font-size: 18px; } #jornada .nino { padding: 6px 6px 7px; } #jornada .dest button { font-size: 13px; } #jornada .dest button small, #jornada .lanc button small { font-size: 10px; } #jornada .prep { grid-template-columns: 1fr 1fr; } }
+  /* LA LECCIÓN DE COSAS (Yverdon, el gesto, era17-plan): los niños que esperan con su cosa del paseo, sus tres casillas y los
+     cinco pasos (mirar, tocar, contar, dibujar, nombrar), y los que están en su lección con cómo salió. Una hoja de cuaderno
+     clara, con el verde de las tapas de las salas y el azul del lago. Táctil primero: cabe en 390 px y nada baja de 36 px. */
+  #leccion { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(18, 26, 24, .34), rgba(8, 12, 12, .62)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #leccion .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow: hidden; color: #1e2420; padding: 16px 16px 12px; border-radius: 6px;
+    background: linear-gradient(180deg, #f7f5ec, #ece8d8); box-shadow: 0 0 0 2px #8aa08a, 0 0 0 6px #4a6a4a, 0 24px 60px rgba(0, 0, 0, .5); }
+  #leccion .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #3c6e8f; }
+  #leccion h4 { text-align: center; margin: 6px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #1e2420; }
+  #leccion .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #3a443c; margin-bottom: 8px; }
+  #leccion .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2e3830; margin-bottom: 8px; min-height: 34px; }
+  #leccion .estado .lug { display: inline-flex; align-items: center; gap: 4px; width: auto; min-height: 36px; padding: 4px 12px; margin: 2px 0; border: 1px dashed #8aa08a; border-radius: 10px; background: #fbfaf4; color: #2e3830; font: inherit; cursor: pointer; }
+  #leccion .estado .det { margin-top: 4px; padding: 5px 8px; border-radius: 5px; background: #f2f6ec; border: 1px dashed #8aa08a; font-size: 11.5px; line-height: 1.35; text-align: left; }
+  #leccion .en .por { font-style: italic; color: #6a5a3a; }
+  #leccion h5 { margin: 8px 0 5px; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #5a6a5a; }
+  #leccion .nino { border-radius: 6px; padding: 7px 8px 8px; margin: 0 0 6px; background: rgba(255, 254, 248, .78); border: 1px solid #c4ccb4; }
+  #leccion .nino.solo { border-style: dashed; border-color: #6a9a6a; }
+  #leccion .nino header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 2px; }
+  #leccion .nino header b { font: 700 15px/1.2 Georgia, serif; }
+  #leccion .nino header i { font: 500 11px/1 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #5a7a5a; }
+  #leccion .cosa { font: italic 12.5px/1.35 Georgia, serif; color: #3a4436; margin-bottom: 6px; min-height: 34px; }   /* dos líneas siempre: los botones de cada tarjeta quedan en el mismo lugar entre lecciones */
+  #leccion .cosa.vacia { color: #8a5a2a; }
+  #leccion .pasos { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  #leccion .pasos > i { font-style: normal; color: #8a9a8a; }
+  #leccion .slot { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 30px; border-radius: 5px; border: 1px dashed #9aaa9a; color: #8a9a8a; font: 600 12px/1 "Avenir Next", -apple-system, sans-serif; background: #fbfaf4; }
+  #leccion .slot.si { border-style: solid; border-color: #3c6e8f; color: #1e2420; font-size: 17px; background: #eef4f6; }
+  #leccion .deshacer { flex: 0 0 auto; width: 44px; margin-left: auto; min-width: 40px; min-height: 36px; border-radius: 5px; border: 1px solid #b4bca4; background: #fffef8; color: #4a5a4a; font: 700 15px/1 "Avenir Next", -apple-system, sans-serif; cursor: pointer; }
+  #leccion .botones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  #leccion .paso { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 4px 2px; border-radius: 6px; cursor: pointer;
+    background: #fffef8; color: #1e2420; border: 1px solid #b4bca4; font: 600 18px/1 "Avenir Next", -apple-system, sans-serif; }
+  #leccion .paso small { margin-top: 3px; font-weight: 600; font-size: 11px; color: #3a443c; }
+  #leccion .paso.cosa { border-color: #8aa08a; }
+  #leccion .paso.medio { border-color: #9ab0c4; }
+  #leccion .paso.palabra { border-color: #c4a884; }
+  #leccion .paso:hover:not(:disabled) { border-color: #3c6e8f; box-shadow: inset 0 0 0 1px #3c6e8f; }
+  #leccion .paso:disabled { cursor: default; opacity: .4; }
+  #leccion .prep { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+  #leccion .vacio { grid-column: 1 / -1; font: italic 12px/1.3 Georgia, serif; color: #5a6a5a; padding: 6px 2px; }
+  #leccion .en { display: flex; flex-direction: column; gap: 3px; min-height: 40px; padding: 5px 7px; border-radius: 5px; background: #fffef8; border: 1px solid #cdd2c0; font: 500 11.5px/1.25 "Avenir Next", -apple-system, sans-serif; color: #2e3830; }
+  #leccion .en.ok { border-color: #6a9a6a; background: #f2f7ee; }
+  #leccion .en.no { border-color: #c4a884; background: #f8f2e6; }
+  #leccion .en .nom { display: flex; justify-content: space-between; gap: 4px; font: 700 13px/1.2 Georgia, serif; color: #1e2420; }
+  #leccion .en .nom i { font: 500 12px/1.2 "Avenir Next", -apple-system, sans-serif; font-style: normal; white-space: nowrap; }
+  #leccion .en .barra { position: relative; height: 6px; border-radius: 3px; background: #e2e4d6; overflow: hidden; }
+  #leccion .en .barra i { position: absolute; left: 0; top: 0; bottom: 0; background: #3c6e8f; border-radius: 3px; }
+  #leccion .en.ok .barra i { background: #4a8a4a; }
+  #leccion .en.no .barra i { background: #b08a5a; }
+  #leccion .nadie { margin-top: 2px; padding: 6px 8px; border-radius: 5px; background: #f2f6ec; border: 1px dashed #8aa08a; font: 500 11.5px/1.35 "Avenir Next", -apple-system, sans-serif; color: #3a4a3a; }
+  #leccion #b-leccion-todos { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0 0 4px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
+    background: #fffef8; color: #3c6e8f; border: 1px solid #3c6e8f; font: 600 13px/1.2 "Avenir Next", -apple-system, sans-serif; }
+  #leccion #b-leccion-todos:hover:not(:disabled) { background: #eef4f6; }
+  #leccion #b-leccion-todos:disabled { background: #e6e6da; color: #6a6a5a; border-color: #c4c4b4; cursor: default; font-weight: 500; }
+  /* el pie fijo (pulido 2026-10-22): con tres o cuatro niños la ventana era tan alta que «Listo» quedaba pegado al borde; ahora la lista se
+     desplaza dentro y «Listo» está siempre a la vista, a 1440x900 y a 390x844 */
+  #leccion .caja > * { flex: none; }
+  #leccion #lc-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+  #leccion #b-leccion-cerrar { display: block; box-sizing: border-box; margin: 10px 0 0; width: 100%; min-height: 44px; padding: 8px 18px; background: #eef0e2; color: #2e3830; border: 1px solid #8aa08a; font-weight: 700; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); cursor: pointer; }
+  #leccion .slot { position: relative; }
+  #leccion .slot .ck { position: absolute; right: -4px; top: -6px; width: 13px; height: 13px; border-radius: 50%; background: #4a8a4a; color: #fff; font: 800 9px/13px "Avenir Next", -apple-system, sans-serif; text-align: center; box-shadow: 0 0 0 1px #f7f5ec; pointer-events: none; }
+  #leccion #b-leccion-cerrar:hover { background: #fbfcf4; }
+  @media (max-width: 400px) { #leccion .caja { padding: 12px 9px 10px; } #leccion h4 { font-size: 18px; } #leccion .nino { padding: 6px 6px 7px; } #leccion .botones { gap: 3px; } #leccion .paso { font-size: 17px; min-height: 46px; } #leccion .paso small { font-size: 10px; } #leccion .prep { grid-template-columns: 1fr 1fr; } }
+  /* EL RETABLO (Florencia, el gesto, era16-plan): el encargo en el caballete con sus partes, quién puede pintar cada una (al
+     borde, a su nivel, se rehace, el maestro) y los aprendices con su peldaño, sobre una tabla enyesada con su marco dorado,
+     con el azul de ultramar y el rojo del lucco. Táctil primero: cabe en 390 px y nada baja de 36 px. */
+  #retablo { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(24, 18, 12, .34), rgba(10, 8, 6, .62)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #retablo .caja { position: relative; box-sizing: border-box; max-width: 580px; width: calc(100% - 32px); max-height: calc(100% - 24px); overflow-y: auto; color: #221a12; padding: 16px 16px 12px; border-radius: 4px;
+    background: linear-gradient(180deg, #f8f2e2, #efe4cb); box-shadow: 0 0 0 2px #c9a24a, 0 0 0 6px #8a6a2a, 0 0 0 8px #3a2a14, 0 24px 60px rgba(0, 0, 0, .5); }
+  #retablo .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #2a4f9e; }
+  #retablo h4 { text-align: center; margin: 6px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #221a12; }
+  #retablo .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #4a3e30; margin-bottom: 8px; }
+  #retablo .encargo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 7px 10px; margin-bottom: 6px; border-radius: 5px; background: #24467e; color: #f8f2e2; font: 500 13px/1.3 "Avenir Next", -apple-system, sans-serif; }
+  #retablo .encargo b { color: #f0d27a; }
+  #retablo .encargo .barra { grid-column: 1 / -1; grid-row: 2; position: relative; height: 6px; border-radius: 3px; background: rgba(248, 242, 226, .22); overflow: hidden; }
+  #retablo .encargo .barra i { position: absolute; left: 0; top: 0; bottom: 0; background: #d9b350; border-radius: 3px; }
+  #retablo .encargo small { grid-row: 1; grid-column: 2; font-size: 11.5px; opacity: .85; white-space: nowrap; }
+  #retablo .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #3a3026; margin-bottom: 8px; }
+  #retablo h5 { margin: 8px 0 5px; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #6a5a46; }
+  #retablo .parte { border-radius: 6px; padding: 7px 8px 8px; margin: 0 0 6px; background: rgba(255, 253, 246, .72); border: 1px solid #d2bf96; }
+  #retablo .parte header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 2px; }
+  #retablo .parte header b { font: 700 15px/1.2 Georgia, serif; }
+  #retablo .parte header i { font: 500 11px/1 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #8a6a2e; }
+  #retablo .parte header em { margin-left: auto; font: 600 11px/1.2 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #a8322c; }
+  #retablo .parte .que { font: italic 12px/1.3 Georgia, serif; color: #5a4a36; margin-bottom: 6px; }
+  #retablo .quienes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 5px; }
+  #retablo .quien { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 4px 4px; border-radius: 5px; cursor: pointer; text-align: center;
+    background: #fffdf6; color: #221a12; border: 1px solid #c8b088; font: 600 12.5px/1.15 "Avenir Next", -apple-system, sans-serif; }
+  #retablo .quien small { margin-top: 2px; font-weight: 500; font-size: 10.5px; color: #5a4c3a; }
+  #retablo .quien.ok { border-color: #2a4f9e; box-shadow: inset 0 0 0 1px rgba(42, 79, 158, .35); }
+  #retablo .quien.ok small { color: #2a4f9e; font-weight: 700; }
+  #retablo .quien.maestro small { color: #a8322c; }
+  #retablo .quien.no { opacity: .72; }
+  #retablo .quien.no small { color: #9a3a26; }
+  #retablo .quien:hover:not(:disabled) { border-color: #2a4f9e; box-shadow: inset 0 0 0 1px #2a4f9e; }
+  #retablo .quien:disabled { cursor: default; opacity: .5; }
+  #retablo .prep, #retablo .aprendices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+  #retablo .vacio { grid-column: 1 / -1; font: italic 12px/1.3 Georgia, serif; color: #6a5a46; padding: 6px 2px; }
+  #retablo .parte-p, #retablo .aprendiz { display: flex; flex-direction: column; gap: 3px; min-height: 40px; padding: 5px 7px; border-radius: 5px; background: #fffdf6; border: 1px solid #d6c6a6; font: 500 11.5px/1.25 "Avenir Next", -apple-system, sans-serif; color: #3a3026; }
+  #retablo .parte-p .nom, #retablo .aprendiz .nom { display: flex; justify-content: space-between; gap: 4px; font: 700 13px/1.2 Georgia, serif; color: #221a12; }
+  #retablo .parte-p .nom i, #retablo .aprendiz .nom i { font: 500 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #8a6a2e; white-space: nowrap; }
+  #retablo .parte-p .barra { position: relative; height: 6px; border-radius: 3px; background: #e6dcc6; overflow: hidden; }
+  #retablo .parte-p .barra i { position: absolute; left: 0; top: 0; bottom: 0; background: #2a4f9e; border-radius: 3px; }
+  #retablo .parte-p small { font: 500 10.5px/1.25 "Avenir Next", -apple-system, sans-serif; color: #4a3e30; }
+  #retablo .parte-p.lista { background: #f4efdc; border-color: #c9a24a; }
+  #retablo .parte-p.lista .barra i { background: #c9a24a; }
+  #retablo .aprendiz.ocupado { background: #eef1f8; border-color: #a6b4d6; }
+  #retablo .aprendiz .peld { display: flex; gap: 3px; margin-top: 1px; }
+  #retablo .aprendiz .peld i { flex: 1; height: 5px; border-radius: 2px; background: #e6dcc6; }
+  #retablo .aprendiz .peld i.si { background: #c9a24a; }
+  #retablo .aprendiz .peld i.ahora { background: #2a4f9e; }
+  #retablo #b-retablo-repartir { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0 0 4px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
+    background: #fffdf6; color: #2a4f9e; border: 1px solid #2a4f9e; font: 600 13px/1.2 "Avenir Next", -apple-system, sans-serif; box-shadow: none; }   /* discreto: el gesto es elegir uno a uno (jugando como Luis, 2026-10-20) */
+  #retablo #b-retablo-repartir b { font-weight: 800; }
+  #retablo #b-retablo-repartir small { font-weight: 500; opacity: .85; font-size: 11.5px; }
+  #retablo #b-retablo-repartir:hover:not(:disabled) { background: #eef1f8; }
+  #retablo #b-retablo-repartir:disabled { background: #e6dcc6; color: #6a5a46; border-color: #cdbb98; box-shadow: none; cursor: default; font-weight: 500; }
+  #retablo #b-retablo-cerrar { position: sticky; bottom: 0; z-index: 2; display: block; box-sizing: border-box; margin: 10px 0 0; width: 100%; min-height: 44px; padding: 8px 18px; background: #f3ead4; color: #3a3026; border: 1px solid #a8926e; font-weight: 700; border-radius: 6px; box-shadow: 0 -8px 12px -4px rgba(239, 228, 203, .95), 0 2px 6px rgba(0, 0, 0, .12); cursor: pointer; }
+  #retablo #b-retablo-cerrar:hover { background: #fffaf0; }
+  #retablo .nadie { margin-top: 6px; padding: 6px 8px; border-radius: 5px; background: #fbf3dc; border: 1px dashed #c9a24a; font: 500 11.5px/1.35 "Avenir Next", -apple-system, sans-serif; color: #5a4a36; }
+  .lema small.pausa { display: block; margin-top: 3px; font: 500 11px/1.35 "Avenir Next", -apple-system, sans-serif; font-style: normal; opacity: .78; }
+  #retablo .lema small { display: block; margin-top: 3px; font: 500 11px/1.35 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #6a5a46; }
+  @media (max-width: 400px) { #retablo .caja { padding: 12px 9px 10px; } #retablo h4 { font-size: 18px; } #retablo .parte { padding: 6px 6px 7px; } #retablo .quienes { gap: 4px; grid-template-columns: 1fr 1fr; } #retablo .quien { font-size: 11.5px; padding: 4px 2px; } #retablo .quien small { font-size: 10px; } #retablo .prep, #retablo .aprendices { grid-template-columns: 1fr 1fr; } }
   /* LOS QUE PREGUNTAN (el valle de hoy, el gesto, era21-plan): los que esperan con su pregunta (un dato o un porqué), con los
      dos botones (que responda, que pregunte), los que caminan pensando y la revisión de las respuestas inventadas. Una hoja
      de cuaderno de hoy, clara, con el azul frío de la chispa y el ámbar cálido de la atención. Táctil primero: cabe en
      390 px y nada baja de 36 px. */
   #pregunta { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
     background: radial-gradient(ellipse at 50% 45%, rgba(14, 26, 38, .32), rgba(6, 12, 20, .6)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-  #pregunta .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); max-height: calc(100% - 24px); overflow-y: auto; color: #1d2630; padding: 16px 16px 12px; border-radius: 14px;
+  #pregunta .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); height: min(700px, calc(100% - 24px)); display: flex; flex-direction: column; overflow: hidden; color: #1d2630; padding: 16px 16px 12px; border-radius: 14px;
     background: linear-gradient(180deg, #fbfcfd, #eef3f6); box-shadow: 0 0 0 1px #c9d6df, 0 24px 60px rgba(0, 0, 0, .45); }
   #pregunta .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #2f7fb5; }
   #pregunta h4 { text-align: center; margin: 6px 0 2px; font: 700 21px/1.2 "Avenir Next", -apple-system, sans-serif; color: #1d2630; }
@@ -297,6 +773,10 @@
   #pregunta .duda header em { font: 600 11px/1 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #6a5a2e; }
   #pregunta .duda header i { margin-left: auto; font: 500 11px/1 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #2f7fb5; white-space: nowrap; }
   #pregunta .duda q { display: block; margin: 0 0 7px; font: italic 14px/1.3 Georgia, serif; color: #2a3642; quotes: "«" "»"; }
+  /* ventana de altura fija con la lista dentro y el pie fijo (como #leccion): al llegar un estudiante nuevo la ventana ya no se recentra
+     ni corre los botones bajo el dedo (validación 2026-11-15) */
+  #pregunta .caja > * { flex: none; }
+  #pregunta #pq-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
   #pregunta .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #pregunta .modo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 5px 6px; border-radius: 8px; cursor: pointer; text-align: center;
     background: #f7fafc; color: #1d2630; border: 1px solid #c3d2dd; font: 600 13px/1.15 "Avenir Next", -apple-system, sans-serif; }
@@ -321,31 +801,263 @@
   #pregunta #b-pregunta-todos:disabled, #pregunta #b-pregunta-revisar:disabled { background: #dfe8ee; color: #56636f; border-color: #c3d2dd; box-shadow: none; cursor: default; font-weight: 500; }
   #pregunta #b-pregunta-cerrar { display: block; margin: 8px auto 0; width: auto; min-height: 38px; padding: 7px 18px; background: transparent; color: #33414e; border: 1px solid #a9bac6; font-weight: 600; border-radius: 8px; }
   @media (max-width: 400px) { #pregunta .caja { padding: 12px 9px 10px; } #pregunta h4 { font-size: 18px; } #pregunta .duda { padding: 7px 7px 8px; } #pregunta .modo { font-size: 12px; padding: 4px 3px; } #pregunta .modo small { font-size: 10.5px; } #pregunta .prep { grid-template-columns: 1fr 1fr; } }
-  /* EL MAPA (Santiago, el gesto): los pueblos del país de norte a sur, sobre una hoja de cuaderno escolar (papel cuadriculado, tinta azul, la franja del país) */
+  /* EL MAPA DEL MUNDO (la Exposición de París, el gesto, era10-plan): sobre una hoja de cuaderno escolar (papel cuadriculado,
+     tinta azul, el margen rojo); arriba el mapa chico que solo orienta, debajo una fila por país. Altura fija: la lista se
+     desplaza y el pie queda fijo. A 390 px cabe entera y nada tocable baja de 36 px */
+  /* LA RED DEL BARRIO (Montevideo, era20-plan): el modal del gesto, QUE LLEGUE A TODOS. El barrio con la disposición del tablero */
+  #red { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(10, 18, 30, .38), rgba(4, 8, 16, .66)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #red .caja { position: relative; box-sizing: border-box; max-width: 392px; width: calc(100% - 24px); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #1a2430; padding: 12px 12px 10px; border-radius: 6px;
+    background: #f4f6f8; box-shadow: 0 0 0 1px #c4ccd6, 0 0 0 5px #2a4a6a, 0 24px 60px rgba(0, 0, 0, .5); }
+  #red .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #2a5a8a; }
+  #red h4 { text-align: center; margin: 5px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #1a2430; }
+  #red .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #3a4a5a; margin-bottom: 4px; }
+  #red .lema .pausa { display: block; font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #5a6a7a; margin-top: 2px; }
+  #red .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2a3a4a; margin-bottom: 4px; }
+  #red .barrio { position: relative; width: 336px; height: 250px; margin: 0 auto 6px; flex: none; }
+  #red .barrio .mapa { position: absolute; inset: 0; width: 336px; height: 250px; }
+  #red .barrio .lin { stroke: #9aa8b8; stroke-width: 3; stroke-dasharray: 5 4; } #red .barrio .lin.net { stroke: #3a7ac8; stroke-dasharray: none; }
+  #red .barrio .esc { fill: #e8dcc0; stroke: #a8946a; } #red .barrio .esct { font: 700 9px "Avenir Next", sans-serif; fill: #6a5a3a; text-anchor: middle; }
+  #red .casa { position: absolute; width: 40px; height: 48px; box-sizing: border-box; padding: 2px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 7px 7px 4px 4px; cursor: pointer; touch-action: manipulation;
+    border: 1.5px solid #8a96a4; color: #1a2430; background: color-mix(in srgb, #ffe9a0 calc(var(--luz) * 100%), #d8dde4); }
+  #red .casa .ic { font-size: 18px; line-height: 1; } #red .casa .ic sup { font: 700 8px "Avenir Next", sans-serif; }
+  #red .casa small { font: 600 9.5px/1.2 "Avenir Next", -apple-system, sans-serif; color: #3a4a5a; }
+  #red .casa.sel { outline: 3px solid #1a2430; outline-offset: 1px; } #red .casa.apagada { background: #4a525e; color: #e8ecf0; border-color: #2a323e; } #red .casa.apagada small { color: #c8d0d8; }
+  #red .casa.llega { animation: llegaRed 0.6s ease-out var(--d) both; }
+  @keyframes llegaRed { 0% { box-shadow: 0 0 0 0 rgba(58, 122, 200, .9); } 100% { box-shadow: 0 0 0 10px rgba(58, 122, 200, 0); } }
+  #red .envio { text-align: center; font: 500 12.5px/1.4 "Avenir Next", -apple-system, sans-serif; margin: 2px 0 6px; }
+  #red .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #red .acc { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 6px; border-radius: 8px; cursor: pointer; background: #2a5a8a; color: #f4f8ff; border: 1px solid #1a3a5a; font: 700 13.5px/1.2 Georgia, serif; touch-action: manipulation; }
+  #red .acc small { margin-top: 2px; font: 500 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; opacity: .92; }
+  #red .acc.gris { background: #e6eaf0; color: #2a3a4a; border-color: #b8c2ce; } #red .acc:disabled { opacity: .45; cursor: default; }
+  #red .pie { display: flex; gap: 8px; align-items: stretch; margin: 8px 0 0; }
+  #red #b-red-plataforma { display: block; box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; background: #fff; color: #2a3a4a; border: 1px solid #b8c2ce; font: 600 13px/1.25 "Avenir Next", -apple-system, sans-serif; text-align: left; }
+  #red #b-red-plataforma small { display: block; font-weight: 500; font-size: 11px; color: #5a6a7a; }
+  #red #b-red-cerrar { display: block; flex: none; margin: 0 0 0 auto; width: auto; min-height: 44px; padding: 7px 22px; background: transparent; color: #2a3a4a; border: 1px solid #b8c2ce; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  /* LA SALA DE COMPUTACIÓN (el MIT, era19-plan): el modal del gesto, INSTRUIR A LA TORTUGA. Pantalla verde y papel continuo */
+  #tortuga { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(10, 20, 14, .38), rgba(4, 8, 6, .66)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #tortuga .caja { position: relative; box-sizing: border-box; max-width: 540px; width: calc(100% - 32px); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #1a2a1e; padding: 14px 14px 12px; border-radius: 6px;
+    background: #f4f6ee; box-shadow: 0 0 0 1px #c8d0bc, 0 0 0 5px #2a4a32, 0 24px 60px rgba(0, 0, 0, .5); }
+  #tortuga .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #2a6a3a; }
+  #tortuga h4 { text-align: center; margin: 5px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #1a2a1e; }
+  #tortuga .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #3a4a3e; margin-bottom: 4px; }
+  #tortuga .lema .pausa { display: block; font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #5a6a5e; margin-top: 2px; }
+  #tortuga .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2a3a2e; margin-bottom: 6px; }
+  #tortuga .paleta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; margin-bottom: 8px; }
+  #tortuga .paleta .rot { font: 700 10px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: #3a5a42; }
+  #tortuga .paleta .vacia { font: italic 11px/1.3 Georgia, serif; color: #6a7a6e; }
+  #tortuga .proc { display: inline-flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 6px; background: #1e3a24; color: #8ef0a0; font: 700 12px/1 "Courier New", monospace; }
+  #tortuga .proc.nueva { animation: entraProc 0.9s ease-out; font-size: 15px; padding: 6px 11px; }
+  @keyframes entraProc { 0% { transform: scale(2.2); background: #3a8a4a; } 100% { transform: scale(1); } }
+  #tortuga .fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  #tortuga .proy { display: flex; flex-direction: column; align-items: center; min-height: 92px; padding: 6px 3px; border-radius: 8px; background: #fffef8; border: 1.5px solid #b8c4ac; }
+  #tortuga .proy .ic { font-size: 28px; line-height: 1.1; }
+  #tortuga .proy b { font: 700 12px/1.15 Georgia, serif; text-align: center; }
+  #tortuga .proy small { font: 600 11px/1.2 "Courier New", monospace; color: #2a6a3a; }
+  #tortuga .proy .usa i { font-style: normal; opacity: .45; } #tortuga .proy .usa i.si { opacity: 1; }
+  #tortuga .puestos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+  #tortuga .puesto { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 4px 2px; border-radius: 7px; background: #e8eedc; border: 1.5px solid #a8b49c; color: #1a2a1e; cursor: pointer; touch-action: manipulation; }
+  #tortuga .puesto .ic { font-size: 20px; } #tortuga .puesto small { font: 500 9.5px/1.2 "Avenir Next", -apple-system, sans-serif; color: #4a5a4e; text-align: center; }
+  #tortuga .puesto.espera { border-color: #2a8a3a; background: #f0fff2; } #tortuga .puesto.torcido { border-color: #c86a1e; background: #fff4e4; }
+  #tortuga .puesto.sel { outline: 3px solid #1a2a1e; outline-offset: 1px; }
+  #tortuga .detalle .dib { font: 500 12.5px/1.45 "Avenir Next", -apple-system, sans-serif; color: #1a2a1e; text-align: center; margin: 4px 0 8px; }
+  #tortuga .detalle .sosp { background: #ffd8a8; padding: 0 4px; border-radius: 3px; font-family: "Courier New", monospace; }
+  #tortuga .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #tortuga .acc { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; padding: 6px; border-radius: 8px; cursor: pointer; background: #2a5a32; color: #f4fff4; border: 1px solid #1a3a22; font: 700 13.5px/1.2 Georgia, serif; touch-action: manipulation; }
+  #tortuga .acc small { margin-top: 2px; font: 500 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; opacity: .92; }
+  #tortuga .acc.gris { background: #e8ece0; color: #2a3a2e; border-color: #b8c4ac; }
+  #tortuga .acc.neutro { background: #fffef8; color: #1a2a1e; border: 1.5px solid #6a7a5e; } #tortuga .acc.neutro small { color: #3a4a3e; }   /* Definir y Correr pesan igual: la respuesta está en la fila, no en el color (trío 2026-12-01, pregunta 7) */
+  #tortuga .fila .rot { grid-column: 1 / -1; justify-self: center; font: 700 10px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: #3a5a42; }   /* el rótulo «la fila»: sin él, las tarjetas se leían como la paleta */
+  #tortuga .pie { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 0; }
+  #tortuga #b-tortuga-maestro { display: block; box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; background: #fffef8; color: #2a3a2e; border: 1px solid #b8c4ac; font: 600 13px/1.25 "Avenir Next", -apple-system, sans-serif; text-align: left; }
+  #tortuga #b-tortuga-maestro small { display: block; font-weight: 500; font-size: 11px; color: #5a6a5e; }
+  #tortuga #b-tortuga-cerrar { display: block; flex: none; margin: 0 0 0 auto; width: auto; min-height: 44px; padding: 7px 22px; background: transparent; color: #2a3a2e; border: 1px solid #b8c4ac; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  /* LA SALA DEL CÍRCULO (Angicos, era13-plan): el modal del gesto, ELEGIR LA PALABRA. Pared encalada, tinta de cordel; tarjetas de 110 px */
+  #palabra { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(30, 20, 10, .36), rgba(12, 8, 4, .64)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #palabra .caja { position: relative; box-sizing: border-box; max-width: 540px; width: calc(100% - 32px); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #2a1e12; padding: 14px 14px 12px; border-radius: 6px;
+    background: #f8f4ea; box-shadow: 0 0 0 1px #d8ccb0, 0 0 0 5px #8a5a2a, 0 24px 60px rgba(0, 0, 0, .5); }
+  #palabra .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #8a4a1e; }
+  #palabra h4 { text-align: center; margin: 5px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #2a1e12; }
+  #palabra .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #4a3a2a; margin-bottom: 4px; }
+  #palabra .lema .pausa { display: block; font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #6a5a4a; margin-top: 2px; }
+  #palabra .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #3a2a1a; margin-bottom: 6px; }
+  #palabra .mural { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 2px 0 8px; }
+  #palabra .fam { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 5px; border-radius: 5px; background: #e4ddcc; color: #9a8e78; font: 700 13px/1 Georgia, serif; border: 1px solid #d0c6b0; }
+  #palabra .fam.dura { font-style: italic; }
+  #palabra .fam.si { background: #2a5a8a; color: #fff; border-color: #1e4466; }
+  #palabra .fam.medias { background: linear-gradient(90deg, #2a5a8a 50%, #e4ddcc 50%); color: #fff; text-shadow: 0 0 2px #1e2a3a, 0 0 2px #1e2a3a, 0 0 3px #1e2a3a; }   /* la letra a medias se lee sobre las dos mitades */
+  #palabra .fam.fija { box-shadow: 0 0 0 2px #e8b830; }
+  #palabra .fam.prev { animation: titila 0.9s ease-in-out infinite; background: #e88a2a; color: #fff; border-color: #a85a1a; opacity: 1 !important; }
+  #palabra .fam.prev.medias { background: linear-gradient(90deg, #e88a2a 50%, #e4ddcc 50%); text-shadow: 0 0 2px #5a2a0a, 0 0 2px #5a2a0a, 0 0 3px #5a2a0a; }
+  @keyframes titila { 50% { filter: brightness(1.35); transform: scale(1.08); } }
+  #palabra .circs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+  #palabra .circ { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 4px 2px; border-radius: 7px; background: #fffdf6; border: 1.5px solid #c8bca0; color: #2a1e12; cursor: pointer; touch-action: manipulation; }
+  #palabra .circ b { font: 700 12px/1.15 Georgia, serif; }
+  #palabra .circ small { font: 500 9.5px/1.2 "Avenir Next", -apple-system, sans-serif; color: #6a5a4a; text-align: center; }
+  #palabra .circ.espera { border-color: #c86a1e; background: #fff4e4; }
+  #palabra .circ.sel { outline: 3px solid #2a1e12; outline-offset: 1px; }
+  #palabra .tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #palabra .tarj { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 110px; padding: 6px 3px; border-radius: 9px; background: #fffdf6; border: 1.5px solid #b8a888; color: #2a1e12; cursor: pointer; touch-action: manipulation; }
+  #palabra .tarj b { font: 700 18px/1.15 Georgia, serif; text-transform: uppercase; letter-spacing: .5px; }
+  #palabra .tarj .es { font: italic 11px/1.2 Georgia, serif; color: #6a5a4a; margin: 2px 0 6px; text-align: center; }
+  #palabra .tarj .senas { display: flex; flex-direction: column; gap: 2px; font: 600 11px/1.25 "Avenir Next", -apple-system, sans-serif; color: #3a2a1a; }
+  #palabra .tarj .conf { margin-top: 5px; font: 600 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; color: #a8481e; text-align: center; }
+  #palabra .tarj.sel { border-color: #c86a1e; box-shadow: 0 0 0 3px rgba(200, 106, 30, .35); background: #fff4e4; }
+  #palabra .tarj:disabled { opacity: .5; cursor: default; }
+  #palabra .vacio { grid-column: 1 / -1; font: italic 12px/1.4 Georgia, serif; color: #6a5a4a; padding: 14px 4px; text-align: center; }
+  #palabra .detalle { margin: 8px 0 4px; font: 500 12px/1.45 "Avenir Next", -apple-system, sans-serif; color: #3a2a1a; text-align: center; min-height: 18px; }
+  #palabra .chicos { display: flex; gap: 6px; justify-content: center; }
+  #palabra .chico { display: flex; flex-direction: column; align-items: center; min-height: 44px; padding: 5px 12px; border-radius: 6px; background: #fffdf6; border: 1px solid #b8a888; color: #2a1e12; font: 600 12.5px/1.2 "Avenir Next", -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+  #palabra .chico small { font-weight: 500; font-size: 10px; color: #6a5a4a; }
+  #palabra .pie { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 0; }
+  #palabra #b-palabra-pidan { display: block; box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; background: #fffdf6; color: #5a2a14; border: 1px solid #c8a888; font: 600 13px/1.25 "Avenir Next", -apple-system, sans-serif; text-align: left; }
+  #palabra #b-palabra-pidan small { display: block; font-weight: 500; font-size: 11px; color: #7a5a44; }
+  #palabra #b-palabra-cerrar { display: block; flex: none; margin: 0 0 0 auto; width: auto; min-height: 44px; padding: 7px 22px; background: transparent; color: #3a2a1a; border: 1px solid #c8a888; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  /* LA SALA DEL PUEBLO (Conwy, era12-plan): el modal del gesto, HACER SITIO, «¿Dónde vivirá?». Dos filas que se desplazan de lado,
+     blancos de 44 px o más, tres iconos como máximo por tarjeta. Sobrio: papel de la oficina de alojamiento, tinta azul */
+  #alojar { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
+    background: radial-gradient(ellipse at 50% 45%, rgba(20, 24, 30, .36), rgba(8, 10, 14, .64)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #alojar .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #1e2430; padding: 14px 14px 12px; border-radius: 6px;
+    background: #f6f2e6; box-shadow: 0 0 0 1px #cfc6b0, 0 0 0 5px #3a4a5e, 0 24px 60px rgba(0, 0, 0, .5); }
+  #alojar .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #8a2a22; }
+  #alojar h4 { text-align: center; margin: 5px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #1e2430; }
+  #alojar .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #3a4252; margin-bottom: 4px; }
+  #alojar .lema .pausa { display: block; font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #5a6270; margin-top: 2px; }
+  #alojar .estado { text-align: center; font: 500 12.5px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2a3240; margin-bottom: 8px; }
+  #alojar .estado .linea { margin-top: 3px; font-weight: 600; }
+  #alojar .rot { font: 700 10.5px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #5a3a2a; margin: 4px 0; }
+  #alojar .fila { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+  #alojar .nino { flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 92px; min-height: 76px; margin: 0; padding: 5px 4px; border-radius: 8px; cursor: pointer; background: #fffdf6; border: 1.5px solid #b8b0a0; color: #1e2430; touch-action: manipulation; }
+  #alojar .nino .ic { font-size: 20px; line-height: 1.1; min-height: 22px; }
+  #alojar .nino b { font: 700 12.5px/1.15 Georgia, serif; text-align: center; }
+  #alojar .nino small { font: 500 10px/1.2 "Avenir Next", -apple-system, sans-serif; color: #5a6270; }
+  #alojar .nino.espera { border-color: #b8862a; background: #fff6e2; }
+  #alojar .nino.sel { outline: 3px solid #3a4a5e; outline-offset: 1px; background: #eaf0f8; }
+  #alojar .vacio { font: italic 12px/1.4 Georgia, serif; color: #5a6270; padding: 14px 4px; }
+  #alojar .casa { flex: none; scroll-snap-align: start; width: 128px; border-radius: 8px; background: #fffdf6; border: 1.5px solid #b8b0a0; transition: opacity .15s; }
+  #alojar .casa .elegir { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 72px; margin: 0; padding: 5px 4px; border: 0; background: transparent; color: #1e2430; cursor: pointer; touch-action: manipulation; }
+  #alojar .casa .elegir:disabled { cursor: default; color: #7a8290; }
+  #alojar .casa .ic { font-size: 18px; line-height: 1.15; }
+  #alojar .casa b { font: 700 12px/1.15 Georgia, serif; text-align: center; }
+  #alojar .casa small { font: 500 10px/1.2 "Avenir Next", -apple-system, sans-serif; color: #5a6270; }
+  #alojar .casa.calza { border-color: #2a7a3a; box-shadow: 0 0 0 3px rgba(42, 122, 58, .35); background: #f0faf0; }
+  #alojar .casa.tenue { opacity: .5; }
+  #alojar .casa.sel { outline: 3px solid #3a4a5e; outline-offset: 1px; }
+  #alojar .viven { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 5px 6px; justify-content: center; }
+  #alojar .vive { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 7px; border-radius: 14px; background: #e8e4d8; font: 600 11px/1.2 "Avenir Next", -apple-system, sans-serif; color: #2a3240; cursor: pointer; }
+  #alojar .vive.extrana { background: #f6e0d4; color: #7a2a1a; }
+  #alojar .vive.sel { outline: 2px solid #3a4a5e; }
+  #alojar .leyenda { font: 500 10px/1.35 "Avenir Next", -apple-system, sans-serif; color: #5a6270; text-align: center; margin: 2px 0 0; }
+  #alojar .casa { cursor: pointer; }
+  #alojar .detalle { margin: 8px 0 4px; font: 500 12px/1.45 "Avenir Next", -apple-system, sans-serif; color: #2a3240; text-align: center; min-height: 34px; }
+  #alojar .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  #alojar .accion { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 6px; border-radius: 8px; cursor: pointer; background: #3a4a5e; color: #fbfaf4; border: 1px solid #22303e; font: 700 14px/1.2 Georgia, serif; touch-action: manipulation; }
+  #alojar .accion small { margin-top: 2px; font: 500 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; opacity: .9; }
+  #alojar .accion:disabled { background: #dfe2e6; color: #56636f; border-color: #c3ccd6; cursor: default; }
+  #alojar .pie { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 0; }
+  #alojar #b-alojar-familias { display: block; box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; background: #fffdf6; color: #3a2a20; border: 1px solid #b8b0a0; font: 600 13px/1.25 "Avenir Next", -apple-system, sans-serif; text-align: left; }
+  #alojar #b-alojar-familias small { display: block; font-weight: 500; font-size: 11px; color: #5a6270; }
+  #alojar #b-alojar-cerrar { display: block; flex: none; margin: 0 0 0 auto; width: auto; min-height: 44px; padding: 7px 22px; background: transparent; color: #2a3240; border: 1px solid #b8b0a0; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  /* LA KHOAI (Santiniketan, era11-santiniketan-plan): el modal del gesto, PLANTAR EL AULA. Tierra roja, hoyos de 80 px o más a 390 px */
+  #siembra { position: absolute; inset: 0; display: none; align-items: flex-start; justify-content: center; z-index: 118; pointer-events: auto;   /* arriba, no al centro: al elegir un hoyo la caja crece hacia abajo y la grilla no se mueve (en escritorio subía 58 px y el segundo toque caía en otra casilla) */
+    background: radial-gradient(ellipse at 50% 45%, rgba(40, 22, 12, .34), rgba(18, 10, 6, .62)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #siembra .caja { position: relative; box-sizing: border-box; max-width: 520px; width: calc(100% - 32px); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #2a1a10; padding: 14px 14px 12px; border-radius: 8px;
+    background: #f8efe0; box-shadow: 0 0 0 1px #d8c0a0, 0 0 0 5px #a8482a, 0 24px 60px rgba(0, 0, 0, .5); }
+  #siembra .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #a8482a; }
+  #siembra h4 { text-align: center; margin: 5px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #3a1e10; }
+  #siembra .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #5a3a24; margin-bottom: 4px; }
+  #siembra .lema .pausa { display: block; font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; font-style: normal; color: #7a5a44; margin-top: 2px; }
+  #siembra .estado { text-align: center; font: 500 12.5px/1.4 "Avenir Next", -apple-system, sans-serif; color: #3a2414; margin-bottom: 8px; }
+  #siembra .estado .linea { margin-top: 3px; font-weight: 600; }
+  #siembra .grilla { display: grid; grid-template-columns: repeat(4, minmax(80px, 1fr)); gap: 6px; }
+  #siembra .caja { margin-top: clamp(12px, 6vh, 64px); max-height: calc(100% - clamp(12px, 6vh, 64px) - 12px); }
+  #siembra .orienta { display: flex; align-items: flex-end; gap: 6px; margin: 0 0 3px 2px; font: 600 10.5px/1.15 "Avenir Next", -apple-system, sans-serif; color: #7a4a2a; }   /* el templo de vidrio y los chhatim: del lado de la columna de la izquierda y la fila de arriba, como en el mundo */
+  #siembra .orienta svg { flex: none; display: block; }
+  #siembra .surul { margin-top: 8px; }
+  #siembra .surul > span { display: block; font: 700 10.5px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #7a4a2a; margin-bottom: 4px; }
+  #siembra .hoyo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80px; margin: 0; padding: 4px 2px; border-radius: 10px; cursor: pointer;
+    border: 2px solid #8a3a1e; background: radial-gradient(circle at 50% 42%, #6a2a14 0 18%, #b8582e 19% 100%); color: #fff6ea; touch-action: manipulation; }
+  #siembra .hoyo .ic { font-size: 30px; line-height: 1.05; min-height: 32px; }
+  #siembra .hoyo small { font: 600 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; text-shadow: 0 1px 1px rgba(0,0,0,.4); }
+  #siembra .hoyo.sombraLibre { background: radial-gradient(circle at 50% 42%, #4a1e0e 0 18%, #8a4222 19% 100%); }
+  #siembra .hoyo.bancal { background: #7a9a4a; border-color: #4a6a2a; }
+  #siembra .hoyo.bancal.sombra { background: #8a9a6a; border-color: #5a6a4a; opacity: .82; }
+  #siembra .hoyo.arbol { background: #5a8a3a; border-color: #2a5a1a; }
+  #siembra .hoyo.arbol.e2 { background: #2f6a2a; }
+  #siembra .hoyo.kunja { box-shadow: 0 0 0 3px #e8b830; }
+  #siembra .hoyo.sel { outline: 3px solid #1e1008; outline-offset: 2px; }
+  #siembra .donde { margin: 10px 0 6px; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #3a2414; text-align: center; }
+  #siembra .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #siembra .plantar { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 8px 6px; border-radius: 8px; cursor: pointer; background: #3a6a2a; color: #fffaf0; border: 1px solid #1e4a12; font: 700 16px/1.2 Georgia, serif; touch-action: manipulation; }
+  #siembra .plantar small { margin-top: 3px; font: 500 11px/1.25 "Avenir Next", -apple-system, sans-serif; opacity: .92; }
+  #siembra .plantar:disabled { background: #e6dccb; color: #6a5a4a; border-color: #cbbca4; cursor: default; }
+  #siembra .pie { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 0; }
+  #siembra #b-siembra-hileras { display: block; box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; background: #fffaf2; color: #5a2a14; border: 1px solid #c8a888; font: 600 13px/1.25 "Avenir Next", -apple-system, sans-serif; text-align: left; }
+  #siembra #b-siembra-hileras small { display: block; font-weight: 500; font-size: 11px; color: #7a5a44; }
+  #siembra #b-siembra-cerrar { display: block; flex: none; margin: 0 0 0 auto; width: auto; min-height: 44px; padding: 7px 22px; background: transparent; color: #3a2414; border: 1px solid #c8a888; font-weight: 600; border-radius: 6px; cursor: pointer; }
   #mapa { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
     background: radial-gradient(ellipse at 50% 45%, rgba(22, 30, 40, .34), rgba(8, 12, 18, .62)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-  #mapa .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); max-height: calc(100% - 24px); overflow-y: auto; color: #1e2a3a; padding: 18px 18px 14px 46px; border-radius: 6px;
-    background-color: #fbfaf4; background-image: linear-gradient(rgba(80,120,180,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(80,120,180,.12) 1px, transparent 1px); background-size: 14px 14px;
+  #mapa .caja { position: relative; box-sizing: border-box; max-width: 560px; width: calc(100% - 32px); height: min(880px, calc(100% - 24px)); display: flex; flex-direction: column; overflow: hidden; color: #1e2a3a; padding: 14px 14px 12px 22px; border-radius: 6px;
+    background-color: #fbfaf4; background-image: linear-gradient(90deg, transparent 12px, rgba(168,38,30,.45) 12px, rgba(168,38,30,.45) 13.5px, transparent 13.5px), linear-gradient(rgba(80,120,180,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(80,120,180,.12) 1px, transparent 1px); background-size: 100% 100%, 14px 14px, 14px 14px;
     box-shadow: 0 0 0 1px #c8ccd4, 0 0 0 5px #2a4a6a, 0 24px 60px rgba(0, 0, 0, .5); }
+  #mapa .caja > * { flex: none; }
   #mapa .sup { text-align: center; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #a8261e; }
-  #mapa h4 { text-align: center; margin: 6px 0 2px; font: 700 22px/1.2 Georgia, "Times New Roman", serif; color: #1e2a3a; }
+  #mapa h4 { text-align: center; margin: 5px 0 2px; font: 700 21px/1.2 Georgia, "Times New Roman", serif; color: #1e2a3a; }
   #mapa .lema { text-align: center; font: italic 13px/1.35 Georgia, serif; color: #3a4a5e; margin-bottom: 4px; }
-  #mapa .estado { text-align: center; font: 500 12.5px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2a3a4e; margin-bottom: 10px; }
-  #mapa .franja { position: absolute; left: 16px; top: 18px; bottom: 18px; width: 14px; border-radius: 7px; background: linear-gradient(180deg, #d8c08a, #b8c87a 40%, #6f9a5a 75%, #4f7a5a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
-  #mapa .franja i { position: absolute; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fbfaf4; box-shadow: 0 0 0 1px #2a4a6a; transform: translateY(-50%); }
-  #mapa .franja i.si { background: #2a6a4a; } #mapa .franja i.va { background: #e8a83a; }
-  #mapa .pueblos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-  #mapa .pueblos button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border-radius: 5px; min-height: 64px;
-    background: #fffef8; border: 1px solid #b8c4d4; color: #1e2a3a; cursor: pointer; text-align: left; }
-  #mapa .pueblos button .ic { font-size: 16px; line-height: 1; }
-  #mapa .pueblos button b { font: 700 14px/1.2 Georgia, serif; }
-  #mapa .pueblos button small { font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; color: #3a4a5e; }
-  #mapa .pueblos button small.es { color: #5a6a7e; font-style: italic; }
-  #mapa .pueblos button.abierta { background: #eef6ee; border-color: #8ab49a; }
-  #mapa .pueblos button:disabled { opacity: .55; cursor: default; }
-  #mapa .pueblos button:hover:not(:disabled) { border-color: #a8261e; }
-  #mapa #b-mapa-cerrar { display: block; margin: 12px auto 0; width: auto; padding: 7px 18px; background: transparent; color: #2a3a4e; border: 1px solid #9aa8bc; font-weight: 600; border-radius: 5px; }
-  @media (max-width: 400px) { #mapa .caja { padding: 14px 10px 12px 34px; } #mapa .franja { left: 10px; width: 12px; } #mapa .pueblos { gap: 5px; } #mapa .pueblos button { padding: 6px 7px; } #mapa h4 { font-size: 19px; } }
+  #mapa .estado { text-align: center; font: 500 12px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2a3a4e; margin-bottom: 6px; }
+  #mapa .estado .reloj { margin-top: 3px; font-weight: 600; color: #1e2a3a; }
+  #mapa .mundo { position: relative; width: 100%; aspect-ratio: 360 / 135; margin: 0 0 4px; border-radius: 4px; background: #e6eef4; box-shadow: inset 0 0 0 1px #b8c4d4; }
+  #mapa .mundo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #mapa .mundo polygon { fill: #efe6cc; stroke: #a8a07e; stroke-width: .5; }
+  #mapa .mundo .ruta { stroke: #2a4a6a; stroke-width: .8; stroke-dasharray: 2 2; }
+  #mapa .mundo .ruta.red { stroke: #c0392b; stroke-width: 1.6; stroke-dasharray: none; }
+  #mapa .mundo .viaja { fill: #e8a83a; stroke: #6a4a1a; stroke-width: .5; }
+  #mapa .mundo .pais { stroke: #1e2a3a; stroke-width: .7; fill: #fbfaf4; }
+  #mapa .mundo .pais.l1 { fill: #9ab4d4; } #mapa .mundo .pais.l2 { fill: #2a4a6a; } #mapa .mundo .pais.sel { stroke: #a8261e; stroke-width: 1.4; }
+  #mapa .mundo .paris { fill: #a8261e; stroke: #fff; stroke-width: .6; }
+  #mapa .mundo .gris { position: absolute; width: 36px; height: 36px; min-height: 36px; margin: 0; padding: 0; transform: translate(-50%, -50%); border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #mapa .mundo .gris i { display: block; width: 14px; height: 14px; border-radius: 50%; border: 1px dashed #5a626b; background: repeating-linear-gradient(45deg, rgba(90,98,107,.55) 0 2px, rgba(255,255,255,.5) 2px 4px); }
+  #mapa .mundo .gris.si i { border: 1.5px solid #1e2a3a; width: 16px; height: 16px; }
+  #mapa .mundo .gris-dice { position: absolute; left: 4px; right: 4px; bottom: 4px; z-index: 2; margin: 0; padding: 5px 8px; border-radius: 5px; background: rgba(240, 238, 230, .97); border: 1px dashed #8e96a0; font: 500 11.5px/1.35 "Avenir Next", -apple-system, sans-serif; color: #2a3038; pointer-events: none; }
+  #mapa .mundo .gris-dice small { color: #5a626b; font-style: italic; }
+  #mapa .red-dice { margin: 0 0 6px; padding: 4px 8px; border-radius: 5px; background: #fbeeea; border: 1px solid #e0b0a6; font: 500 11.5px/1.35 "Avenir Next", -apple-system, sans-serif; color: #5a2a22; text-align: center; }
+  #mapa .leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin: 0 0 6px; font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; color: #4a5a6e; }
+  #mapa .leyenda .sello { width: 10px; height: 10px; vertical-align: -1px; }
+  #mapa .sello { display: inline-block; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #2a4a6a; box-sizing: border-box; background: #fbfaf4; }
+  #mapa .sello.s1 { background: linear-gradient(90deg, #2a4a6a 50%, #fbfaf4 50%); }
+  #mapa .sello.s2 { background: #2a4a6a; box-shadow: inset 0 0 0 2px #fbfaf4; }
+  #mapa .paises { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+  #mapa .fila { margin: 0 0 5px; border-radius: 5px; background: #fffef8; border: 1px solid #b8c4d4; }
+  #mapa .fila.sel { border-color: #2a4a6a; box-shadow: inset 3px 0 0 #a8261e; }
+  #mapa .fila.llena .pais { opacity: .62; }
+  #mapa .pais { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 48px; padding: 5px 8px; margin: 0; border: 0; background: transparent; color: #1e2a3a; cursor: pointer; text-align: left; border-radius: 5px; }
+  #mapa .pais .ic { flex: none; font-size: 17px; line-height: 1; width: 20px; text-align: center; }
+  #mapa .pais .nom { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  #mapa .pais .nom b { font: 700 14px/1.2 Georgia, serif; }
+  #mapa .pais .nom small { font: 500 10.5px/1.3 "Avenir Next", -apple-system, sans-serif; color: #3a4a5e; }
+  #mapa .barra { flex: none; display: inline-flex; gap: 2px; max-width: 74px; flex-wrap: wrap; justify-content: flex-end; }
+  #mapa .barra i { display: block; width: 6px; height: 13px; border-radius: 1.5px; border: 1px solid #5a6a7e; box-sizing: border-box; background: transparent; }
+  #mapa .barra i.si { background: #2a4a6a; border-color: #2a4a6a; }
+  #mapa .barra i.va { background: repeating-linear-gradient(0deg, #e8a83a 0 2px, #fbfaf4 2px 4px); border-color: #b07a1a; }
+  #mapa .barra i.demas { background: #8a9ab0; border-color: #8a9ab0; }
+  #mapa .barra i.fuera { border-style: dotted; }
+  #mapa .pais .via { flex: none; display: flex; flex-direction: column; align-items: center; width: 32px; font-size: 15px; line-height: 1; }
+  #mapa .pais .via small { font: 500 10px/1.2 "Avenir Next", -apple-system, sans-serif; color: #4a5a6e; margin-top: 2px; }
+  #mapa .accion { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px; }
+  #mapa .accion .es { font: italic 12px/1.3 Georgia, serif; color: #5a3a2a; }
+  #mapa .accion .toca { font: 500 10.5px/1.2 "Avenir Next", -apple-system, sans-serif; color: #6a7686; text-align: center; }
+  #mapa .mandar { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; width: 100%; padding: 6px 10px; border-radius: 6px; cursor: pointer; background: #2a4a6a; color: #fbfaf4; border: 1px solid #1e3650; font: 700 14px/1.2 "Avenir Next", -apple-system, sans-serif; }
+  #mapa .mandar small { margin-top: 2px; font-weight: 500; font-size: 11px; opacity: .9; }
+  #mapa .mandar:disabled { background: #dfe4ea; color: #56636f; border-color: #c3ccd6; cursor: default; }
+  #mapa .det { margin: 0 8px 8px; padding: 6px 8px; border-radius: 5px; background: #f0eee6; border: 1px dashed #8e96a0; font: 500 11.5px/1.4 "Avenir Next", -apple-system, sans-serif; color: #2a3038; }
+  #mapa .pie { display: flex; gap: 8px; align-items: stretch; margin: 8px 0 0; }
+  #mapa #b-mapa-parejo { display: block; box-sizing: border-box; flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; background: #fffef9; color: #2a4a6a; border: 1px solid #9aa8bc; font: 700 13px/1.2 "Avenir Next", -apple-system, sans-serif; }
+  #mapa #b-mapa-parejo small { display: block; font-weight: 500; font-size: 11px; color: #5a626b; }
+  #mapa #b-mapa-cerrar { display: block; flex: none; margin: 0 0 0 auto; width: auto; min-height: 40px; padding: 7px 22px; background: transparent; color: #2a3a4e; border: 1px solid #9aa8bc; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  @media (min-width: 700px) { #mapa .mundo { width: 78%; margin: 0 auto 4px; } }
+  @media (max-width: 400px) { #mapa .caja { padding: 10px 8px 10px 18px; background-image: linear-gradient(90deg, transparent 9px, rgba(168,38,30,.45) 9px, rgba(168,38,30,.45) 10.5px, transparent 10.5px), linear-gradient(rgba(80,120,180,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(80,120,180,.12) 1px, transparent 1px); } #mapa h4 { font-size: 18px; } #mapa .lema { font-size: 12px; } #mapa .pais { gap: 5px; padding: 4px 6px; } #mapa .pais .nom b { font-size: 13px; } }
   /* COMPONER (Ámsterdam, el gesto): las obras que se pueden imprimir, sobre un pliego recién tirado (papel claro, tinta negra, la marca roja del impresor) */
   #componer { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 118; pointer-events: auto;
     background: radial-gradient(ellipse at 50% 45%, rgba(24, 28, 34, .34), rgba(8, 10, 14, .62)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
@@ -384,7 +1096,7 @@
   #horario .ho-t { font: 500 13px/1.2 "Avenir Next", -apple-system, sans-serif; color: #2b2418; }
   #horario .ho-t b { display: block; font: 700 14px/1.2 Georgia, serif; }
   #horario .ho-t small { color: #7a6440; font-size: 11px; }
-  #horario .ho-b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #horario .ho-b { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }   /* cinco tareas desde «cantar las horas» */
   #horario .ho-b button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 4px 2px; border-radius: 6px;
     background: #fbf5e6; border: 1px solid #c9b483; color: #3a2e1a; font-size: 19px; cursor: pointer; }
   #horario .ho-b button span { font: 600 11px/1 "Avenir Next", -apple-system, sans-serif; }
@@ -401,11 +1113,225 @@
   #panel .pieza.secreto { background: linear-gradient(160deg, rgba(243, 227, 180, .55), rgba(228, 207, 152, .35)); border-left: 3px solid #b8862a;
     padding: 9px 12px 10px; margin-bottom: 6px; border-bottom: none; border-radius: 0 6px 6px 0; }
   #panel .pieza.secreto .fuente { font-size: 11.5px; font-style: italic; opacity: .8; margin-top: 4px; }
+  #panel .pieza.secreto .rumor { font-size: 11.5px; font-style: italic; opacity: .75; margin-top: 4px; overflow-wrap: anywhere; }
   #panel .pieza.secreto.falta { opacity: .6; border-left-color: #9c8f7a; background: transparent; }
+  /* LA TARJETA DE CIERRE DE ÉPOCA (2026-12-01, partidas a mano de Montevideo y Conwy): con el texto largo, en el celular el botón
+     quedaba bajo el pliegue. El texto se desplaza y el botón queda siempre a la vista, como en #leccion */
+  #victoria .caja { display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; max-height: calc(100% - 40px); }
+  #victoria .v-rueda { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #victoria .v-pie { flex: 0 0 auto; }
+  #victoria .v-rueda > p:first-child { margin-top: 4.5px; }   /* el margen del título ya no se funde con el del texto (la rueda lo encierra): la misma separación de antes */
+  @media (max-width: 640px) {
+    #victoria .caja { max-height: calc(100% - 20px); }
+    #victoria .v-pie { padding-top: 10px; border-top: 1px solid rgba(138, 106, 58, .2); }
+  }
+  /* EL AGRADECIMIENTO (src/fiesta.js, abrirGracias en 16-interfaz): lo de arriba se desplaza y los botones quedan siempre a la vista
+     (la llegada de frontera.js usa la misma caja); lo que solo va en el final del viaje (.solo-final) se esconde en las llegadas */
+  #gracias .caja { display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; }
+  #gracias .gr-rueda { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent); }   /* lo que sigue se asoma desvanecido: se nota que hay más */
+  #gracias .gr-pie { flex: 0 0 auto; padding-top: 10px; border-top: 1px solid rgba(138, 106, 58, .22); }
+  #gracias .gr-pie .direccion { margin-top: 8px; }
+  #gracias:not(.final) .solo-final { display: none; }
+  #gracias .credito { margin: 0 0 10px; }
+  #gracias p.gr-intro { font-size: 15px; }
+  #gracias .gr-viaje { margin: 4px 0 14px; }
+  #gracias .gr-tit { display: flex; align-items: center; gap: 10px; font: 700 11px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #8a6a3a; margin-bottom: 8px; }
+  #gracias .gr-tit::before, #gracias .gr-tit::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(138, 106, 58, 0), rgba(138, 106, 58, .45), rgba(138, 106, 58, 0)); }
+  #gracias .gr-datos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  #gracias .gr-dato { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 9px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 250, 236, .35)); box-shadow: inset 0 0 0 1px rgba(201, 170, 110, .55), 0 2px 6px rgba(120, 90, 40, .08); }
+  #gracias .gr-ic { font-size: 20px; line-height: 1.1; }
+  #gracias .gr-dato b { font: 800 26px/1.1 "Avenir Next", "Nunito", -apple-system, sans-serif; color: #2c2416; white-space: nowrap; letter-spacing: -.3px; }
+  #gracias .gr-dato b small { font-size: .5em; font-weight: 700; color: #8a6a3a; margin-left: 1px; letter-spacing: 0; }
+  #gracias .gr-et { font: 600 11.5px/1.2 "Avenir Next", -apple-system, sans-serif; color: #6b5b42; }
+  #gracias .gr-notas { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 14px; row-gap: 2px; }
+  #gracias:not(.final) .gr-notas .direccion { margin-top: 12px; }
+  /* EL AGRADECIMIENTO DEL FINAL (2026-12-01): una tarjeta que cabe entera, sin desplazarse, y deja ver la fiesta. La pregunta y la firma
+     pasaron a la carta; aquí, el título, una frase, «Tu viaje», una línea del demo y los botones */
+  #gracias.final .no-final { display: none; }
+  #gracias.final .gr-rueda { -webkit-mask-image: none; mask-image: none; padding-bottom: 0; overflow: visible; }
+  #gracias.final h2 { font-size: 25px; line-height: 1.3; margin: 0 0 4px; text-wrap: balance; }
+  #gracias.final .gr-tit { line-height: 1.3; }
+  #gracias.final .gr-dato b { line-height: 1.25; }
+  #gracias.final .gr-et { line-height: 1.3 !important; }
+  #gracias.fiesta.final .caja { max-height: calc(100% - 28px); }
+  #gracias.final p.gr-intro { font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; max-width: 60ch; margin: 0 auto 12px; }
+  #gracias.final .gr-viaje { margin: 0 0 10px; }
+  #gracias.final p.gr-demo { font-size: 12.5px; line-height: 1.45; color: #6b5b42; text-align: center; text-wrap: balance; margin: 0; }
+  #gracias.final .gr-pie { padding-top: 12px; margin-top: 12px; }
+  #gracias.final .botones { gap: 8px; }
+  #gracias.final .botones button, #gracias.final .botones .boton { min-height: 40px; padding: 0 16px; display: inline-flex !important; align-items: center; justify-content: center; font-size: 13px; }
+  #gracias.final .gr-notas { margin-top: 8px; }
+  #gracias.final .gr-notas .direccion { margin: 0; font-size: 12.5px; }
+  #gracias .gr-volver { font-size: 12.5px; color: #8a6a3a; font-style: italic; }
+  @media (max-width: 380px) { #gracias .gr-volver { display: none; } }   /* la pista va solo si cabe en una línea */
+  #gracias button:focus-visible, #gracias a:focus-visible { outline: 2px solid #8a3a1e; outline-offset: 2px; }
   /* LA FIESTA DEL FINAL (src/fiesta.js): el agradecimiento baja y el velo se aclara, para que se vea bailar al valle */
-  #gracias.fiesta { background: rgba(25, 60, 85, .12); backdrop-filter: none; -webkit-backdrop-filter: none; align-items: flex-end; padding-bottom: 14px; }
-  #gracias.fiesta .caja { max-height: 54%; padding: 18px 26px 16px; box-shadow: 0 14px 44px rgba(0, 0, 0, .45); }
-  @media (max-width: 640px) { #gracias.fiesta .caja { max-height: 58%; margin: 0 10px; padding: 14px 16px 12px; } }
+  #gracias.fiesta { background: linear-gradient(180deg, rgba(25, 60, 85, 0) 30%, rgba(25, 60, 85, .22)); backdrop-filter: none; -webkit-backdrop-filter: none; align-items: flex-end; padding-bottom: 14px; }
+  #gracias.fiesta .caja { width: min(720px, calc(100% - 24px)); max-width: none; max-height: 56%; padding: 18px 26px 14px; box-shadow: 0 14px 44px rgba(0, 0, 0, .45); animation: grSube .8s cubic-bezier(.2, .9, .3, 1.05) both; }
+  #gracias.fiesta h2 { margin-bottom: 6px; }
+  @keyframes grSube { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #gracias.fiesta .caja { animation: none; } }
+  @media (max-width: 640px) {
+    #gracias.fiesta { padding-bottom: 10px; }
+    #gracias.fiesta .caja { width: calc(100% - 20px); max-height: 61%; margin: 0 10px; padding: 12px 14px 10px; }
+    #gracias h2 { font-size: 20px; }
+    #gracias p, #gracias p.gr-intro { font-size: 13px; line-height: 1.48; margin-bottom: 8px; }
+    #gracias .gr-viaje { margin: 2px 0 10px; }
+    #gracias .gr-datos { gap: 5px; }
+    #gracias .gr-dato { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 3px; row-gap: 1px; padding: 7px 2px 6px; border-radius: 11px; }
+    #gracias .gr-et { flex-basis: 100%; text-align: center; }
+    #gracias .gr-ic { font-size: 16px; }
+    #gracias .gr-dato b { font-size: 20px; }
+    #gracias .gr-et { font-size: 10px; }
+    #gracias .firma { font-size: 16px; margin: 2px 0 6px; }
+    #gracias .gr-pie .direccion { font-size: 12.5px; margin-top: 6px; }
+    /* el final en el celular: «Tu viaje» en dos por dos (los rótulos se leen a 12,5 px) y los cuatro botones parejos */
+    #gracias.fiesta.final .caja { max-height: calc(100% - 20px); }
+    #gracias.final h2 { font-size: 21px; margin-bottom: 5px; }
+    #gracias.final p.gr-intro { font-size: 13.5px; line-height: 1.45; margin-bottom: 10px; }
+    #gracias.final .gr-tit { margin-bottom: 6px; }
+    #gracias.final .gr-datos { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 6px; }
+    #gracias.final .gr-dato { flex-wrap: nowrap; justify-content: flex-start; align-items: center; column-gap: 7px; padding: 6px 9px; }
+    #gracias.final .gr-ic { font-size: 17px; }
+    #gracias.final .gr-dato b { font-size: 20px; }
+    #gracias.final .gr-dato b small, #gracias.final .gr-tit { font-size: 12.5px; }
+    #gracias.final .gr-et { flex-basis: auto; text-align: left; font-size: 12.5px; line-height: 1.15; }
+    #gracias.final p.gr-demo { font-size: 12.5px; }
+    #gracias.final .gr-pie { padding-top: 10px; margin-top: 10px; }
+    #gracias.final .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    #gracias.final .botones button, #gracias.final .botones .boton { padding: 0 8px; font-size: 13px; }
+    #gracias.final .gr-notas { margin-top: 6px; }
+  }
+  @media (max-height: 520px) and (min-width: 560px) {   /* el final en el celular de lado: dos columnas, la fiesta se sigue viendo arriba */
+    #gracias.fiesta { padding-bottom: 8px; }
+    #gracias.fiesta.final .caja { width: min(780px, calc(100% - 24px)); max-height: calc(100% - 16px); padding: 10px 18px 8px; }
+    #gracias.final .gr-rueda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: center; }
+    #gracias.final #gracias-cuerpo { display: contents; }
+    #gracias.final h2 { grid-column: 1; font-size: 19px; margin: 0 0 4px; text-align: left; }
+    #gracias.final p.gr-intro { grid-column: 1; font-size: 12.5px; line-height: 1.4; text-align: left; margin: 0 0 6px; }
+    #gracias.final p.gr-demo { grid-column: 1; font-size: 12.5px; line-height: 1.35; text-align: left; }
+    #gracias.final .gr-viaje { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+    #gracias.final .gr-tit { margin-bottom: 4px; font-size: 12.5px; letter-spacing: 1.6px; }
+    #gracias.final .gr-dato b small { font-size: 12.5px; }
+    #gracias.final .gr-datos { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 5px; }
+    #gracias.final .gr-dato { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; align-items: center; column-gap: 7px; padding: 5px 9px; border-radius: 11px; }
+    #gracias.final .gr-ic { font-size: 16px; }
+    #gracias.final .gr-dato b { font-size: 19px; }
+    #gracias.final .gr-et { text-align: left; font-size: 12.5px; line-height: 1.15; }
+    #gracias.final .gr-pie { padding-top: 7px; margin-top: 8px; }
+    #gracias.final .botones { gap: 6px; flex-wrap: nowrap; }
+    #gracias.final .botones button, #gracias.final .botones .boton { min-height: 36px; padding: 0 12px; font-size: 13px; }
+    #gracias.final .gr-notas { margin-top: 4px; }
+  }
+  /* ---------- LA PORTADA (2026-12-01, src/portada.js): una sola vista, sin desplazamiento en ningún tamaño ----------
+     Los selectores llevan .pt-caja para ganarle a los de css/estilo.css (que comparte la versión 2D, sin tocarla). */
+  #portada .caja.pt-caja { box-sizing: border-box; width: min(620px, calc(100vw - 32px)); max-width: none; max-height: calc(100% - 24px); overflow: visible;
+    display: flex; flex-direction: column; gap: 22px; padding: 32px 36px 22px; border-radius: 22px; text-align: center; }
+  #portada .pt-a, #portada .pt-b { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  #portada .pt-caja .marca { font-size: 50px; line-height: 1.32; margin: -.11em 0 -.13em; letter-spacing: .2px; }
+  #portada .pt-caja .lema { margin: 10px 0 0; font: 600 11.5px/1.4 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-wrap: balance; }
+  #portada .pt-caja p.pt-intro { margin: 0 auto; max-width: 30em; text-align: center; font-size: 15.5px; line-height: 1.5; text-wrap: balance; }
+  @media (min-width: 641px) and (min-height: 521px) { #portada .pt-frase1 { display: block; } #portada .pt-caja p.pt-intro { max-width: 32em; } }   /* en pantalla ancha, la primera frase en su línea */
+  #portada .pt-tit { display: flex; align-items: center; gap: 12px; font: 700 11px/1.3 "Avenir Next", -apple-system, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: #8a6a3a; margin-bottom: 6px; }
+  #portada .pt-tit::before, #portada .pt-tit::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(138, 106, 58, 0), rgba(138, 106, 58, .45), rgba(138, 106, 58, 0)); }
+  /* la cinta del viaje: la línea va de la brasa del fogón a la chispa de la IA (los mismos tramos que TRAMOS de portada.js) */
+  #portada .pt-cinta { --pt-borde: 14px; position: relative; height: 40px; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #portada .pt-linea { position: absolute; left: var(--pt-borde); right: var(--pt-borde); top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px;
+    background: linear-gradient(90deg, rgb(240, 106, 28), rgb(200, 103, 154) 50%, rgb(63, 157, 255)); }
+  #portada .pt-est { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--c);
+    box-shadow: 0 0 0 2px #f6efdc; transition: transform .25s ease, box-shadow .25s ease; pointer-events: none; }
+  #portada .pt-est.pt-sel { transform: scale(1.75); box-shadow: 0 0 0 1.4px #f6efdc, 0 0 0 4px color-mix(in srgb, var(--c) 32%, transparent); }
+  #portada .pt-est.pt-llama, #portada .pt-est.pt-chispa { --s: 25px; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: transparent; box-shadow: none; }
+  #portada .pt-est svg { width: 100%; height: 100%; display: block; }
+  #portada .pt-est.pt-llama.pt-sel, #portada .pt-est.pt-chispa.pt-sel { transform: scale(1.22); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
+  #portada .pt-rotulo { margin-top: 6px; height: 20px; white-space: nowrap; font: 500 14px/20px "Avenir Next", -apple-system, sans-serif; color: #4a3d2a; }
+  #portada .pt-rotulo .pt-num { font-weight: 700; font-size: .86em; letter-spacing: 1.4px; text-transform: uppercase; color: #8a6a3a; }
+  #portada .pt-rotulo b { font-weight: 800; color: #2c2416; }
+  #portada .pt-rotulo b::before, #portada .pt-rotulo .pt-lug::before { content: "·"; margin: 0 .5em; font-weight: 400; color: #b39a6c; }
+  #portada .pt-rotulo b::before { font-weight: 400; }
+  #portada .pt-rotulo .pt-frase { font-style: italic; color: #6b5b42; }
+  #portada .pt-rotulo.pt-entra { animation: ptEntra .35s ease-out both; }
+  @keyframes ptEntra { from { opacity: .15; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  /* cómo se juega: cuatro fichas */
+  #portada .pt-fichas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  #portada .pt-fichas li { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px 11px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 250, 236, .35)); box-shadow: inset 0 0 0 1px rgba(201, 170, 110, .55), 0 2px 6px rgba(120, 90, 40, .08); }
+  #portada .pt-ic { font-size: 22px; line-height: 1.15; margin-bottom: 2px; }
+  #portada .pt-fichas b { font: 800 13.5px/1.2 "Avenir Next", "Nunito", -apple-system, sans-serif; color: #2c2416; text-wrap: balance; }
+  #portada .pt-lin { font: 500 12px/1.35 "Avenir Next", -apple-system, sans-serif; color: #6b5b42; text-wrap: balance; }
+  /* el pie: notas, botón, crédito */
+  #portada .pt-caja p.pt-notas { margin: -4px 0 0; display: flex; flex-wrap: wrap; justify-content: center; text-align: center; font: 500 12.5px/1.45 "Avenir Next", -apple-system, sans-serif; color: #6b5b42; }
+  #portada .pt-notas span, #portada .pt-credito span { text-wrap: balance; }
+  #portada .pt-notas span + span::before, #portada .pt-credito span + span::before { content: "·"; margin: 0 .55em; color: #b39a6c; }
+  #portada #b-empezar.pt-boton { position: static; align-self: center; width: auto; min-width: 240px; min-height: 46px; padding: 0 30px; margin: 0;
+    font: 800 15.5px/1 "Avenir Next", -apple-system, sans-serif; letter-spacing: .3px; border-radius: 12px; box-shadow: 0 6px 16px rgba(60, 120, 40, .28); }
+  #portada .pt-caja .credito.pt-credito { margin: -8px 0 0; display: flex; flex-wrap: wrap; justify-content: center; font: 500 12px/1.45 "Avenir Next", -apple-system, sans-serif; color: #7a6a50; }
+  @media (prefers-reduced-motion: reduce) { #portada .pt-est { transition: none; } #portada .pt-rotulo.pt-entra { animation: none; } }
+  @media (min-width: 641px) and (max-height: 780px) and (orientation: landscape) {   /* escritorio bajo (1280 × 720, 1024 × 640): menos aire, la misma composición */
+    #portada .caja.pt-caja { gap: 16px; padding: 24px 34px 16px; }
+    #portada .pt-a, #portada .pt-b { gap: 16px; }
+    #portada .pt-caja .marca { font-size: 44px; }
+    #portada .pt-caja .lema { margin-top: 6px; }
+    #portada .pt-fichas li { padding: 10px 8px 9px; }
+    #portada .pt-cinta { height: 36px; }
+  }
+  @media (max-width: 640px), (max-height: 520px) {   /* celular: sin puntos colgando al partirse la línea */
+    #portada .pt-notas span:last-child, #portada .pt-credito span:first-child { flex-basis: 100%; }
+    #portada .pt-notas span:last-child::before, #portada .pt-credito span:nth-child(2)::before { content: none; }
+    #portada .pt-rotulo { letter-spacing: -.1px; }
+    #portada .pt-rotulo b::before, #portada .pt-rotulo .pt-lug::before { margin: 0 .35em; }
+    #portada .pt-est.pt-llama, #portada .pt-est.pt-chispa { --s: 21px; }
+  }
+  @media (max-height: 340px), (max-width: 319px) { #portada .caja.pt-caja { overflow: auto; } }   /* red de seguridad para pantallas más chicas que las medidas */
+  /* celular vertical: fichas en 2 × 2, letra de 12,5 px o más */
+  @media (max-width: 640px) {
+    #portada .caja.pt-caja { width: calc(100vw - 24px); max-height: calc(100% - 20px); padding: 24px 16px 16px; gap: 18px; border-radius: 20px; }
+    #portada .pt-a, #portada .pt-b { gap: 18px; }
+    #portada .pt-caja .marca { font-size: 38px; }
+    #portada .pt-caja .lema { font-size: 12.5px; letter-spacing: 1.5px; }
+    #portada .pt-caja p.pt-intro { font-size: 14.5px; }
+    #portada .pt-tit { font-size: 12.5px; letter-spacing: 2px; }
+    #portada .pt-cinta { --pt-borde: 14px; height: 40px; }
+    #portada .pt-rotulo { font-size: 12.5px; }
+    #portada .pt-rotulo .pt-num { font-size: 1em; letter-spacing: .6px; text-transform: none; }
+    #portada .pt-fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #portada .pt-fichas li { padding: 10px 8px 9px; }
+    #portada .pt-fichas b { font-size: 13.5px; }
+    #portada .pt-lin { font-size: 12.5px; }
+    #portada .pt-caja p.pt-notas, #portada .pt-caja .credito.pt-credito { font-size: 12.5px; }
+  }
+  @media (max-width: 640px) and (max-height: 740px) {   /* celular bajo: solo icono y verbo */
+    #portada .caja.pt-caja { padding: 18px 14px 14px; gap: 14px; }
+    #portada .pt-a, #portada .pt-b { gap: 14px; }
+    #portada .pt-caja .marca { font-size: 34px; }
+    #portada .pt-caja .lema { margin-top: 6px; }
+    #portada .pt-lin { display: none; }
+    #portada .pt-fichas li { flex-direction: row; justify-content: center; gap: 7px; padding: 0 8px; min-height: 42px; }
+    #portada .pt-ic { font-size: 18px; margin: 0; }
+    #portada .pt-fichas b { font-size: 13px; text-align: left; }
+  }
+  /* celular horizontal: dos columnas (la marca y el viaje | cómo se juega y el botón) */
+  @media (max-height: 520px) and (orientation: landscape) {
+    #portada .caja.pt-caja { width: min(820px, calc(100vw - 24px)); max-height: calc(100% - 16px); flex-direction: row; align-items: center; gap: 22px; padding: 16px 18px; border-radius: 18px; }
+    #portada .pt-a, #portada .pt-b { flex: 1 1 0; gap: 12px; }
+    #portada .pt-a { flex-grow: 1.15; }
+    #portada .pt-caja .marca { font-size: 30px; }
+    #portada .pt-caja .lema { margin-top: 6px; font-size: 12.5px; letter-spacing: 1.4px; }
+    #portada .pt-caja p.pt-intro { font-size: 13px; line-height: 1.45; }
+    #portada .pt-tit { font-size: 12.5px; letter-spacing: 1.8px; margin-bottom: 4px; }
+    #portada .pt-rotulo { font-size: 12.5px; margin-top: 2px; }
+    #portada .pt-rotulo .pt-num { font-size: 1em; letter-spacing: .6px; text-transform: none; }
+    #portada .pt-fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    #portada .pt-lin { display: none; }
+    #portada .pt-fichas li { flex-direction: row; justify-content: center; gap: 7px; padding: 0 8px; min-height: 40px; }
+    #portada .pt-ic { font-size: 17px; margin: 0; }
+    #portada .pt-fichas b { font-size: 13px; text-align: left; }
+    #portada .pt-caja p.pt-notas { margin: 0; font-size: 12.5px; }
+    #portada #b-empezar.pt-boton { min-height: 44px; min-width: 200px; font-size: 15px; }
+    #portada .pt-caja .credito.pt-credito { margin: -4px 0 0; font-size: 12.5px; }
+  }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
@@ -470,48 +1396,81 @@
   <div id="victoria">
     <div class="caja clic">
       <h2>🏆 Era 1 dominada</h2>
-      <p id="v-texto"></p>
-      <button id="b-seguir" style="width:auto;padding:8px 18px">Seguir contemplando</button>
+      <div class="v-rueda"><p id="v-texto"></p></div>
+      <div class="v-pie"><button id="b-seguir" style="width:auto;padding:8px 18px">Seguir contemplando</button></div>
     </div>
   </div>
   <!-- LA PORTADA (2026-09-07): la bienvenida del demo. Se abre sola en la primera partida y desde el botón «?». -->
   <div id="portada">
-    <div class="caja clic">
-      <div class="marca">Lumbre</div>
-      <div class="lema">Los grandes hitos de la educación a través del tiempo</div>
-      <p>Este es un <b>demo</b> creado para mostrar las <b>infinitas posibilidades de la didáctica dentro del aula</b>.
-      Recorre cómo la humanidad aprendió a enseñar, empezando por el principio: el fogón paleolítico y la primera aldea.
-      Esta es la <b>versión en 3D</b>: doce épocas, del fogón paleolítico a una era de aprendizaje que todavía no conocemos. Cada mecánica es una lección, y cada lección tiene su fuente.</p>
-      <p>Es un demo y <b>seguimos trabajando en su desarrollo</b>. Cualquier cosa, escríbeme a <b>invoco@luislastra.cl</b>.</p>
-      <h3>Cómo se juega</h3>
-      <ol>
-        <li><b>Toca el mundo.</b> Todo tiene su ficha, y muchas cosas se pueden usar: el anillo dorado y los rótulos te señalan qué toca ahora.</li>
-        <li><b>Recoge lo que aparece</b> (materiales y chispas de curiosidad) antes de que se apague.</li>
-        <li><b>Crea los saberes de la época</b> en el dock, con saber y recursos. Cuando la novedad pase y un saber junte polvo, <b>enséñaselo a quienes enseñan</b> (en la Época 1, «Encender el saber») para que rinda de verdad.</li>
-        <li><b>Recibe a los pensadores</b> que llegan de visita: cada uno cambia una regla del juego para siempre.</li>
-        <li>Con los saberes del fogón aprendidos y las tres historias de la Abuela escuchadas nace <b>la aldea</b>; con los de la aldea, <b>la época se cierra</b>, y los Milenios llevan río abajo, a <b>Sumer</b>; de la edubba, los Siglos llevan al Nilo, a <b>Egipto</b>; de la Casa de la Vida, el mar lleva a <b>Atenas</b>, al ágora donde se pregunta; del ágora, los barcos llevan a <b>Alejandría</b>, a la Biblioteca donde se ordena todo lo escrito; de la Biblioteca, a <b>Roma</b>, donde la escuela se escalona en tres; de Roma, siete siglos después, a <b>Bagdad</b>, donde se traduce todo al árabe; de Bagdad, por la Ruta de la Seda, a <b>Kaifeng</b>, donde se inventa el examen; en los mismos años, al otro extremo de la Ruta, a <b>París</b>, donde la campana pone horario y nace la universidad; de París, tres siglos después y al otro lado del océano, a <b>Tenochtitlan</b>, donde todos los niños van a la escuela; y de ahí a <b>Ámsterdam</b>, donde la imprenta multiplica los libros y Comenio pide enseñar todo a todos; y de ahí, casi cuatro siglos después, de vuelta al <b>valle del principio</b>, hoy, donde una inteligencia artificial responde o pregunta.</li>
-        <li>Nada se pierde: la partida se guarda sola, así que se puede jugar por partes. Entera dura cerca de <b>tres horas y media</b> a velocidad normal (unos 20 minutos por época), y <b>×5</b> acelera el tiempo cuando quieras ver crecer lo que tarda.</li>
-      </ol>
-      <div class="credito">Una idea de <b>Luis Lastra</b>, desarrollada con Claude · Lumbre 3D, del fogón al futuro</div>
-      <button id="b-empezar">Empezar</button>
+    <div class="caja clic pt-caja" role="dialog" aria-modal="true" aria-labelledby="pt-marca">
+      <!-- (2026-12-01) una sola vista, sin desplazamiento: dos columnas en el celular horizontal (.pt-a | .pt-b) -->
+      <div class="pt-a">
+        <div class="pt-cab">
+          <div class="marca" id="pt-marca">Lumbre</div>
+          <div class="lema">Los grandes hitos de la educación a través del tiempo</div>
+        </div>
+        <p class="pt-intro"><span class="pt-frase1">Un viaje jugable por cómo la humanidad aprendió a enseñar.</span> Es un <b>demo</b> para mostrar las <b>infinitas posibilidades de la didáctica dentro del aula</b>.</p>
+        <div class="pt-viaje">
+          <div class="pt-tit">El viaje</div>
+          <!-- src/portada.js arma las estaciones (una por época de ORDEN_EPOCAS) y el aria-label con el viaje entero -->
+          <div id="pt-cinta" class="pt-cinta" role="img" aria-label="El viaje por las épocas de la educación, del fogón de la prehistoria a hoy."></div>
+          <div id="pt-rotulo" class="pt-rotulo" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="pt-b">
+        <div class="pt-como">
+          <div class="pt-tit">Cómo se juega</div>
+          <ul class="pt-fichas">
+            <li><span class="pt-ic" aria-hidden="true">👆</span><b>Toca el mundo</b><span class="pt-lin">Todo tiene ficha; el anillo dorado indica qué sigue</span></li>
+            <li><span class="pt-ic" aria-hidden="true">✨</span><b>Recoge lo que aparece</b><span class="pt-lin">Materiales y chispas, antes de que se apaguen</span></li>
+            <li><span class="pt-ic" aria-hidden="true">📖</span><b>Crea y enseña</b><span class="pt-lin">Los saberes de cada época, para que rindan</span></li>
+            <li><span class="pt-ic" aria-hidden="true">🎩</span><b>Recibe a los pensadores</b><span class="pt-lin">Cada uno cambia una regla para siempre</span></li>
+          </ul>
+        </div>
+        <p class="pt-notas"><span>Se guarda sola</span><span>Unas seis horas, por partes</span><span><b>×5</b> acelera el tiempo</span></p>
+        <button id="b-empezar" class="pt-boton">Empezar</button>
+        <div class="credito pt-credito"><span>Una idea de <b>Luis Lastra</b>, desarrollada con Claude</span><span>Demo en desarrollo</span><span>invoco@luislastra.cl</span></div>
+      </div>
     </div>
   </div>
   <!-- EL AGRADECIMIENTO, que en el 3D es LA LLEGADA a la época que todavía no tiene mundo (src/frontera.js llena
        el título, el cuerpo y el botón; los comentarios salen de CONTACTO_COMENTARIOS, como en el 2D). -->
   <div id="gracias">
     <div class="caja clic">
-      <h2>🎉 ¡Gracias por jugar!</h2>
-      <div id="gracias-cuerpo"><p>Llegaste al final del viaje: el fogón, Sumer, Egipto, Atenas, Alejandría, Roma, Bagdad, Kaifeng, París,
-      Tenochtitlan, Ámsterdam y el valle de hoy. Y mira: llegaron todos, de todas las épocas, a celebrarlo alrededor del fuego.</p>
-      <p>Este demo nace para mostrar que un juego puede abrir <b>infinitas posibilidades de didáctica dentro del aula</b>.
-      Seguimos trabajando en su desarrollo. Cualquier cosa, puedes comunicarte conmigo.</p></div>
-      <div class="firma">Luis Lastra</div>
-      <div class="credito">Lumbre es una idea de Luis Lastra, desarrollada con Claude.</div>
-      <div class="botones">
-        <a id="b-comentar" class="boton" target="_blank" rel="noopener" style="display:none">✉️ Escribirme</a>
-        <button id="b-gracias-cerrar">Seguir contemplando</button>
+      <div class="gr-rueda">
+        <h2>🎉 ¡Gracias por jugar!</h2>
+        <div id="gracias-cuerpo"><p>Llegaste al final del viaje. Gracias de corazón por tu tiempo.</p>
+        <p>Este demo nace para mostrar que un juego puede abrir <b>infinitas posibilidades de didáctica dentro del aula</b>.
+        Seguimos trabajando en su desarrollo. Cualquier cosa, puedes comunicarte conmigo.</p></div>
+        <div class="firma no-final">Luis Lastra</div>
+        <div class="credito no-final">Lumbre es una idea de Luis Lastra, desarrollada con Claude.</div>
       </div>
-      <div id="gracias-direccion" class="direccion" style="display:none"></div>
+      <div class="gr-pie">
+        <div class="botones">
+          <a id="b-comentar" class="boton" target="_blank" rel="noopener" style="display:none">✉️ Escribirme</a>
+          <button id="b-gracias-carta" class="solo-final gr-otro">📜 La carta</button>
+          <button id="b-gracias-escena" class="solo-final gr-otro">🎬 Una escena más</button>
+          <button id="b-gracias-cerrar">Seguir contemplando</button>
+        </div>
+        <div class="gr-notas"><div id="gracias-direccion" class="direccion" style="display:none"></div><div class="gr-volver solo-final">Para volver a leer esta tarjeta, toca a la Abuela junto al fuego.</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- LA CARTA DE DICIEMBRE DE 2026 (el epílogo del viaje, 2026-12-01): src/fiesta.js la llena con la fecha de quien la lee y la
+       abre después de la fiesta, antes del agradecimiento -->
+  <div id="carta" role="dialog" aria-modal="true" aria-labelledby="ca-titulo">
+    <div class="caja clic">
+      <div class="ca-cab">
+        <div class="sup">Para quien llegó hasta el final</div>
+        <h2 id="ca-titulo">Carta de diciembre de 2026</h2>
+      </div>
+      <div class="ca-laminas" id="carta-laminas"></div>
+      <div class="ca-pie">
+        <button id="b-carta-atras" class="ca-atras">‹ Atrás</button>
+        <div class="ca-puntos" id="carta-puntos" role="group" aria-label="Láminas de la carta"></div>
+        <button id="b-carta">Siguiente ›</button>
+      </div>
+      <p id="carta-estado" class="ca-estado" aria-live="polite"></p>
     </div>
   </div>
   <div id="visita">
@@ -560,7 +1519,7 @@
 <div id="escuelas" role="dialog" aria-modal="true" aria-labelledby="es-titulo"><div class="caja">
   <div class="sup">Las tres escuelas de Roma</div>
   <h4 id="es-titulo">¿Quién pasa a la escuela siguiente?</h4>
-  <div class="lema">A tiempo rinde; apurado llega a medias; retenido, se aburre.</div>
+  <div class="lema">A tiempo rinde; apurado llega a medias; retenido, se aburre.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
   <div class="estado" id="es-estado"></div>
   <button id="b-escuelas-listos" type="button"></button>
   <div id="es-salas"></div>
@@ -569,7 +1528,7 @@
 <div id="pregunta" role="dialog" aria-modal="true" aria-labelledby="pq-titulo"><div class="caja">
   <div class="sup">La escuela del valle · hoy</div>
   <h4 id="pq-titulo">¿Cómo los ayuda la IA?</h4>
-  <div class="lema">Que responda es al instante; el que pregunta tarda, y entiende. Para un dato, basta buscarlo.</div>
+  <div class="lema">Que responda es al instante; el que pregunta tarda, y entiende. Para un dato, basta buscarlo.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
   <div class="estado" id="pq-estado"></div>
   <button id="b-pregunta-todos" type="button"></button>
   <button id="b-pregunta-revisar" type="button"></button>
@@ -579,26 +1538,112 @@
 <div id="examen" role="dialog" aria-modal="true" aria-labelledby="ex-titulo"><div class="caja">
   <div class="sup">La escuela de la prefectura · Kaifeng</div>
   <h4 id="ex-titulo">¿Cómo se prepara cada candidato?</h4>
-  <div class="lema">De memoria se aprueba más; el que entiende gobierna mejor. Y el que reprueba, enseña.</div>
+  <div class="lema">De memoria se aprueba más; el que entiende gobierna mejor. Y el que reprueba, enseña.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
   <div class="reloj" id="ex-reloj"></div>
   <div class="estado" id="ex-estado"></div>
   <button id="b-examen-preparar" type="button"></button>
   <div id="ex-lista"></div>
   <button id="b-examen-cerrar">Listo</button>
 </div></div>
+<div id="jornada" role="dialog" aria-modal="true" aria-labelledby="jo-titulo"><div class="caja">
+  <button id="b-jornada-cerrar" type="button" aria-label="Cerrar sin empezar" title="Cerrar sin empezar">✕</button>
+  <div class="sup">La hilandería · New Lanark</div>
+  <h4 id="jo-titulo">Suena la campana</h4>
+  <div class="lema">¿A la hilandería o a la escuela? El molino trae algodón hoy; la escuela, saber mañana.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="jo-estado"></div>
+  <button id="b-jornada-todos" type="button"></button>
+  <div id="jo-lista"></div>
+  <button id="b-jornada-empezar" type="button"></button>
+</div></div>
+<div id="leccion" role="dialog" aria-modal="true" aria-labelledby="lc-titulo"><div class="caja">
+  <div class="sup">El castillo · Yverdon</div>
+  <h4 id="lc-titulo">La lección de cosas</h4>
+  <div class="lema">Primero la cosa; después lo que la cosa enseña; al final, la palabra.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="lc-estado"></div>
+  <button id="b-leccion-todos" type="button"></button>
+  <div id="lc-lista"></div>
+  <button id="b-leccion-cerrar">Listo</button>
+</div></div>
+<div id="retablo" role="dialog" aria-modal="true" aria-labelledby="rt-titulo"><div class="caja">
+  <div class="sup">La bottega · Florencia</div>
+  <h4 id="rt-titulo">¿Quién pinta cada parte?</h4>
+  <div class="lema">A su nivel sale bien; un peldaño arriba, el aprendiz sube. Y la figura, de mano del maestro.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="encargo" id="rt-encargo"></div>
+  <div class="estado" id="rt-estado"></div>
+  <button id="b-retablo-repartir" type="button"></button>
+  <div id="rt-lista"></div>
+  <button id="b-retablo-cerrar">Listo</button>
+</div></div>
+<div id="red" role="dialog" aria-modal="true" aria-labelledby="red-titulo"><div class="caja">
+  <div class="sup">La red del barrio · Montevideo</div>
+  <h4 id="red-titulo">¿Por dónde entra?</h4>
+  <div class="lema">Compartir es fácil; que llegue a todos, no.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="red-estado"></div>
+  <div class="barrio" id="red-barrio"></div>
+  <div class="envio" id="red-envio"></div>
+  <div class="dos" id="red-acciones"></div>
+  <div class="pie"><button id="b-red-plataforma" type="button"></button><button id="b-red-cerrar" type="button">Listo</button></div>
+</div></div>
+<div id="tortuga" role="dialog" aria-modal="true" aria-labelledby="to-titulo"><div class="caja">
+  <div class="sup">La sala de computación · el MIT</div>
+  <h4 id="to-titulo">¿Se nombra lo que se repite?</h4>
+  <div class="lema">El error es información, y lo que se aprende una vez se nombra y se vuelve a usar.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="to-estado"></div>
+  <div class="paleta" id="to-paleta"></div>
+  <div class="fila" id="to-fila"></div>
+  <div class="puestos" id="to-puestos"></div>
+  <div class="detalle" id="to-detalle"></div>
+  <div class="pie"><button id="b-tortuga-maestro" type="button"></button><button id="b-tortuga-cerrar" type="button">Listo</button></div>
+</div></div>
+<div id="palabra" role="dialog" aria-modal="true" aria-labelledby="pa-titulo"><div class="caja">
+  <div class="sup">La sala del círculo · Angicos, 1963</div>
+  <h4 id="pa-titulo">¿Qué palabra esta noche?</h4>
+  <div class="lema">La palabra que se enseña importa tanto como el método.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="pa-estado"></div>
+  <div class="mural" id="pa-mural"></div>
+  <div class="circs" id="pa-circulos"></div>
+  <div class="tarjetas" id="pa-tarjetas"></div>
+  <div class="detalle" id="pa-detalle"></div>
+  <div class="chicos" id="pa-chicos"></div>
+  <div class="pie"><button id="b-palabra-pidan" type="button"></button><button id="b-palabra-cerrar" type="button">Listo</button></div>
+</div></div>
+<div id="alojar" role="dialog" aria-modal="true" aria-labelledby="al-titulo"><div class="caja">
+  <div class="sup">La sala del pueblo · Conwy, 1939</div>
+  <h4 id="al-titulo">¿Dónde vivirá?</h4>
+  <div class="lema">Recibir no es solo dar una cama.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="al-estado"></div>
+  <div class="rot">Los que esperan</div>
+  <div class="fila" id="al-ninos"></div>
+  <div class="rot">Las casas</div>
+  <div class="fila" id="al-casas"></div>
+  <div class="leyenda" id="al-leyenda"></div>
+  <div class="detalle" id="al-detalle"></div>
+  <div class="pie"><button id="b-alojar-familias" type="button"></button><button id="b-alojar-cerrar" type="button">Listo</button></div>
+</div></div>
+<div id="siembra" role="dialog" aria-modal="true" aria-labelledby="si-titulo"><div class="caja">
+  <div class="sup">La khoai · Santiniketan</div>
+  <h4 id="si-titulo">¿Qué se planta?</h4>
+  <div class="lema">El aula no se compra: se planta.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
+  <div class="estado" id="si-estado"></div>
+  <div class="khoai" id="si-khoai"></div>
+  <div class="accion" id="si-accion"></div>
+  <div class="pie"><button id="b-siembra-hileras" type="button"></button><button id="b-siembra-cerrar" type="button">Listo</button></div>
+</div></div>
 <div id="mapa" role="dialog" aria-modal="true" aria-labelledby="ma-titulo"><div class="caja">
-  <div class="franja" id="ma-franja"></div>
-  <div class="sup">La Escuela Normal de Preceptores</div>
+  <div class="sup">La Escuela Normal · París, 1889</div>
   <h4 id="ma-titulo">¿Adónde va el normalista?</h4>
-  <div class="lema">Cerca abre rápido; grande y lejos rinde más, pero tarda.</div>
+  <div class="lema">La ley sola no llena una escuela: hacen falta maestros.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
   <div class="estado" id="ma-estado"></div>
-  <div class="pueblos" id="ma-pueblos"></div>
-  <button id="b-mapa-cerrar">Listo</button>
+  <div class="mundo" id="ma-mundo"></div>
+  <div class="red-dice" id="ma-gris" style="display:none"></div>
+  <div class="leyenda"><span><span class="sello"></span> sin ley</span><span><span class="sello s1"></span> a medias</span><span><span class="sello s2"></span> gratuita y obligatoria</span><span>▮ maestros · ▯ faltan · ▒ en camino</span></div>
+  <div class="paises" id="ma-paises"></div>
+  <div class="pie"><button id="b-mapa-parejo" type="button"></button><button id="b-mapa-cerrar" type="button">Listo</button></div>
 </div></div>
 <div id="componer" role="dialog" aria-modal="true" aria-labelledby="co-titulo"><div class="caja">
   <div class="sup">La imprenta del Bloemgracht</div>
   <h4 id="co-titulo">¿Qué se compone?</h4>
-  <div class="lema">Componer tarda; una vez armada la forma, cada tirada sale sola.</div>
+  <div class="lema">Componer tarda; una vez armada la forma, cada tirada sale sola.<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
   <div class="estado" id="co-estado"></div>
   <div class="obras" id="co-obras"></div>
   <button id="b-componer-cerrar">Listo</button>
@@ -606,7 +1651,7 @@
 <div id="horario" role="dialog" aria-modal="true" aria-labelledby="ho-titulo"><div class="caja">
   <div class="sup">El campanario de San Víctor</div>
   <h4 id="ho-titulo">El horario</h4>
-  <div class="lema">La campana parte el día: ¿qué se hace en cada tiempo?</div>
+  <div class="lema">La campana parte el día: ¿qué se hace en cada tiempo?<small class="pausa">⏸ Mientras esta ventana está abierta, el tiempo se detiene.</small></div>
   <div id="ho-filas"></div>
   <div class="ideas" id="ho-ideas"></div>
   <button id="b-horario-cerrar">Listo</button>
@@ -629,7 +1674,7 @@
      configuración (window.LUMBRE, leída por el motor: su propia partida, su frontera, sin suelo 2D) y dibuja el
      cuadro con LUMBRE.dibujar (src/juego3d.js), que comparte con el 2D el paso del cuadro (avanzarCuadro). -->
 <script>
-window.LUMBRE = { saveKey: 'lumbre3d-save', ultimaEpoca: 21, sinTerreno: true, dibujar: () => {} };   // ultimaEpoca 21: el juego termina en el valle de hoy, la pregunta abierta (era21-plan, 2026-10-07); antes, en Ámsterdam (9)
+window.LUMBRE = { saveKey: 'lumbre3d-save', ultimaEpoca: 21, sinTerreno: true, dibujar: () => {}, saltar: [] };   // MONTEVIDEO (id 20, era20-plan) ya tiene su mundo 3D (epocas/epoca20.js): el MIT cruza a Montevideo y Montevideo al futuro.   // EL MIT (id 19, era19-plan) ya tiene su mundo 3D (epocas/epoca19.js): Angicos cruza al MIT y el MIT al futuro.   // ANGICOS (id 13, era13-plan) ya tiene su mundo 3D (epocas/epoca13.js): Conwy cruza a Angicos.   // CONWY (id 12, era12-plan) ya tiene su mundo 3D (epocas/epoca12.js): Santiniketan cruza a Conwy y Conwy al futuro.   // Santiniketan (id 11, era11-santiniketan-plan) ya tiene su mundo 3D (epocas/epoca11.js): París 1889 cruza a Santiniketan.   // la Exposición de París (id 10, era10-plan) ya tiene su mundo 3D (epocas/epoca10.js): New Lanark cruza a París 1889 y París al futuro.   // New Lanark (id 18, epocas/epoca18.js) ya tiene su mundo 3D: el viaje cruza de Yverdon a New Lanark; Yverdon (id 17, epocas/epoca17.js) también
 </script>
 <script src="../juego/src/01-balance.js"></script>
 <script src="../juego/src/02-dibujo.js"></script>
@@ -646,10 +1691,18 @@ window.LUMBRE = { saveKey: 'lumbre3d-save', ultimaEpoca: 21, sinTerreno: true, d
 <script src="../juego/src/09e-tenochtitlan.js"></script>
 <script src="../juego/src/09f-paris.js"></script>
 <script src="../juego/src/09g-amsterdam.js"></script>
-<script src="../juego/src/09h-santiago.js"></script>
+<script src="../juego/src/09h-exposicion.js"></script>
 <script src="../juego/src/09i-roma.js"></script>
 <script src="../juego/src/09j-kaifeng.js"></script>
 <script src="../juego/src/09k-futuro.js"></script>
+<script src="../juego/src/09l-florencia.js"></script>
+<script src="../juego/src/09m-yverdon.js"></script>
+<script src="../juego/src/09n-newlanark.js"></script>
+<script src="../juego/src/09o-santiniketan.js"></script>
+<script src="../juego/src/09p-conwy.js"></script>
+<script src="../juego/src/09q-angicos.js"></script>
+<script src="../juego/src/09r-mit.js"></script>
+<script src="../juego/src/09s-montevideo.js"></script>
 <script src="../juego/src/10-recorridos.js"></script>
 <script src="../juego/src/11-materiales.js"></script>
 <script src="../juego/src/12-fichas.js"></script>
@@ -657,6 +1710,7 @@ window.LUMBRE = { saveKey: 'lumbre3d-save', ultimaEpoca: 21, sinTerreno: true, d
 <script src="../juego/src/14-reglas.js"></script>
 <script src="../juego/src/15-economia.js"></script>
 <script src="../juego/src/16-interfaz.js"></script>
+<script src="src/portada.js"></script>
 <script src="../juego/src/17-guardado.js"></script>
 <script src="../juego/src/18-fx.js"></script>
 <script src="../juego/src/19-render.js"></script>

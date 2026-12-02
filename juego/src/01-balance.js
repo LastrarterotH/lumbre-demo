@@ -16,24 +16,31 @@ window.onerror = (m, src, l, c) => { window.__err = `${m} @ ${l}:${c}`; };
    El id de una época es su NOMBRE (Roma es la 14 porque nació después), no su lugar en el viaje. El lugar lo dice esta
    lista: Roma va entre Alejandría y Bagdad, China entre Bagdad y París (la Edad Media en tres mundos: Bagdad traduce, China
    examina, París discute; era15-plan), París antes que Tenochtitlan (la cronología: Bagdad → China → París → Tenochtitlan →
-   Ámsterdam, 2026-10-05), y las épocas que vengan (Florencia) se insertan aquí sin renumerar nada. `numEpoca(id)` es el número que VE el jugador (el chip, los títulos de victoria, el museo, la línea de
+   Ámsterdam, 2026-10-05), Florencia entre París y Tenochtitlan (el taller después de la universidad: era16-plan), Yverdon entre Ámsterdam y el futuro (después del libro con imágenes, la cosa misma: era17-plan), New Lanark entre Yverdon y el futuro (la fábrica junta a todos los niños de una aldea: era18-plan), y las épocas que vengan se insertan aquí sin renumerar nada. `numEpoca(id)` es el número que VE el jugador (el chip, los títulos de victoria, el museo, la línea de
    progreso, los cruces); `ordEra(id)` es la posición para COMPARAR épocas (`ordEra(S.era) < 11` = «antes de la
    escuela de 1920»): igual al id para las épocas de siempre, y un número intermedio para las insertadas; `sigEpoca(id)`
-   es la que sigue. Las épocas fuera de la lista (Santiago, que salió como escenario, y las modernas 11-13) siguen al
-   final, en su orden de id. */
-const ORDEN_EPOCAS = [1, 2, 3, 4, 5, 14, 6, 15, 8, 7, 9, 21];   // EL FUTURO (id 21, era21-plan): la última del viaje, después de Ámsterdam; las épocas que faltan (Florencia, la Ilustración, el siglo XX) se insertan antes de ella
-const ORD_INSERTADAS = { 14: 5.5, 15: 6.25, 8: 6.5, 21: 9.6 };   // el futuro: después de Ámsterdam y antes de las aulas de 1920 que siguen de andamio (ordEra ≥ 11), para que no se lo trate como una de ellas   // Roma, entre Alejandría (5) y Bagdad (6); China, entre Bagdad (6) y París; París, entre China y Tenochtitlan (7)
+   es la que sigue. La escuela pública (id 10) se rehízo en la Exposición de París de 1889 (era10-plan) y va entre New Lanark
+   y el futuro. Las épocas fuera de la lista (las modernas 11-13) siguen al final, en su orden de id. */
+/* LAS ÉPOCAS QUE UN RENDERIZADOR TODAVÍA NO SABE DIBUJAR (`window.LUMBRE.saltar`, 2026-10-21): el viaje las salta, como si no
+   estuvieran, hasta que tengan mundo. Lumbre 3D salta Yverdon (17) mientras no exista su epoca17.js: de Ámsterdam se cruza al
+   futuro, como antes; el motor, el bot y el 2D la recorren. Desde el 2026-11-16 salta New Lanark (18) hasta que exista su
+   epoca18.js: de Yverdon se cruza al futuro, como antes. Desde el 2026-11-29 salta la Exposición de París (10) hasta que exista su
+   mundo: de New Lanark se cruza al futuro, como antes. `enViaje(id)` dice si una época está en el viaje de esta partida */
+const ORDEN_TODAS = [1, 2, 3, 4, 5, 14, 6, 15, 8, 16, 7, 9, 17, 18, 10, 11, 12, 13, 19, 20, 21];   // EL MIT (id 19, era19-plan), entre Angicos y el futuro;   // ANGICOS (id 13, era13-plan), entre Conwy y el futuro: rehecha en el sitio del andamio de 1955;   // CONWY (id 12, era12-plan), entre Santiniketan y el futuro: rehecha en el sitio del andamio de 1935;   // SANTINIKETAN (id 11, era11-santiniketan-plan), entre París 1889 y el futuro: rehecha en el sitio del andamio de 1920;   // LA EXPOSICIÓN DE PARÍS (id 10, era10-plan), entre New Lanark y el futuro; EL FUTURO (id 21, era21-plan): la última del viaje; FLORENCIA (id 16, era16-plan), entre París y Tenochtitlan; YVERDON (id 17, era17-plan), entre Ámsterdam y el futuro; NEW LANARK (id 18, era18-plan), entre Yverdon y el futuro; las épocas que faltan (el siglo XX) se insertan antes del futuro
+const ORDEN_EPOCAS = ORDEN_TODAS.filter(e => !((window.LUMBRE && window.LUMBRE.saltar) || []).includes(e));
+function enViaje(id) { return ORDEN_EPOCAS.includes(id); }
+const ORD_INSERTADAS = { 14: 5.5, 15: 6.25, 8: 6.5, 16: 6.75, 17: 9.3, 18: 9.45, 10: 9.5, 11: 9.55, 12: 9.57, 13: 9.58, 19: 9.585, 20: 9.59, 21: 9.6 };   // el MIT (19), entre Angicos y el futuro (la 20 irá en 9,59)   // Angicos (13), entre Conwy y el futuro: ya no es «la caja mágica» (ordEra ≥ 13)   // Conwy (12), entre Santiniketan (9,55) y el futuro: ya no es «el aula de 1935» (ordEra ≥ 12)   // Santiniketan (11), entre París 1889 (9,5) y el futuro: ya no es «el aula de 1920» (ordEra ≥ 11)   // la Exposición de París (10), entre New Lanark (9,45) y el futuro (9,6)   // New Lanark, entre Yverdon (9,3) y el futuro (9,6)   // Yverdon, entre Ámsterdam (9) y el futuro (9,6)   // Florencia, entre París (6,5) y Tenochtitlan (7)   // el futuro: después de Ámsterdam y antes de las aulas de 1920 que siguen de andamio (ordEra ≥ 11), para que no se lo trate como una de ellas   // Roma, entre Alejandría (5) y Bagdad (6); China, entre Bagdad (6) y París; París, entre China y Tenochtitlan (7)
 function ordEra(id) { return ORD_INSERTADAS[id] ?? id; }
-function numEpoca(id) { const i = ORDEN_EPOCAS.indexOf(id); return i >= 0 ? i + 1 : ORDEN_EPOCAS.length + (id - Math.max(...ORDEN_EPOCAS.filter(e => e < 11))); }
-function sigEpoca(id) { const i = ORDEN_EPOCAS.indexOf(id); return i >= 0 && i < ORDEN_EPOCAS.length - 1 ? ORDEN_EPOCAS[i + 1] : id + 1; }
-const NUM_PALABRA = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince'];
+function numEpoca(id) { const i = ORDEN_EPOCAS.indexOf(id); if (i >= 0) return i + 1; const j = ORDEN_TODAS.indexOf(id); return j >= 0 ? j + 1 : ORDEN_EPOCAS.length + (id - Math.max(...ORDEN_EPOCAS.filter(e => e < 11))); }   // una época saltada (el laboratorio del 3D la abre igual) lleva su número del viaje entero
+function sigEpoca(id) { const i = ORDEN_EPOCAS.indexOf(id); if (i >= 0) return i < ORDEN_EPOCAS.length - 1 ? ORDEN_EPOCAS[i + 1] : id + 1; const j = ORDEN_TODAS.indexOf(id), r = j >= 0 ? ORDEN_TODAS.slice(j + 1).find(enViaje) : null; return r || id + 1; }   // una época saltada (abierta en el laboratorio) sigue a la próxima del viaje
+const NUM_PALABRA = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
 
 /* ---------- BALANCE (idéntico a F2 v2; doc: prototipos/f2-balance.md) ---------- */
 const BALANCE = {
   baseProd: 1, ratioDocente: 7, extraEficiencia: 0.5,
   novedadDur: 40, novedadFactor: 2.5,
-  animo: { drenaValle: 0.5, golpeValle: 12, regen: 0.2, min: 40, max: 100, inicio: 90, porFormacion: 20 },
-  te: { costo: 50, bono: 15, cooldown: 30 },
+  animo: { drenaValle: 0.4, golpeValle: 8, regen: 0.6, min: 40, max: 100, inicio: 90, porFormacion: 20, gracia: 40 },   // revisión del 2026-10-20: el polvo desanima pasados 40 s (gracia), y sin polvo viejo se recupera rápido
+  te: { costo: 50, bono: 30, cooldown: 30, segundos: 10 },   // la merienda: cuesta 10 s de lo que aprende la escuela (al menos 50 📖), ver teCosto()
   docente: { costoBase: 200, factorCosto: 1.8, nombres: ['la Sra. Rosa', 'el Sr. Ismael', 'la Srta. Clara', 'el Sr. Aurelio', 'la Srta. Amanda', 'el Sr. Belarmino'] },
   hitos: [500, 2500, 10000, 40000, 150000, 500000, 1500000],
   alumnosPorHito: 2,
@@ -41,7 +48,7 @@ const BALANCE = {
   inicial: { alumnos: 4, presupuesto: 40 },
   investigacionMilenios: 3000,                        // 📖 para dejar pasar los milenios (fogón → 1920)
   investigacionSiglos: 120000,                        // 📖 para que los siglos lleven al Nilo (Sumer → 3)
-  topeLlegada: { 3: 12000, 4: 7800, 5: 9000, 14: 9500, 6: 9500, 15: 12000, 7: 11000, 8: 12000, 9: 13000, 10: 14000 },   // China (15): lo que topaba la llegada a París, cuando venía de Bagdad (balance-epoca15.md)                // 🏺 que cruzan los Siglos (y el mar: la Casa de la Vida llegaba a Atenas con ~9400 y el ágora cerraba en 13 min; 7800 la deja en ~15, 2026-10-01) (D2 del QA general): el ahorro de la edubba (~16 800) compraba cinco saberes de Egipto en medio minuto; 12 000 es la llegada con que la Casa cierra en su banda (balance-epoca3.md)
+  topeLlegada: { 3: 12000, 4: 7800, 5: 9000, 14: 9500, 6: 9500, 15: 12000, 16: 11000, 7: 11000, 8: 12000, 9: 13000, 17: 14000, 18: 14000, 10: 14000, 11: 14000, 12: 14000, 13: 14000, 19: 14000, 20: 14000 },   // New Lanark (18): la llegada al futuro desde Yverdon, que era la misma (topeFuturoYv)   // China (15): lo que topaba la llegada a París, cuando venía de Bagdad (balance-epoca15.md)                // 🏺 que cruzan los Siglos (y el mar: la Casa de la Vida llegaba a Atenas con ~9400 y el ágora cerraba en 13 min; 7800 la deja en ~15, 2026-10-01) (D2 del QA general): el ahorro de la edubba (~16 800) compraba cinco saberes de Egipto en medio minuto; 12 000 es la llegada con que la Casa cierra en su banda (balance-epoca3.md)
   investigacionAgora: 4000000000,                     // 📖 para seguir el mar hacia Atenas (Egipto → 4): el saber de Egipto ronda los miles de millones
   investigacionAlejandria: 4e11,                      // 📖 para cruzar a Alejandría (Atenas → 5): el ágora cierra con ~7,6e11 ahorrados (bot 2026-10-03; balance-epoca5.md)
   investigacionRoma: 1.2e14,                          // 📖 para cruzar el mar hasta Roma (Alejandría → 14): lo que costaba Alejandría → Bagdad; Alejandría cierra con ~2,4e14 ahorrados (bot 2026-10-03)
@@ -50,11 +57,44 @@ const BALANCE = {
      Ámsterdam. Cada cruce cuesta lo que la época que se deja ahorra al cerrar, menos lo que la siguiente necesita al llegar */
   investigacionChina: 5.4e16,                         // 📖 para dejar pasar dos siglos por la Ruta de la Seda hasta Kaifeng (Bagdad → 15): lo que costaba Bagdad → París (Bagdad cierra con ~7,6e16 ahorrados): China llega como llegaba París (balance-epoca15.md)
   investigacionParis: 1.8e17,                         // 📖 para cruzar, en los mismos años, al otro extremo de la Ruta de la Seda: París (China → 8). China cierra con ~2e17 ahorrados (bot 2026-10-06; balance-epoca15.md): el cruce se los lleva casi todos y París llega con ~2e16, como cuando venía de Bagdad
-  investigacionTenochtitlan: 7e18,                    // 📖 para cruzar el océano hasta Tenochtitlan (París → 7): París cierra con ~7,4e18 y Tenochtitlan llega con ~5e17
+  investigacionFlorencia: 7e18,                       // 📖 para cruzar los Alpes hasta Florencia (París → 16, era16-plan): lo que costaba París → Tenochtitlan (París cierra con ~7,4e18): Florencia llega como llegaba Tenochtitlan (balance-epoca16.md)
+  investigacionTenochtitlan: 6.3e19,                  // 📖 para cruzar el océano hasta Tenochtitlan (Florencia → 7, era16-plan): Florencia cierra con ~6,5e19 ahorrados (bot 2026-10-20; balance-epoca16.md): el cruce se los lleva casi todos y Tenochtitlan llega como cuando venía de París
   investigacionAmsterdam: 8.5e19,                     // 📖 para dejar pasar dos siglos hasta la imprenta (Tenochtitlan → 9): Tenochtitlan cierra con ~2,9e20 y Ámsterdam llega con ~2e20, como antes
-  investigacionFuturo: 1.5e21,                        // 📖 para dejar pasar casi cuatro siglos hasta hoy (Ámsterdam → 21, era21-plan): lo que costaba cruzar a Santiago, que llegaba en el mismo punto (la receta de llegada es la misma)
-  investigacionSantiago: 1.5e21,                      // 📖 para cruzar a la escuela para todos (Ámsterdam → 10); a medir con la llegada real
-  investigacionImperios: 6000000,                     // 📖 para dejar pasar los imperios (Bagdad → 1920; heredado del salto viejo desde Egipto)
+  investigacionYverdon: 1.5e21,                       // 📖 para dejar pasar el siglo y medio hasta Yverdon (Ámsterdam → 17, era17-plan): lo que costaba Ámsterdam → el futuro, que llegaba en el mismo punto: Yverdon llega como llegaba el futuro (balance-epoca17.md). Si el viaje salta Yverdon (el 3D sin su mundo, `LUMBRE.saltar`), es lo que cuesta Ámsterdam → el futuro, como antes
+  investigacionFuturo: 1.63e24,                       // 📖 para dejar pasar dos siglos hasta hoy (Yverdon → 21, era21-plan): Yverdon cierra con ~1,65e24 ahorrados (bot 2026-10-21; balance-epoca17.md): el cruce se los lleva casi todos y el futuro llega con poco más que cuando venía de Ámsterdam
+  investigacionNewLanark: 1.63e24,                    // 📖 para cruzar de Yverdon a New Lanark (17 → 18, era18-plan): lo mismo que costaba Yverdon → el futuro, y New Lanark llega como llegaba el futuro (balance-epoca18.md). Si el viaje salta New Lanark (el 3D sin su mundo), el cruce de Yverdon al futuro cuesta investigacionFuturo, que es lo mismo
+  investigacionFuturoNl: 4.3e23,                      // 📖 para dejar pasar dos siglos hasta hoy (New Lanark → 21): New Lanark cierra con ~4,4e23 ahorrados (bot 2026-11-16; balance-epoca18.md): el cruce se los lleva casi todos, y el futuro llega con lo que traía desde Yverdon
+  topeFuturoNl: 14000,                                // 🏺 que cruzan de New Lanark al futuro: los de la receta del futuro, como desde Yverdon
+  topeFuturoYv: 14000,                                // 🏺 que cruzan de Yverdon al futuro: los de la receta del futuro (balance-epoca21.md); el castillo cierra con ~38 000
+  investigacionExpo: 4.3e23,                          // 📖 para cruzar de New Lanark a la Exposición de París (18 → 10, era10-plan): lo mismo que costaba New Lanark → el futuro, y París llega como llegaba el futuro (balance-epoca10.md). Si el viaje salta París (el 3D sin su mundo), New Lanark cruza al futuro por investigacionFuturoNl, como antes
+  investigacionFuturoEx: 5e22,                        // 📖 para dejar pasar el siglo hasta hoy (París 1889 → 21): lo que el bot tiene al cerrar la época (~1e23 en la quinta ronda), para que el cruce no agregue una espera; se mide con el bot (balance-epoca10.md): el cruce se lleva casi todo lo ahorrado y el futuro llega con lo que traía desde New Lanark
+  pisoAprExpo: 8e22, topeAprExpo: 8e22,               // 📖 con que se entra a la Exposición (era10-plan): lo que sobra de New Lanark varía mucho con el azar (de 3e22 a 1,35e23 en el bot) y la época, muy sensible a eso, duraba de 14 a 22 min; se normaliza la llegada a un solo valor (con 7e22 la época tardaba un minuto más que con 8e22: balance-epoca10.md)
+  topeFuturoEx: 14000,
+  investigacionSanti: 5e22,                           // 📖 para cruzar de París 1889 a Santiniketan (10 → 11, era11-santiniketan-plan): lo mismo que costaba París → el futuro. Si el viaje salta Santiniketan (el 3D sin su mundo), París cruza al futuro por investigacionFuturoEx, como antes
+  pisoAprSanti: 8e22, topeAprSanti: 8e22,             // 📖 con que se entra a Santiniketan: se normaliza a un solo valor, como en París (lo que sobra de París varía con el azar del bot)
+  investigacionMit: 5e22,                             // 📖 para cruzar de Angicos al MIT (13 → 19, era19-plan): lo mismo que costaba Angicos → el futuro. Si el viaje salta el MIT, Angicos cruza al futuro por investigacionFuturoAn, como antes
+  pisoAprMit: 8e22, topeAprMit: 8e22,                 // 📖 con que se entra al MIT: un solo valor, como en las anteriores
+  investigacionFuturoMit: 5e22,                       // 📖 para dejar pasar el resto del siglo XX hasta hoy (MIT → 21)
+  topeFuturoMit: 14000,                               // 🏺 que cruzan del MIT al futuro
+  pisoAprFuturoMit: 1.65e23, topeAprFuturoMit: 1.65e23,
+  investigacionMvd: 5e22,                             // 📖 para cruzar del MIT a Montevideo (19 → 20, era20-plan): lo que costaba el MIT → el futuro. Si el viaje salta Montevideo, el MIT cruza al futuro con investigacionFuturoMit
+  pisoAprMvd: 8e22, topeAprMvd: 8e22,                 // 📖 con que se entra a Montevideo: un solo valor, como en las anteriores
+  investigacionFuturoMvd: 5e22,                       // 📖 para dejar pasar dos años, hasta que una máquina empezó a responder (Montevideo → 21)
+  topeFuturoMvd: 14000,                               // 🏺 que cruzan de Montevideo al futuro
+  pisoAprFuturoMvd: 1.65e23, topeAprFuturoMvd: 1.65e23, // 📖 con que se entra al futuro desde Montevideo: el de siempre // 📖 con que se entra al futuro desde el MIT: el de siempre
+  investigacionAngicos: 5e22,                         // 📖 para cruzar de Conwy a Angicos (12 → 13, era13-plan): lo mismo que costaba Conwy → el futuro. Si el viaje salta Angicos, Conwy cruza al futuro por investigacionFuturoCw, como antes
+  pisoAprAngicos: 8e22, topeAprAngicos: 8e22,         // 📖 con que se entra a Angicos: un solo valor, como en París, Santiniketan y Conwy
+  investigacionFuturoAn: 5e22,                        // 📖 para dejar pasar el resto del siglo XX hasta hoy (Angicos → 21)
+  topeFuturoAn: 14000,                                // 🏺 que cruzan de Angicos al futuro
+  pisoAprFuturoAn: 1.65e23, topeAprFuturoAn: 1.65e23, // 📖 con que se entra al futuro desde Angicos: el de siempre
+  investigacionConwy: 5e22,                           // 📖 para cruzar de Santiniketan a Conwy (11 → 12, era12-plan): lo mismo que costaba Santiniketan → el futuro. Si el viaje salta Conwy (el 3D sin su mundo), Santiniketan cruza al futuro por investigacionFuturoSn, como antes
+  pisoAprConwy: 8e22, topeAprConwy: 8e22,             // 📖 con que se entra a Conwy: un solo valor, como en París y Santiniketan
+  investigacionFuturoCw: 5e22,                        // 📖 para dejar pasar el resto del siglo XX hasta hoy (Conwy → 21)
+  topeFuturoCw: 14000,                                // 🏺 que cruzan de Conwy al futuro
+  pisoAprFuturoCw: 1.65e23, topeAprFuturoCw: 1.65e23, // 📖 con que se entra al futuro desde Conwy: el mismo con que llegaba desde París y Santiniketan
+  investigacionFuturoSn: 5e22,                        // 📖 para dejar pasar el resto del siglo XX hasta hoy (Santiniketan → 21): se mide con el bot (balance-epoca11.md)
+  topeFuturoSn: 14000,                                // 🏺 que cruzan de Santiniketan al futuro
+  pisoAprFuturoSn: 1.65e23, topeAprFuturoSn: 1.65e23, // 📖 con que se entra al futuro desde Santiniketan: el mismo con que llegaba desde París (arranqueFuturo), para que el futuro mida igual                                // 🏺 que cruzan de París al futuro: los de la receta del futuro, como desde New Lanark
   investigacionEra2: 6000,                            // 📖 para saltar a 1935
   investigacionEra3: 60000,                           // 📖 para saltar a 1955 (trae la expansión del terreno)
   kermesse: { costo: 1500, rinde: 400, cooldown: 90 },// era 2: la comunidad dona al ver lo aprendido (escala ×4 en era 3)
@@ -68,25 +108,25 @@ const BALANCE = {
      ESCENAS_SABER) se DERIVAN de aquí en sus archivos: no se editan nunca a mano. Añadir un saber =
      esta entrada + su función de dibujo + su sitio en el orden de la época (ORDEN_* en 14-reglas). */
   tecnologias: [
-    { id: 'pizarra', icono: '🪧', corto: 'Pizarra', genero: 'f', nombre: 'Pizarra de pared', año: 1900, costo: 50, bono: 0.15, formCosto: 100, formDur: 30,
+    { id: 'pizarra', era: 99, icono: '🪧', corto: 'Pizarra', genero: 'f', nombre: 'Pizarra de pared', año: 1900, costo: 50, bono: 0.15, formCosto: 100, formDur: 30,
       ficha: 'James Pillans (Edimburgo, ~1801) colgó una pizarra grande para toda la clase: por primera vez todos miraron el mismo problema a la vez.' },
-    { id: 'linterna', icono: '🔦', corto: 'Linterna', genero: 'f', nombre: 'Linterna mágica', año: 1905, costo: 120, bono: 0.25, formCosto: 250, formDur: 40,
+    { id: 'linterna', era: 99, icono: '🔦', corto: 'Linterna', genero: 'f', nombre: 'Linterna mágica', año: 1905, costo: 120, bono: 0.25, formCosto: 250, formDur: 40,
       ficha: 'Proyector de placas de vidrio pintadas a mano: llevó geografía e historia en imágenes al aula. El "cine educativo" antes del cine.' },
-    { id: 'gramofono', icono: '📯', corto: 'Gramófono', genero: 'm', nombre: 'Gramófono', año: 1915, costo: 250, bono: 0.20, formCosto: 600, formDur: 50,
+    { id: 'gramofono', era: 99, icono: '📯', corto: 'Gramófono', genero: 'm', nombre: 'Gramófono', año: 1915, costo: 250, bono: 0.20, formCosto: 600, formDur: 50,
       ficha: 'Llevó música, idiomas y dictados grabados al aula en los años 1910–20: el primer audio educativo.' },
-    { id: 'biblioteca', icono: '📚', corto: 'Biblioteca', genero: 'f', nombre: 'Biblioteca de aula', año: 1925, costo: 520, bono: 0.35, formCosto: 1500, formDur: 60,
+    { id: 'biblioteca', era: 99, icono: '📚', corto: 'Biblioteca', genero: 'f', nombre: 'Biblioteca de aula', año: 1925, costo: 520, bono: 0.35, formCosto: 1500, formDur: 60,
       ficha: 'El rincón de libros dentro de la sala: sube el piso de todos, porque el acceso deja de depender de la casa de cada niño.' },
-    { id: 'radio', icono: '📻', corto: 'Radio', genero: 'f', nombre: 'Radio educativa', año: 1935, costo: 900, bono: 0.30, formCosto: 2500, formDur: 70, era: 12,
+    { id: 'radio', era: 99, icono: '📻', corto: 'Radio', genero: 'f', nombre: 'Radio educativa', año: 1935, costo: 900, bono: 0.30, formCosto: 2500, formDur: 70,
       ficha: 'Radio Sutatenza (Colombia, 1947) enseñó a leer, contar y cultivar a cientos de miles de campesinos con sus "escuelas radiofónicas". La radio llegó a donde no llegaban los caminos.' },
-    { id: 'filminas', icono: '🎞️', corto: 'Filminas', genero: 'm', nombre: 'Proyector de filminas', año: 1940, costo: 2000, bono: 0.25, formCosto: 5000, formDur: 80, era: 12,
+    { id: 'filminas', era: 99, icono: '🎞️', corto: 'Filminas', genero: 'm', nombre: 'Proyector de filminas', año: 1940, costo: 2000, bono: 0.25, formCosto: 5000, formDur: 80,
       ficha: 'El caballo de batalla del aula por medio siglo: barato, resistente, y con el ritmo en manos del docente: cuadro a cuadro, la clase avanza cuando la clase entiende.' },
-    { id: 'cine', icono: '🎬', corto: 'Cine', genero: 'm', nombre: 'Cine de 16 mm', año: 1950, costo: 4200, bono: 0.40, formCosto: 10000, formDur: 90, era: 12,
+    { id: 'cine', era: 99, icono: '🎬', corto: 'Cine', genero: 'm', nombre: 'Cine de 16 mm', año: 1950, costo: 4200, bono: 0.40, formCosto: 10000, formDur: 90,
       ficha: 'Edison predijo en 1913 que el cine haría "obsoletos los libros en las escuelas". El cine enseñó muchísimo. Y un siglo después, los libros siguen aquí. Toda tecnología promete de más al llegar.' },
-    { id: 'tv', icono: '📺', corto: 'TV', genero: 'm', nombre: 'Televisor educativo', año: 1968, costo: 8000, bono: 0.35, formCosto: 20000, formDur: 100, era: 13,
+    { id: 'tv', era: 99, icono: '📺', corto: 'TV', genero: 'm', nombre: 'Televisor educativo', año: 1968, costo: 8000, bono: 0.35, formCosto: 20000, formDur: 100,
       ficha: 'La Telesecundaria mexicana (1968) llevó la secundaria por televisión a los pueblos que no tenían profesores. Medio siglo después, sigue funcionando.' },
-    { id: 'maquina', icono: '⚙️', corto: 'Máquina', genero: 'f', nombre: 'Máquina de enseñanza', año: 1954, costo: 15000, bono: 0.30, formCosto: 40000, formDur: 110, era: 13,
+    { id: 'maquina', era: 99, icono: '⚙️', corto: 'Máquina', genero: 'f', nombre: 'Máquina de enseñanza', año: 1954, costo: 15000, bono: 0.30, formCosto: 40000, formDur: 110,
       ficha: 'B. F. Skinner la presentó en 1954: ejercicios paso a paso con refuerzo inmediato. Prometía "un tutor para cada alumno", la misma promesa que hoy hace la IA.' },
-    { id: 'retro', icono: '🔆', corto: 'Retro', genero: 'm', nombre: 'Retroproyector', año: 1960, costo: 30000, bono: 0.45, formCosto: 80000, formDur: 120, era: 13,
+    { id: 'retro', era: 99, icono: '🔆', corto: 'Retro', genero: 'm', nombre: 'Retroproyector', año: 1960, costo: 30000, bono: 0.45, formCosto: 80000, formDur: 120,
       ficha: 'El rey del aula durante 40 años: transparencias a mano, la luz apagada y toda la clase mirando el mismo cuadro. Solo lo jubiló el proyector digital.' },
     { id: 'circulo', icono: '🔥', corto: 'Círculo', genero: 'm', nombre: 'El círculo de historias', año: 'prehistoria', costo: 15, bono: 0.10, formCosto: 30, formDur: 20, era: 1,
       escena: { x: 7.15, y: 10.72, z: 42 }, // el narrador del círculo
@@ -121,7 +161,10 @@ const BALANCE = {
         2: '🦴 <b>El hueso guarda las lunas.</b> Se registran los ciclos: nace el primer calendario.',
         3: '🦴 <b>Contar lo que no está.</b> El clan planea la próxima estación: la cuenta mira al futuro.' } },
     { id: 'fuego', icono: '🪵', corto: 'Fuego', genero: 'm', nombre: 'El fuego', año: 'hace 400.000 años', costo: 0, bono: 0, formCosto: 0, formDur: 0, era: 1, manual: true,
-      ficha: 'El dominio del fuego coció la comida, alargó el día e inventó la noche: las horas junto a las llamas se llenaron de historias. Antes que aula, el fuego fue la razón de reunirse a aprender.' },
+      ficha: 'Hace unos 400.000 años ya se sabía encender fuego y tenerlo cada día. El fuego coció la comida, alargó el día e inventó la noche: entre los ju/\'hoansi del Kalahari, de día se habla de trabajo y de noche, junto al fuego, se cuentan historias. Antes que aula, el fuego fue la razón de reunirse a aprender.',
+      fuente: { cita: 'Wiessner, 2014', rev: 'PNAS 111(39)', doi: '10.1073/pnas.1404212111', extra: { txt: 'encender fuego hace 400.000 años', cita: 'Davis et al., 2025', rev: 'Nature', doi: '10.1038/s41586-025-09855-6' },
+        debate: 'hay huellas de fuego de hace un millón de años (Berna et al., 2012), y su uso habitual se fecha entre 400.000 y 300.000 años (Roebroeks y Villa, 2011); lo de las historias se infiere de cazadores-recolectores actuales: no se excava',
+        contra: { cita: 'Roebroeks y Villa, 2011', doi: '10.1073/pnas.1018116108' } } },
     { id: 'caza', icono: '🦣', corto: 'Cacería', genero: 'f', mat: 'silex', nombre: 'La cacería', año: 'prehistoria', costo: 360, bono: 0.30, formCosto: 700, formDur: 40, era: 1,
       escena: { x: 13.2, y: 3.3, z: 46 }, // la lección de caza (solo Paleolítico)
       ficha: 'Cazar en grupo fue la primera lección de colaboración: plan, roles, señales y paciencia. Los jóvenes aprendían mirando a los mayores y fallando juntos, que es como mejor se aprende. (El mamut de este clan sigue invicto.)',
@@ -140,15 +183,15 @@ const BALANCE = {
         3: '🧱 <b>El horno.</b> Tablilla cocida es tablilla para siempre: lo escrito deja de temerle a la lluvia.' } },
     { id: 'calamo', icono: '✒️', corto: 'Cálamo', genero: 'm', nombre: 'El cálamo de caña', año: '~3000 a. C.', costo: 2500, bono: 0.40, formCosto: 7000, formDur: 50, era: 2,
       escena: { x: 10.2, y: 7.9, z: 30 },
-      ficha: 'Una caña cortada en bisel convirtió los dibujos en cuñas: nació el cuneiforme. El primer lápiz de la humanidad estuvo tres mil años en servicio.',
-      fuente: { cita: 'Kramer, 1949', rev: 'Journal of the American Oriental Society 69(4)', doi: '10.2307/596246' },
+      ficha: 'Una caña cortada en bisel dejó de dibujar en el barro y empezó a presionarlo: en pocos siglos los dibujos se volvieron cuñas, y nació el cuneiforme. El primer lápiz de la humanidad estuvo tres mil años en servicio.',
+      fuente: { cita: 'Cammarosano, 2014', rev: 'The Cuneiform Stylus, Mesopotamia 49, 53-90', extra: { txt: 'la escuela donde se aprendía a usarlo', cita: 'Kramer, 1949', doi: '10.2307/596246' } },
       subhist: { 1: '✒️ <b>El bisel.</b> La caña cortada en ángulo vuelve el dibujo cuña: escribir se hace rápido.',
         2: '✒️ <b>La mano se entrena.</b> Renglones cada vez más rectos: la letra es un músculo que se educa.',
         3: '✒️ <b>La mano fina.</b> La mejor tablilla del patio se expone junto a la puerta: el modelo llama al modelo.' } },
     { id: 'calculos', icono: '🧮', corto: 'Cálculos', genero: 'mp', nombre: 'Los cálculos de arcilla', año: '~3300 a. C.', costo: 1800, bono: 0.45, formCosto: 8000, formDur: 55, era: 2,
       escena: { x: 12.4, y: 8.8, z: 30 },
-      ficha: 'Fichas de barro para contar ovejas y grano, guardadas en esferas selladas: la contabilidad existió antes que la literatura. De su base 60 heredamos los minutos y los grados.',
-      fuente: { cita: 'Schmandt-Besserat, 1996', rev: 'How Writing Came About, University of Texas Press · ISBN 978-0-292-77704-0',
+      ficha: 'Fichas de barro para contar ovejas y grano, guardadas en esferas selladas: la contabilidad existió antes que la literatura. Cada ficha era una cosa o una medida, todavía no un número. Los números escritos llegaron con las tablillas, en varios sistemas a la vez; uno contaba de sesenta en sesenta y, unos mil años después, ya como notación posicional, nos dejó los minutos y los grados.',
+      fuente: { cita: 'Schmandt-Besserat, 1996', rev: 'How Writing Came About, University of Texas Press · ISBN 978-0-292-77704-0', extra: { txt: 'los números de las tablillas y el sexagesimal', cita: 'Robson, 2008 (Mathematics in Ancient Iraq, Princeton University Press · ISBN 978-0-691-09182-2)' },
         debate: 'que las fichas de barro sean el origen directo de la escritura es una teoría influyente y discutida.',
         contra: { cita: 'Michalowski, 1993', doi: '10.1525/aa.1993.95.4.02a00110' } },
       subhist: { 1: '🧮 <b>Cada ficha, una oveja.</b> El cuenco cuenta lo que entra y lo que sale del templo.',
@@ -190,16 +233,20 @@ const BALANCE = {
         3: '✍️ <b>Las columnas arcaicas.</b> La Kemyt completa, escrita a la manera vieja: la letra de escuela, distinta a propósito.' } },
     { id: 'cuerda', icono: '📐', corto: 'Cuerda', genero: 'f', nombre: 'La cuerda de agrimensor', año: '~1800 a. C.', costo: 3800, bono: 0.50, formCosto: 160000, formDur: 60, era: 3,
       escena: { x: 13.6, y: 11.2, z: 30 }, // los tensadores en la vega (provisional)
-      ficha: 'Cada crecida borraba los lindes y había que RE-MEDIR el valle entero: la geometría nació como oficio anual, hijo del río. Los problemas escolares que conservamos reparten pan y campos: matemática aplicada desde el primer día.',
+      ficha: 'Heródoto cuenta que, cuando la crecida se llevaba parte de un campo, el rey mandaba medir lo perdido para rebajar el tributo, y que de ahí nació la geometría. Es la versión de un griego; lo que muestran los papiros es que medir campos era oficio de escribas. Los problemas escolares que conservamos reparten pan y campos: matemática aplicada desde el primer día.',
       fuente: { cita: 'Imhausen, 2016', rev: 'Mathematics in Ancient Egypt, Princeton University Press · ISBN 978-0-691-11713-3',
-        extra: { txt: 'la cuerda, los nudos y la geometría aplicada de los constructores', cita: 'Rossi, 2004', doi: '10.1017/CBO9780511550720' } },
+        extra: { txt: 'la cuerda, los nudos y la geometría aplicada de los constructores', cita: 'Rossi, 2004', doi: '10.1017/CBO9780511550720' },
+        debate: 'que la geometría naciera de volver a medir tras cada crecida es la tradición griega (Heródoto, Historia II, 109); los textos egipcios muestran cálculo de áreas para el tributo y la obra, no un relato de origen',
+        contra: { cita: 'Imhausen, 2003', doi: '10.1017/S0269889703000851' } },
       subhist: { 1: '📐 <b>La cuerda de doce nudos.</b> Nudos a distancias fijas: con tres tramos se levanta un ángulo recto.',
         2: '📐 <b>La pareja de tensadores.</b> Uno sostiene, otro tensa: medir es un oficio de dos.',
         3: '📐 <b>Los mojones.</b> Piedra en cada esquina de la vega: los lindes que la próxima crecida ya no podrá borrar.' } },
     { id: 'siembra', icono: '🌾', corto: 'Siembra', genero: 'f', mat: 'fibra', nombre: 'La siembra', año: '~9500 a. C.', costo: 400, bono: 0.30, formCosto: 900, formDur: 45, era: 1, edad: 2,
       escena: { x: 5.4, y: 11.9, z: 36, edad: 2 }, // la labradora en el campo
       ficha: 'En el Creciente Fértil alguien guardó semillas en vez de comérselas todas, y esperó. Recolectar se volvió producir: la primera recompensa diferida, y la primera vez que sobró comida y sobró tiempo para aprender.',
-      fuente: { cita: 'Woodburn, 1982', rev: 'Man (Roy. Anthropol. Inst.)', doi: '10.2307/2801707' },
+      fuente: { cita: 'Zeder, 2011', rev: 'Current Anthropology 52(S4)', doi: '10.1086/659307', extra: { txt: 'la recompensa diferida: economías de retorno inmediato y diferido', cita: 'Woodburn, 1982', doi: '10.2307/2801707' },
+        debate: 'que el excedente dejara más tiempo para aprender se discute: entre los agta de Filipinas, los que más trabajan en el campo tienen menos ocio que los que recolectan',
+        contra: { cita: 'Dyble et al., 2019', doi: '10.1038/s41562-019-0614-6' } },
       subhist: { 1: '🌾 <b>La semilla elegida.</b> El clan guarda la espiga más llena para sembrarla: la cosecha que viene se decide en esta.',
         2: '🌾 <b>El año tiene forma.</b> Se siembra con las lluvias y se cosecha con el sol: el campo enseña el calendario mejor que el cielo.',
         3: '🌾 <b>La tierra descansa.</b> Una parcela se deja dormir y vuelve más fértil: esperar también es cultivar.' } },
@@ -227,14 +274,14 @@ const BALANCE = {
     // Va al FINAL del array a propósito: los índices 0-27 están cableados en medio juego (fases, museo,
     // fuentes, escenas) y en los saves de los jugadores. Añadir aquí no mueve nada de eso. Su sitio en el
     // ORDEN de la época lo decide la lista de la consejera, no su índice: cierra el Paleolítico.
-    { id: 'pesca', icono: '🎣', corto: 'Pesca', genero: 'f', mat: 'hueso', nombre: 'La pesca en la orilla', año: '~42000 a. C.', costo: 200, bono: 0.22, formCosto: 500, formDur: 42, era: 1, edad: 1,
+    { id: 'pesca', icono: '🎣', corto: 'Pesca', genero: 'f', mat: 'hueso', nombre: 'La pesca en la orilla', año: '~40000 a. C.', costo: 200, bono: 0.22, formCosto: 500, formDur: 42, era: 1, edad: 1,
       escena: { x: 13.1, y: 15.9, z: 36 }, // la orilla: el que sabe y quien tiene su sitio al lado
-      ficha: 'En Jerimalai (Timor) hay 38.000 espinas de peces de mar abierto de hace 42.000 años, y los anzuelos más antiguos del mundo. Pero la lección está en la orilla: es el primer sitio donde lo que hace un pequeño ya alimenta al clan. Nadie le explica nada; le hacen sitio.',
+      ficha: 'En Jerimalai (Timor) se excavaron más de 38.000 espinas de pescado; en las capas más antiguas, de hace 42.000 años, casi la mitad son de peces de mar abierto, como el atún. Ahí apareció también uno de los anzuelos más antiguos que se conocen, de concha, de hace entre 23.000 y 16.000 años. Pero la lección está en la orilla: es el primer sitio donde lo que hace un pequeño ya alimenta al clan. Nadie le explica nada; le hacen sitio.',
       // La pedagógica es la que manda: los niños meriam del arrecife no son aprendices que miran, son
       // recolectores que producen; la arqueológica sostiene la antigüedad y la técnica.
       fuente: { cita: 'Bird y Bliege Bird, 2002', rev: 'Human Nature 13(2)', doi: '10.1007/s12110-002-1010-9',
-        extra: { txt: 'sobre la pesca de altura hace 42.000 años y los anzuelos más antiguos del mundo', cita: "O'Connor et al., 2011", doi: '10.1126/science.1207703' } },
-      subhist: { 1: '🎣 <b>El anzuelo de hueso.</b> La técnica deja de vivir solo en las manos y pasa a un objeto: se puede prestar, copiar y heredar.',
+        extra: { txt: 'sobre la pesca de altura desde hace 42.000 años y uno de los anzuelos más antiguos', cita: "O'Connor et al., 2011", doi: '10.1126/science.1207703' } },
+      subhist: { 1: '🎣 <b>El anzuelo de concha.</b> La técnica deja de vivir solo en las manos y pasa a un objeto: se puede prestar, copiar y heredar.',
         2: '🎣 <b>La orilla tiene sitios.</b> Cada uno con su corriente y su hora; el mayor no lo explica, se sienta donde toca y el pequeño mira dónde.',
         3: '🎣 <b>El que aprendió, hace sitio.</b> Ami ya no mira: espera con alguien más pequeño al lado. Así se cierra el círculo de enseñar.' } },
     // LOS DOS SABERES NUEVOS DE SUMER (plan del 2026-08-01, docs/era2-plan.md) van AL FINAL del array,
@@ -268,9 +315,9 @@ const BALANCE = {
       subhist: { 1: '🪨 <b>Las primeras lascas.</b> Junto al muro, alguien raspa y borra: la piedra no cobra los errores.',
         2: '🪨 <b>El montón del patio.</b> Las lascas usadas se apilan: cada error barato es un papiro que no se desperdició.',
         3: '🪨 <b>El ostracón figurado.</b> Entre los ejercicios aparecen caricaturas y animales: en el descarte también nació el arte libre.' } },
-    { id: 'casavida', icono: '☥', corto: 'Casa de la Vida', genero: 'f', mat: 'papiro', nombre: 'La Casa de la Vida', año: '~1500 a. C.', costo: 7600, bono: 0.55, formCosto: 280000, formDur: 65, era: 3,
+    { id: 'casavida', icono: '☥', corto: 'Casa de la Vida', genero: 'f', mat: 'papiro', nombre: 'La Casa de la Vida', año: '~2200 a. C.', costo: 7600, bono: 0.55, formCosto: 280000, formDur: 65, era: 3,
       escena: { x: 8.0, y: 5.4, z: 26 }, // la puerta del Per Ankh (provisional)
-      ficha: 'El Per Ankh, adosado al templo: escritorio, archivo y escuela avanzada donde los mejores copistas pasaban del ejercicio al LIBRO: medicina, ritual, astronomía, sueños. Sobre su puerta, Seshat, la diosa que escribe: la biblioteca con oficio de enseñar.',
+      ficha: 'El Per Ankh, adosado al templo: escritorio, archivo y escuela avanzada donde los mejores copistas pasaban del ejercicio al LIBRO: medicina, ritual, astronomía, sueños. Sobre su puerta, Seshat, la diosa que escribe: la biblioteca con oficio de enseñar. Ya la nombran decretos reales de Coptos, hacia el 2200 a. C.; las que se han excavado, en Amarna y junto al Ramesseum, son del Reino Nuevo.',
       fuente: { cita: 'Gardiner, 1938', rev: 'The House of Life, Journal of Egyptian Archaeology 24(2)', doi: '10.1177/030751333802400131',
         debate: 'la alfabetización egipcia rondaría el 1% (Baines y Eyre, 1983): la escuela que ves educaba a poquísimos, y cuánto exactamente sigue en debate.' },
       subhist: { 1: '☥ <b>La sala de copistas.</b> Los mejores del patio pasan adentro: ya no copian ejercicios, copian libros.',
@@ -279,8 +326,8 @@ const BALANCE = {
     /* ---------- ÉPOCA 4: EL ÁGORA (docs/era4-plan.md, FIRME 2026-09-06). Índices 33-38, al final, como manda el precedente. ---------- */
     { id: 'cera', icono: '🕯️', corto: 'Tablilla', genero: 'f', mat: 'cera', nombre: 'La tablilla de cera', año: '~500 a. C.', costo: 3200, bono: 0.35, formCosto: 6e9, formDur: 45, era: 4,
       escena: { x: 11.05, y: 7.15, z: 30 },
-      ficha: 'Un marco de madera con cera negra y un estilo con dos puntas: una escribe, la otra alisa. Por primera vez el ejercicio es reversible: se escribe, se borra, se vuelve a escribir. En Egipto el error era barato; aquí ni siquiera deja huella.',
-      fuente: { cita: 'Beck, 1964', rev: 'Greek Education 450–350 B.C., Methuen (la monografía clásica; edición pre-ISBN)', extra: { txt: 'la escena escolar más famosa de la Antigüedad: la copa de Duris (Berlín F 2285, ~480 a. C.), con tablillas, rollo y lira', cita: 'Beck, 1964' } },
+      ficha: 'Un marco de madera con cera negra y un estilo con dos puntas: una escribe, la otra alisa. La tablilla de cera ya era antigua (un barco hundido en Uluburun hacia el 1300 a. C. llevaba una), pero en Atenas se vuelve el cuaderno de la escuela: se escribe, se borra y se vuelve a escribir, sin gastar papiro ni barro. En Egipto el error era barato; aquí ni siquiera deja huella.',
+      fuente: { cita: 'Beck, 1964', rev: 'Greek Education 450–350 B.C., Methuen (la monografía clásica; edición pre-ISBN)', extra: [{ txt: 'la escena escolar más famosa de la Antigüedad: la copa de Duris (Berlín F 2285, ~480 a. C.), con tablillas, rollo y lira', cita: 'Beck, 1964' }, { txt: 'el díptico de Uluburun, del siglo XIV a. C.', cita: 'Payton, 1991', doi: '10.2307/3642932' }] },
       subhist: { 1: '🕯️ <b>El díptico.</b> Dos hojas de cera atadas con cordel que se cierran una sobre otra: el primer cuaderno.',
         2: '🕯️ <b>El políptico.</b> Cinco hojas apiladas: la tablilla ya guarda un ejercicio entero, y el estilo lo borra de vuelta.',
         3: '🕯️ <b>El abecedario del muro.</b> Las letras colgadas en la stoa, para que se aprendan de todos: la letra que ya no es de una casa.' } },
@@ -300,7 +347,7 @@ const BALANCE = {
         3: '🏃 <b>El herma.</b> El pilar de Hermes, patrón de las palestras, y los discos: el lugar ya tiene dios y juego.' } },
     { id: 'sofista', icono: '💰', corto: 'Sofista', genero: 'm', nombre: 'El sofista', año: '~450 a. C.', costo: 2400, bono: 0.30, formCosto: 9e9, formDur: 40, era: 4,
       escena: { x: 12.1, y: 8.7, z: 36 },
-      ficha: '⚖️ Tesis discutida. Protágoras, Gorgias, Hipias: los primeros profesionales de la enseñanza, que cobraban por enseñar a hablar bien. Sócrates no cobraba y los criticó; Isócrates fundó la primera escuela con curso completo pagado. ¿Se puede vender el saber? El debate nace aquí y sigue abierto.',
+      ficha: 'Protágoras, Gorgias, Hipias: los primeros profesionales de la enseñanza, que cobraban por enseñar a hablar bien. Sócrates no cobraba y los criticó; Isócrates fundó la primera escuela con curso completo pagado. ¿Se puede vender el saber? El debate nace aquí y sigue abierto.',
       fuente: { cita: 'Platón, Protágoras 313c–314b', rev: 'ed. Lamb, Loeb Classical Library 165, Harvard University Press', extra: { txt: 'los sofistas y el precio de la enseñanza', cita: 'Marrou, 1948, cap. V' } },
       subhist: { 1: '💰 <b>La tarima.</b> El sofista ya no habla de pie en la plaza: tiene su estrado, y el estrado cobra entrada.',
         2: '💰 <b>El público.</b> Los que pagan por oír se sientan delante: la lección como espectáculo.',
@@ -331,7 +378,7 @@ const BALANCE = {
         3: '🏛️ <b>El jardín y el observatorio.</b> Plantas de muchas tierras y la esfera armilar en el techo: el mundo entero, para estudiarlo.' } },
     { id: 'rollos', icono: '⛵', corto: 'Rollos', genero: 'mp', mat: 'papiro', nombre: 'Los rollos de los barcos', año: '~280 a. C.', costo: 3600, bono: 0.35, formCosto: 5.7e11, formDur: 45, era: 5,
       escena: { x: 8.85, y: 5.05, z: 30 },
-      ficha: '⚖️ La Biblioteca quiso tener TODOS los libros del mundo. Compraba, copiaba y, según Galeno, se quedaba con los originales que traían los barcos y le devolvía al dueño la copia. Ptolomeo III pidió prestados a Atenas los originales de Esquilo, Sófocles y Eurípides, dejó en prenda quince talentos y prefirió perder la prenda.',
+      ficha: 'La Biblioteca quiso tener TODOS los libros del mundo. Compraba, copiaba y, según Galeno, se quedaba con los originales que traían los barcos y le devolvía al dueño la copia. Ptolomeo III pidió prestados a Atenas los originales de Esquilo, Sófocles y Eurípides, dejó en prenda quince talentos y prefirió perder la prenda.',
       fuente: { cita: 'Bagnall, 2002', rev: 'Alexandria: Library of Dreams, Proceedings of the American Philosophical Society 146(4), 348–362', extra: { txt: 'los libros de los barcos, copiados y devueltos en copia', cita: 'Galeno, Comentario a las Epidemias III de Hipócrates II 4 (CMG V 10, 2, 1)' },
         debate: 'cuántos rollos tuvo nadie lo sabe: las cifras antiguas (40 000, 400 000, 700 000) no concuerdan, y Bagnall cree que eran muchos menos' },
       subhist: { 1: '⛵ <b>El muelle.</b> Las primeras cestas de rollos en el puerto: los barcos ya saben que aquí se compran libros.',
@@ -392,7 +439,7 @@ const BALANCE = {
       subhist: { 1: '✒️ <b>El atril.</b> El manuscrito abierto a un lado y la hoja de papel al otro: se lee en una lengua y se escribe en otra.',
         2: '✒️ <b>Las dos tintas.</b> Cálamos y tinteros: negro para el texto, rojo para lo que hay que revisar.',
         3: '✒️ <b>La cadena.</b> Tres traductores en la misma mesa: del griego al siríaco, del siríaco al árabe, y el que coteja.' } },
-    { id: 'halqa', icono: '🕌', corto: 'Halqa', genero: 'f', nombre: 'La halqa y la ijaza', año: '~800', costo: 12000, bono: 0.40, formCosto: 8e13, formDur: 50, era: 6,
+    { id: 'halqa', icono: '🕌', corto: 'Halqa', genero: 'fp', nombre: 'La halqa y la ijaza', año: '~800', costo: 12000, bono: 0.40, formCosto: 8e13, formDur: 50, era: 6,
       escena: { x: 6.95, y: 11.35, z: 30 },
       ficha: 'En la mezquita, el maestro se sienta junto a una columna y los estudiantes en círculo, la halqa. Quien lee un libro entero con él recibe la ijaza: el permiso escrito de enseñarlo, con la cadena de los que lo enseñaron antes. Valía quién te había enseñado, no el edificio. Hubo mujeres que daban ijazas: Shuhda, «la escritora», enseñó en Bagdad en el siglo XII.',
       fuente: { cita: 'Makdisi, 1981', rev: 'The Rise of Colleges: Institutions of Learning in Islam and the West, Edinburgh University Press', extra: { txt: 'las mujeres que transmitían el saber y daban ijazas', cita: 'Sayeed, Women and the Transmission of Religious Knowledge in Islam (Cambridge UP, 2013)' } },
@@ -409,7 +456,7 @@ const BALANCE = {
         3: '⚖️ <b>El libro del álgebra.</b> Abierto en su atril, con los problemas de herencias resueltos paso a paso.' } },
     { id: 'madrasa', icono: '🏫', corto: 'Madrasa', genero: 'f', nombre: 'La madrasa', año: '1067', costo: 23000, bono: 0.55, formCosto: 1.3e14, formDur: 65, era: 6,
       escena: { x: 14.75, y: 11.6, z: 40 },
-      ficha: 'Nizam al-Mulk funda en Bagdad la Nizamiyya: un patio con iwanes, una renta perpetua (el waqf), maestros con sueldo y estudiantes con techo y comida. Durante dos siglos fue el modelo de las escuelas del mundo islámico, hasta que Bagdad cayó ante los mongoles en 1258.',
+      ficha: 'Nizam al-Mulk funda en Bagdad la Nizamiyya: un patio con iwanes, una renta perpetua (el waqf), maestros con sueldo y estudiantes con techo y comida. Fue durante siglos el modelo de las madrasas del mundo islámico.',
       fuente: { cita: 'Makdisi, 1981', rev: 'The Rise of Colleges, Edinburgh University Press', extra: { txt: 'aun con edificio, lo que contaba era con quién se había leído cada libro', cita: 'Berkey, The Transmission of Knowledge in Medieval Cairo (Princeton UP, 1992)' },
         debate: 'Makdisi ve en la madrasa y la ijaza un antecedente del colegio y del doctorado europeos; Berkey y otros muestran que la enseñanza siguió siendo de persona a persona, más que de institución' },
       subhist: { 1: '🏫 <b>El patio y la fuente.</b> El agua en el centro y las celdas alrededor: la escuela tiene casa propia.',
@@ -467,15 +514,15 @@ const BALANCE = {
         3: '🗣️ <b>El fraile que copia.</b> Olmos con su cuaderno, escribiendo lo que le dictan los viejos: la palabra cruza la conquista.' } },
     /* ---------- ÉPOCA 8: PARÍS (docs/era8-plan.md, FIRME 2026-10-03 por delegación). Índices 57-62, al final. Va antes de
        Tenochtitlan (ORDEN_EPOCAS): sus formaciones cuestan 1/79 de cuando venía de Tenochtitlan, lo que le daban sus saberes (balance-epoca8.md) ---------- */
-    { id: 'pergamino', icono: '🐑', corto: 'Pergamino', genero: 'm', nombre: 'El pergamino', año: '~1120', costo: 5100, bono: 0.35, formCosto: 2.5e15, formDur: 45, era: 8,
+    { id: 'pergamino', icono: '🐑', corto: 'Pergamino', genero: 'm', llega: 'Llega a las escuelas', nombre: 'El pergamino', año: '~1120', costo: 5100, bono: 0.35, formCosto: 2.5e15, formDur: 45, era: 8,
       escena: { x: 15.2, y: 10.4, z: 30 },
-      ficha: 'La piel de oveja, de ternera o de cabra, remojada en cal, raspada, estirada en un bastidor y pulida con piedra pómez: así se hacía el pergamino. Un libro grande pedía la piel de un rebaño entero; por eso en París se compraba en la feria del Lendit y se vigilaba que nadie lo revendiera caro.',
+      ficha: 'La piel de oveja, de ternera o de cabra, remojada en cal, raspada, estirada en un bastidor y pulida con piedra pómez: así se hacía el pergamino. Un libro grande pedía la piel de un rebaño entero; por eso, más adelante, la universidad de París compraba el suyo en la feria del Lendit y vigilaba que nadie lo revendiera caro.',
       fuente: { cita: 'Clemens y Graham, 2007', rev: 'Introduction to Manuscript Studies, Cornell University Press',
         debate: 'cuántas pieles pedía un libro varía mucho: la cifra del rebaño entero vale para las biblias grandes, no para los cuadernos de los estudiantes' },
       subhist: { 1: '🐑 <b>El bastidor.</b> La piel estirada con cuerdas, y el raspador de media luna.',
         2: '🐑 <b>La piedra pómez.</b> La piel pulida hasta que la tinta no se corre.',
         3: '🐑 <b>Los pliegos.</b> Cortados y doblados en cuadernos, listos para el copista.' } },
-    { id: 'campana', icono: '🔔', corto: 'Campana', genero: 'f', nombre: 'La campana y las horas', año: '~1120', costo: 9400, bono: 0.40, formCosto: 3.4e15, formDur: 45, era: 8,
+    { id: 'campana', icono: '🔔', corto: 'Campana', genero: 'fp', llega: 'Llegan a las escuelas', nombre: 'La campana y las horas', año: '~1120', costo: 9400, bono: 0.40, formCosto: 3.4e15, formDur: 45, era: 8,
       escena: { x: 12.75, y: 11.65, z: 40 },
       ficha: 'En el claustro, la campana parte el día en horas fijas (maitines, laudes, prima, tercia, sexta, nona, vísperas, completas) y cada hora tiene su tarea: leer, copiar, cantar, trabajar. De ahí viene el horario de la escuela: el tiempo deja de ser el del sol y pasa a ser el de la campana.',
       fuente: { cita: 'Le Goff, 1960', rev: '«Au Moyen Âge: temps de l\'Église et temps du marchand», Annales, en Pour un autre Moyen Âge (Gallimard, 1977)', extra: { txt: 'las horas y las campanas, del convento a la ciudad', cita: 'Dohrn-van Rossum, 1996', rev: 'History of the Hour: Clocks and Modern Temporal Orders, University of Chicago Press' },
@@ -563,59 +610,60 @@ const BALANCE = {
       subhist: { 1: '🖼️ <b>El grabado numerado.</b> Cada cosa del dibujo lleva un número, y el texto dice su nombre.',
         2: '🖼️ <b>Dos lenguas.</b> El latín a la izquierda y la lengua del niño a la derecha.',
         3: '🖼️ <b>El mundo entero.</b> Del cielo y el fuego a la escuela y al juicio final: ciento cincuenta cuadros.' } },
-    /* ÉPOCA 10 · SANTIAGO DE CHILE (docs/era10-plan.md): la escuela para todos, de los monitores al kindergarten */
-    { id: 'lancaster', icono: '🧑‍🏫', corto: 'Monitores', genero: 'f', nombre: 'La escuela lancasteriana', año: '1821', costo: 15000, bono: 0.35, formCosto: 6e20, formDur: 45, era: 10,
-      escena: { x: 4.7875, y: 10.6875, z: 30 },
-      ficha: 'En 1821 abre en Santiago una escuela por el método de Joseph Lancaster: un solo maestro para cien o doscientos niños, que se sientan por grupos de diez frente a semicírculos pintados en el piso; el maestro enseña temprano a los monitores, los niños más adelantados, y cada monitor enseña a su grupo con su vara y su cartel. Se escribe en cajas de arena, para ahorrar papel.',
-      fuente: { cita: 'Kaestle, 1973', rev: 'Joseph Lancaster and the Monitorial School Movement: A Documentary History, Teachers College Press', extra: { txt: 'el sistema de Lancaster en Chile', cita: 'Amunátegui Solar, 1895', rev: 'El sistema de Lancaster en Chile i en otros países sud-americanos, Imprenta Cervantes' },
-        debate: 'barato y masivo, y mecánico: se repetía sin entender; sus críticos (Pestalozzi, y después los normalistas) pidieron maestros formados de verdad' },
-      subhist: { 1: '🧑‍🏫 <b>Los semicírculos.</b> Pintados en el piso: cada grupo de diez, de pie frente a su cartel.',
-        2: '🧑‍🏫 <b>Las cajas de arena.</b> Se escribe con el dedo y se borra con la mano: no se gasta papel.',
-        3: '🧑‍🏫 <b>El telégrafo.</b> Un cartel en lo alto de cada banco dice qué grupo es y qué le toca.' } },
-    { id: 'normal', icono: '🎒', corto: 'Normal', genero: 'f', nombre: 'La Escuela Normal', año: '1842', costo: 25000, bono: 0.40, formCosto: 9e20, formDur: 45, era: 10,
-      escena: { x: 7.0375, y: 11.8125, z: 40 },
-      ficha: 'Sarmiento, exiliado de Argentina, funda en Santiago la Escuela Normal de Preceptores, la primera de América Latina: aquí se forman los maestros que van a fundar las escuelas de los pueblos. Los normalistas estudian dos o tres años, practican en una escuela anexa y salen con una maleta, un título y un pueblo.',
-      fuente: { cita: 'Sarmiento, 1849', rev: 'De la educación popular, Imprenta de Julio Belin', extra: { txt: 'la historia de la enseñanza en Chile', cita: 'Labarca, 1939', rev: 'Historia de la enseñanza en Chile, Imprenta Universitaria' },
-        debate: 'la escuela normal formaba pocos: durante décadas la mayoría de las escuelas siguió teniendo maestros sin título' },
-      subhist: { 1: '🎒 <b>La escuela anexa.</b> Donde los normalistas practican con niños de verdad.',
-        2: '🎒 <b>La maleta.</b> El normalista sale con su título, sus libros y el nombre de un pueblo.',
-        3: '🎒 <b>El internado.</b> Los normalistas viven juntos, con su horario y su biblioteca.' } },
-    { id: 'silabario', icono: '📖', corto: 'Silabario', genero: 'm', mat: 'pizarra', nombre: 'El silabario', año: '1845', costo: 38000, bono: 0.35, formCosto: 1.3e21, formDur: 50, era: 10,
-      escena: { x: 11.5375, y: 7.3125, z: 30 },
-      ficha: 'Sarmiento escribe el Método de lectura gradual: se aprende a leer por sílabas, de lo simple a lo compuesto, en vez de deletrear letra por letra. El silabario y el libro de lectura se reparten por las escuelas de los pueblos, con la pizarra de piedra para escribir.',
-      fuente: { cita: 'Sarmiento, 1845', rev: 'Método de lectura gradual, Imprenta de la Opinión', extra: { txt: 'la educación primaria popular en el siglo XIX', cita: 'Egaña, 2000', rev: 'La educación primaria popular en el siglo XIX en Chile, DIBAM / LOM' },
-        debate: 'el silabario fue de Sarmiento, pero el que se usó durante un siglo en Chile fue el Silabario Hispanoamericano de Adrián Dufflocq (1945)' },
-      subhist: { 1: '📖 <b>El pizarrón de las sílabas.</b> ma, me, mi, mo, mu: se lee de corrido.',
-        2: '📖 <b>Las pizarras.</b> Cada niño con su pizarra de piedra y su pizarrín.',
-        3: '📖 <b>El libro de lectura.</b> Después del silabario, el primer libro de verdad.' } },
-    { id: 'preceptoras', icono: '👩‍🏫', corto: 'Preceptoras', genero: 'f', nombre: 'La Escuela de Preceptoras', año: '1854', costo: 53000, bono: 0.40, formCosto: 1.8e21, formDur: 50, era: 10,
-      escena: { x: 11.5375, y: 11.8125, z: 30 },
-      ficha: 'En 1854 abre la Escuela Normal de Preceptoras, a cargo de las monjas del Sagrado Corazón: las mujeres se forman como maestras y van a fundar las escuelas de niñas de los pueblos. La enseñanza fue una de las primeras profesiones abiertas a las mujeres.',
-      fuente: { cita: 'Labarca, 1939', rev: 'Historia de la enseñanza en Chile, Imprenta Universitaria', extra: { txt: 'las preceptoras y la escuela de niñas', cita: 'Egaña, Núñez y Salinas, 2003', rev: 'La educación primaria en Chile, 1860-1930: una aventura de niñas y maestras, LOM' },
-        debate: 'la escuela de preceptoras quedó en manos religiosas hasta 1885; se discute cuánto la orientó a la escuela pública y cuánto a la piedad' },
-      subhist: { 1: '👩‍🏫 <b>La sala de las preceptoras.</b> Con su tablero y sus labores.',
-        2: '👩‍🏫 <b>La escuela de niñas.</b> En cada pueblo, la de niños y, al lado, la de niñas.',
-        3: '👩‍🏫 <b>El título.</b> La preceptora sale con el suyo, igual que el normalista.' } },
-    { id: 'ley', icono: '📜', corto: 'Ley', genero: 'f', nombre: 'La ley de instrucción primaria', año: '1860', costo: 70000, bono: 0.42, formCosto: 2.4e21, formDur: 55, era: 10,
-      escena: { x: 7.0375, y: 7.3125, z: 30 },
-      ficha: 'El Congreso aprueba la ley de instrucción primaria: la escuela primaria es gratuita y la paga el Estado, y debe haber una escuela de niños y una de niñas por cada dos mil habitantes. Todavía no es obligatoria: eso llega en 1920. Sarmiento la pedía desde hacía veinte años.',
-      fuente: { cita: 'Serrano, Ponce de León y Rengifo, 2012', rev: 'Historia de la educación en Chile (1810-2010), tomo I, Taurus',
-        debate: 'gratuita no quiere decir que todos fueran: la asistencia siguió siendo baja en el campo, donde los niños trabajaban' },
-      subhist: { 1: '📜 <b>El proyecto.</b> Se discute en el Congreso durante años.',
-        2: '📜 <b>La votación.</b> Gratuita, y pagada por el Estado.',
-        3: '📜 <b>El reglamento.</b> Una escuela de niños y una de niñas cada dos mil habitantes.' } },
-    { id: 'kinder', icono: '🧸', corto: 'Kindergarten', genero: 'm', nombre: 'El kindergarten', año: '~1880', costo: 92000, bono: 0.55, formCosto: 3.2e21, formDur: 65, era: 10,
-      escena: { x: 14.9125, y: 11.8125, z: 40 },
-      ficha: 'Friedrich Froebel inventó en Alemania el jardín de infantes (1837): la escuela de los más chicos, donde se aprende jugando, con sus dones (la esfera, el cubo, el cilindro), el canto, el dibujo y el jardín que cada niño cuida. La idea cruzó el mundo, y llegó a Chile con las maestras que se formaron en Alemania a fines de siglo. La infancia como una edad propia.',
-      fuente: { cita: 'Brosterman, 1997', rev: 'Inventing Kindergarten, Harry N. Abrams', extra: { txt: 'la educación del hombre', cita: 'Froebel, 1826', rev: 'Die Menschenerziehung (La educación del hombre)' },
-        debate: 'en Chile los kindergartens públicos se extendieron recién en el siglo XX; los primeros fueron privados y para pocos' },
-      subhist: { 1: '🧸 <b>Los dones.</b> La esfera, el cubo y el cilindro, para mirar, tocar y construir.',
-        2: '🧸 <b>La ronda.</b> Se canta y se juega en círculo, todos juntos.',
-        3: '🧸 <b>El jardín.</b> Cada niño cuida su planta: por eso se llama jardín de infantes.' } },
+    /* ÉPOCA 10 · LA EXPOSICIÓN DE PARÍS, 1889 (docs/era10-plan.md; en el viaje va entre New Lanark y el futuro, ORDEN_TODAS):
+       la escuela pública y obligatoria, 1850-1900. París llega como llegaba el futuro desde New Lanark (el cruce cuesta lo
+       mismo), así que sus costos parten de los de New Lanark, que llegaba en el mismo punto, y se midieron con el bot
+       (docs/balance-epoca10.md). Las fechas que el plan deja «por verificar» no se afirman */
+    { id: 'prusia', icono: '🦅', corto: 'Prusia', genero: 'f', nombre: 'La escuela de Prusia', año: '1763', añoTxt: 'el reglamento de 1763', costo: 4000, bono: 0.35, formCosto: 9e21, formDur: 45, era: 10,
+      escena: { x: 4.4, y: 12.6, z: 30 },
+      ficha: 'Prusia hizo obligatoria la escuela con el reglamento de 1763, y en el siglo XIX es el modelo que todos van a mirar. En 1843 Horace Mann, de Massachusetts, la visita y la cuenta en su Séptimo informe (1844): el aula con los pupitres en fila, el pizarrón, y al lado el seminario donde se forman los maestros. Los cuadernos de sus alumnos son lo primero que se muestra de una escuela.',
+      fuente: { cita: 'Kaestle, 1983', rev: 'Pillars of the Republic: Common Schools and American Society, 1780-1860, Hill and Wang', extra: { txt: 'el viaje de Mann', cita: 'Mann, 1844', rev: 'Seventh Annual Report of the Board of Education, Boston' } },
+      subhist: { 1: '🦅 <b>Los pupitres en fila.</b> Todos mirando al mismo maestro y al mismo pizarrón.',
+        2: '🦅 <b>El seminario.</b> Al lado del aula, la casa donde se forman los maestros.',
+        3: '🦅 <b>El que viene a mirar.</b> Mann toma notas al fondo de la sala: el modelo se lleva a otro país.' } },
+    { id: 'normalEx', icono: '🎒', corto: 'Normal', genero: 'f', nombre: 'La Escuela Normal', año: '1879', añoTxt: 'la ley Paul Bert, 1879', costo: 8000, bono: 0.40, formCosto: 1.4e22, formDur: 45, era: 10,
+      escena: { x: 9.6, y: 15.6, z: 40 },
+      ficha: 'La escuela de los maestros: aquí se forman los normalistas que van a enseñar donde falten. La ley Paul Bert, del 9 de agosto de 1879, pide en Francia una escuela normal de maestras en cada departamento; en 1880 abre Fontenay-aux-Roses, que forma a sus profesoras, y en 1882 Saint-Cloud, la de los profesores hombres. Cada tanto egresa un normalista, con su baúl, y hay que decidir adónde va.',
+      fuente: { cita: 'Prost, 1968', rev: 'Histoire de l\'enseignement en France, 1800-1967, Armand Colin' },
+      subhist: { 1: '🎒 <b>La casa con su patio.</b> Los normalistas estudian y practican con niños de verdad.',
+        2: '🎒 <b>El ala de las maestras.</b> Desde ahora egresan de a dos, un maestro y una maestra, y van juntos al mismo destino.',
+        3: '🎒 <b>La estación.</b> El baúl, el tren y el vapor: el viaje se acorta.' } },
+    { id: 'kinderEx', icono: '🧸', corto: 'Kindergarten', genero: 'm', nombre: 'El kindergarten', año: '1840', añoTxt: 'Fröbel, 1840; la escuela maternal francesa, 1881', costo: 14000, bono: 0.35, formCosto: 2.2e22, formDur: 50, era: 10,
+      escena: { x: 13.2, y: 16.2, z: 30 },
+      ficha: 'Friedrich Fröbel abre en 1840 el primer kindergarten, el jardín de infantes: los dones (la esfera, el cubo, el cilindro), las mesas cuadriculadas y un cantero que cada niño cuida. En Francia, desde 1881, la escuela maternal recibe a los más chicos. Los menores ya no esperan en la calle a que los hermanos salgan de clase: cada escuela del mapa recibe a más niños.',
+      fuente: { cita: 'Brosterman, 1997', rev: 'Inventing Kindergarten, Harry N. Abrams', extra: { txt: 'el kindergarten que cruza el mundo', cita: 'Allen, 2017', rev: 'The Transatlantic Kindergarten: Education and Women\'s Movements in Germany and the United States, Oxford University Press' },
+        debate: 'Pauline Kergomard defendió la escuela maternal francesa contra el uso rígido de los dones: para ella, el niño chico tenía que jugar libre, no repetir ejercicios con el cubo y la esfera' },
+      subhist: { 1: '🧸 <b>Los dones.</b> La esfera, el cubo y el cilindro, sobre la mesa cuadriculada.',
+        2: '🧸 <b>El cantero.</b> Cada niño cuida su planta: por eso se llama jardín.',
+        3: '🧸 <b>El patio con su ronda.</b> Se canta y se juega en círculo, todos juntos.' } },
+    { id: 'leyEx', icono: '📜', corto: 'Ley', genero: 'f', nombre: 'La ley: gratuita, obligatoria y laica', año: '1882', añoTxt: 'Francia, 1881-1882; Argentina, 1884', costo: 15000, bono: 0.40, formCosto: 3.2e22, formDur: 50, era: 10,
+      escena: { x: 16.6, y: 11.6, z: 30 },
+      ficha: 'En Francia, las leyes Ferry hacen la escuela primaria gratuita (1881) y después obligatoria y laica (1882); en 1886 la ley Goblet pone al maestro en lugar del cura. En Argentina, la ley 1420 la hace gratuita y obligatoria (1884). Desde ahora la escuela es del Estado: cuando una ley llega a un país que ya tiene maestros, su escuela se llena.',
+      fuente: { cita: 'Ozouf, 1963', rev: 'L\'École, l\'Église et la République, 1871-1914, Armand Colin', extra: { txt: 'la ley 1420 y la escuela argentina', cita: 'Puiggrós, 1990', rev: 'Sujetos, disciplina y currículum en los orígenes del sistema educativo argentino, Galerna' },
+        debate: 'el mismo Ferry defendió en la Cámara, el 28 de julio de 1885, el «deber de civilizar» de las que llamó razas inferiores, y Clemenceau le respondió en la misma Cámara que hablar de razas superiores e inferiores era justificar la violencia de la conquista. La escuela de la República y la colonia vinieron de la misma mano' },
+      subhist: { 1: '📜 <b>El cartel de la gratuita.</b> En la puerta de la escuela: nadie paga.',
+        2: '📜 <b>La campana y la lista.</b> La obligatoria: se pasa lista, y el que falta se nota.',
+        3: '📜 <b>El maestro en lugar del cura.</b> La ley Goblet, 1886: la escuela laica.' } },
+    { id: 'lecturaEx', icono: '📘', corto: 'Libro', genero: 'm', nombre: 'El libro de lectura', año: '1877', añoTxt: 'Le Tour de la France par deux enfants, 1877', costo: 20000, bono: 0.42, formCosto: 4.6e22, formDur: 55, era: 10,
+      escena: { x: 6.4, y: 15.2, z: 30 },
+      ficha: 'El mismo libro en todas las manos: Le Tour de la France par deux enfants, de G. Bruno (es decir, Augustine Fouillée), 1877. Dos hermanos recorren el país, y con ellos los niños de todas las escuelas aprenden a leer en el mismo libro, con las mismas palabras y el mismo mapa. Las escuelas del mapa hacen más lectores.',
+      fuente: { cita: 'Ozouf y Ozouf, 1984', rev: '«Le Tour de la France par deux enfants», en Nora (dir.), Les Lieux de mémoire I, Gallimard',
+        debate: 'una lengua para todos: el libro que une también deja fuera. El bretón, el occitano, el ainu o las lenguas de los inmigrantes no estaban en sus páginas, y muchos niños aprendieron a leer en una lengua que no era la de su casa' },
+      subhist: { 1: '📘 <b>El libro en el pupitre.</b> El mismo, en todas las escuelas.',
+        2: '📘 <b>Los dos hermanos.</b> André y Julien recorren el país, y los niños con ellos.',
+        3: '📘 <b>El mapa del libro.</b> Cada lección, una ciudad: se aprende a leer y el país a la vez.' } },
+    { id: 'congresoEx', icono: '🏛️', corto: 'Congreso', genero: 'm', mat: 'cuadernos', nombre: 'El Congreso de 1889', año: '1889', añoTxt: 'del 12 al 16 de agosto de 1889', costo: 25000, bono: 0.55, formCosto: 6e22, formDur: 65, era: 10,
+      escena: { x: 15.2, y: 6.4, z: 40 },
+      ficha: 'Del 12 al 16 de agosto de 1889 se reúne en la Exposición el Congreso Internacional de la Enseñanza Primaria (no hay que confundirlo con el de la enseñanza superior y secundaria, que fue del 6 al 10 de agosto en la Sorbona). El Palacio de las Artes Liberales se llena de vitrinas de los países, con sus aulas, sus mapas y los cuadernos de sus alumnos, y los delegados comparan sus escuelas: los países se miran unos a otros.',
+      fuente: { cita: 'Lawn (ed.), 2009', rev: 'Modelling the Future: Exhibitions and the Materiality of Education, Symposium Books', extra: { txt: 'la escuela de masas como modelo mundial', cita: 'Ramirez y Boli, 1987', rev: 'Sociology of Education 60 (1)', doi: '10.2307/2112615' },
+        debate: 'para la sociología comparada la escuela de masas fue un modelo mundial que cada Estado copió para ser nación; el contrapunto es que cada país la hizo a su modo: la laicidad francesa, el confucianismo que vuelve a la escuela japonesa en los años ochenta, la escuela que «argentiniza» al hijo del inmigrante' },
+      subhist: { 1: '🏛️ <b>El palacio vacío.</b> Las salas esperan a los países.',
+        2: '🏛️ <b>Las vitrinas.</b> Aulas, mapas murales y los cuadernos de los alumnos de cada país.',
+        3: '🏛️ <b>La sala del congreso.</b> Los delegados comparan sus escuelas.' } },
     /* ÉPOCA 14 · ROMA (docs/era14-plan.md; en el viaje va entre Alejandría y Bagdad, ORDEN_EPOCAS): las tres escuelas,
        del ludus a la Institutio Oratoria. Costos PROVISIONALES (etapa 1): la escala de lo que hoy es la llegada a Bagdad. Las escenas
        son las anclas de la maqueta A (09i-roma, 2026-10-05) */
-    { id: 'ludus', icono: '🪔', corto: 'Ludus', genero: 'm', nombre: 'El ludus', año: '~70 d. C.', costo: 3200, bono: 0.35, formCosto: 3e13, formDur: 45, era: 14,
+    { id: 'ludus', icono: '🪔', corto: 'Ludus', genero: 'm', nombre: 'El ludus', año: '~94 d. C.', añoTxt: 'Marcial lo cuenta hacia el 94 d. C.', costo: 3200, bono: 0.35, formCosto: 3e13, formDur: 45, era: 14,
       escena: { x: 15.3, y: 15.8, z: 30 },
       ficha: 'La primera escuela, de los siete a los once años: el litterator enseña a leer, a escribir y a contar bajo la pérgola de un pórtico, separado de la calle por una cortina, desde antes del amanecer y con lámparas. Los niños escriben con el estilo en tablillas de cera y repiten a coro. El maestro cobraba poco, en mano, y muchas veces era un liberto. Ludus quiere decir también «juego»: la escuela se llamaba como el recreo.',
       fuente: { cita: 'Bonner, 1977', rev: 'Education in Ancient Rome: From the Elder Cato to the Younger Pliny, University of California Press', extra: { txt: 'el maestro que no deja dormir al barrio', cita: 'Marcial, ~94 d. C.', rev: 'Epigramas IX, 68' },
@@ -623,7 +671,7 @@ const BALANCE = {
       subhist: { 1: '🪔 <b>Las lámparas.</b> La clase empieza antes del amanecer: Marcial se queja de que el maestro no lo deja dormir.',
         2: '🪔 <b>La tablilla de cera.</b> El estilo escribe con la punta y borra con la paleta del otro extremo.',
         3: '🪔 <b>La cortina del pórtico.</b> La escuela es un rincón de la calle, separado por una tela: el Foro se oye adentro.' } },
-    { id: 'calculi', icono: '🧮', corto: 'Calculi', genero: 'mp', mat: 'calculi', nombre: 'Los calculi y el ábaco', año: '~70 d. C.', costo: 7000, bono: 0.40, formCosto: 4e13, formDur: 45, era: 14,
+    { id: 'calculi', icono: '🧮', corto: 'Calculi', genero: 'mp', mat: 'calculi', nombre: 'Los calculi y el ábaco', año: '~19 a. C.', costo: 7000, bono: 0.40, formCosto: 4e13, formDur: 45, era: 14,
       escena: { x: 16.5, y: 13.2, z: 30 },
       ficha: 'Se cuenta con piedrecillas, los calculi, sobre una tabla con surcos: el ábaco. Cada surco es una columna (las unidades, las decenas, las centenas) y la piedrecilla que se corre hace la cuenta. De calculus viene nuestro «cálculo», y del que enseñaba a contar, el calculator, un maestro aparte. Horacio se acuerda de los niños romanos aprendiendo a partir el as en cien partes.',
       fuente: { cita: 'Horacio, ~19 a. C.', rev: 'Arte poética, 325-330 (la Epístola a los Pisones)', extra: { txt: 'la aritmética en la escuela romana', cita: 'Bonner, 1977', rev: 'Education in Ancient Rome, University of California Press' },
@@ -631,19 +679,19 @@ const BALANCE = {
       subhist: { 1: '🧮 <b>Los dedos.</b> Antes de las piedrecillas se cuenta con los dedos: había un gesto para cada número.',
         2: '🧮 <b>La tabla con surcos.</b> Cada surco, una columna; cada piedrecilla, una unidad de esa columna.',
         3: '🧮 <b>El ábaco de bolsillo.</b> De bronce, con botones que corren por ranuras: el de los comerciantes.' } },
-    { id: 'grammaticus', icono: '📜', corto: 'Grammaticus', genero: 'm', nombre: 'El grammaticus', año: '~70 d. C.', costo: 7500, bono: 0.35, formCosto: 6e13, formDur: 50, era: 14,
+    { id: 'grammaticus', icono: '📜', corto: 'Grammaticus', genero: 'm', nombre: 'El grammaticus', año: '~26 a. C.', costo: 7500, bono: 0.35, formCosto: 6e13, formDur: 50, era: 14,
       escena: { x: 12.6, y: 15.9, z: 30 },
       ficha: 'La segunda escuela, de los once a los quince: el grammaticus lee con los muchachos a los poetas, verso por verso, y les enseña a hablar y a escribir sin errores. Primero Homero, en griego, y después Virgilio, que murió en el 19 a. C. y ya era libro de escuela: Quinto Cecilio Epirota fue el primero en leerlo en clase. En las paredes de Pompeya los niños escribieron «Conticuere omnes», «todos callaron», el comienzo del libro II de la Eneida.',
-      fuente: { cita: 'Suetonio, ~110 d. C.', rev: 'Sobre los gramáticos y los rétores, 16 (ed. Kaster, Clarendon Press, 1995)', extra: { txt: 'Virgilio en las paredes de Pompeya', cita: 'Milnor, 2014', rev: 'Graffiti and the Literary Landscape in Roman Pompeii, Oxford University Press' },
-        debate: 'la escuela del grammaticus era para pocos, los hijos de las familias con dinero; las niñas a veces llegaban, pero casi nunca pasaban de aquí' },
+      fuente: { cita: 'Suetonio, inicios del s. II d. C.', rev: 'Sobre los gramáticos y los rétores, 16 (ed. Kaster, Clarendon Press, 1995)', extra: { txt: 'Virgilio en las paredes de Pompeya', cita: 'Milnor, 2014', rev: 'Graffiti and the Literary Landscape in Roman Pompeii, Oxford University Press' },
+        debate: 'la escuela del grammaticus era para pocos, los hijos de las familias con dinero; algunas niñas leían a los poetas con un gramático, casi siempre en casa, y dejaban de estudiar al casarse, hacia los doce o catorce años (Hemelrijk, Matrona Docta, Routledge, 1999)' },
       subhist: { 1: '📜 <b>El rollo de Virgilio.</b> El maestro lee en voz alta, y los muchachos repiten con la entonación justa.',
         2: '📜 <b>La enarratio.</b> Se explica cada verso: quién habla, qué palabra es rara, qué historia cuenta.',
         3: '📜 <b>Conticuere omnes.</b> Lo escrito en una pared de Pompeya: el verso que todos sabían de memoria.' } },
-    { id: 'rhetor', icono: '🗣️', corto: 'Rétor', genero: 'm', nombre: 'El rétor y la basílica', año: '~70 d. C.', costo: 10000, bono: 0.40, formCosto: 8e13, formDur: 50, era: 14,
+    { id: 'rhetor', icono: '🗣️', corto: 'Rétor', genero: 'mp', nombre: 'El rétor y la basílica', año: '~37 d. C.', costo: 10000, bono: 0.40, formCosto: 8e13, formDur: 50, era: 14,
       escena: { x: 9.0, y: 16.6, z: 40 },
       ficha: 'La tercera escuela, desde los quince: el rétor enseña a hablar en público. Se ejercita con declamaciones: las suasorias (aconsejar a un personaje de la historia: ¿debe Alejandro cruzar el océano?) y las controversias (defender un caso inventado ante un tribunal de mentira). Después, el orador de verdad defiende su primer caso en la basílica Julia, en el Foro, ante el tribunal de los centunviros.',
       fuente: { cita: 'Séneca el Viejo, ~37 d. C.', rev: 'Controversias y Suasorias (ed. Winterbottom, The Elder Seneca: Declamations, Loeb, Harvard University Press, 1974)', extra: { txt: 'un juicio en la basílica Julia', cita: 'Plinio el Joven, ~107 d. C.', rev: 'Epístolas VI, 33' },
-        debate: 'ya en su tiempo se criticaba la declamación: Tácito (Diálogo de los oradores) y el propio Quintiliano se quejaban de casos inventados, con piratas y venenos, que no preparaban para el foro' },
+        debate: 'ya en su tiempo se criticaba la declamación: Tácito (Diálogo de los oradores) y el propio Quintiliano se quejaban de casos inventados, con piratas y venenos, que no preparaban para el foro. Y a la escuela del rétor no iban las niñas: unas pocas mujeres hablaron en público, como Hortensia, que en el 42 a. C. defendió a las matronas en el Foro contra un impuesto (Valerio Máximo VIII, 3, 3)' },
       subhist: { 1: '🗣️ <b>La suasoria.</b> «¿Debe Alejandro cruzar el océano?»: aconsejar a un muerto famoso.',
         2: '🗣️ <b>La controversia.</b> Un caso inventado, con su ley y su trampa: hay que saber defender los dos lados.',
         3: '🗣️ <b>La basílica Julia.</b> Cuatro tribunales a la vez, separados por cortinas, y el público en las galerías.' } },
@@ -769,7 +817,410 @@ const BALANCE = {
         debate: 'es una pregunta abierta de verdad: en esta época el juego no la responde' },
       subhist: { 1: '🔭 <b>La torre.</b> Dos pisos para ver más lejos.',
         2: '🔭 <b>El telescopio.</b> Para lo que no se ve a simple vista.',
-        3: '🔭 <b>El faro.</b> Una luz encendida hacia la niebla.' } }
+        3: '🔭 <b>El faro.</b> Una luz encendida hacia la niebla.' } },
+    /* ÉPOCA 16 · FLORENCIA (docs/era16-plan.md; en el viaje va entre París y Tenochtitlan, ORDEN_EPOCAS): el taller que confía
+       la obra, en la Florencia de 1470. Florencia llega como llegaba Tenochtitlan: la escala de sus costos es la de entonces, y
+       el balance (docs/balance-epoca16.md) subió los dos últimos (la perspectiva, la Academia) para que el 🏺 de los retablos
+       pese hasta el final; los studia humanitatis van terceros (ORDEN_FLORENCIA), para que Vittorino llegue a tiempo */
+    { id: 'libroarte', icono: '📙', corto: 'Cennini', genero: 'm', nombre: 'El libro del arte', año: '~1400', costo: 3500, bono: 0.35, formCosto: 1.4e17, formDur: 45, era: 16,
+      escena: { x: 9.6, y: 8.8, z: 30 },
+      ficha: 'Cennino Cennini, que aprendió doce años en el taller de Agnolo Gaddi (hijo de Taddeo, el discípulo de Giotto), escribe hacia 1400 el primer manual del oficio en lengua vulgar: cómo se muele cada color, cómo se prepara la tabla con yeso y cola, cómo se dora y cómo se pinta una cara. Y escribe también cuánto tarda aprenderlo: un año dibujando en la tablita; seis en el taller, moliendo colores, cociendo colas, enyesando tablas y dorando; y seis más pintando. Trece años.',
+      fuente: { cita: 'Broecke, 2015', rev: 'Cennino Cennini\'s Il Libro dell\'Arte: A New English Translation and Commentary, Archetype', extra: { txt: 'el oficio del pintor', cita: 'Thompson, 1933', rev: 'The Craftsman\'s Handbook: «Il Libro dell\'Arte», Yale University Press' },
+        debate: 'Cennini escribe un ideal, el de un pintor: en la práctica, muchos aprendices entraban a un taller por unos pocos años, con casa y comida, y nadie les aseguraba llegar a pintar' },
+      subhist: { 1: '📙 <b>Un año en la tablita.</b> Dibujar con punta de plata sobre una tabla de boj preparada con hueso molido.',
+        2: '📙 <b>Seis años en el taller.</b> Moler los colores, cocer las colas, enyesar las tablas y dorar.',
+        3: '📙 <b>Copiar al maestro.</b> Elegir al mejor y copiarlo siempre, para que la mano tome su manera.' } },
+    { id: 'bottega', icono: '🧑‍🎨', corto: 'Bottega', genero: 'f', llega: 'Abre', mat: 'pigmento', nombre: 'La bottega', año: '~1465', costo: 7500, bono: 0.40, formCosto: 1.8e17, formDur: 45, era: 16,
+      escena: { x: 12.2, y: 16.2, z: 30 },
+      ficha: 'El taller del pintor, abierto a la calle: el maestro, sus aprendices y los colores comprados en la botica. El aprendiz entra hacia los doce o trece años, vive en la casa del maestro y empieza moliendo colores y preparando tablas; si aprende, pasa a dibujar, a pintar el paisaje y los ropajes, y un día una figura. Por la bottega de Andrea del Verrocchio pasaron Leonardo y Lorenzo di Credi. Y los clientes pagaban cada vez más por la mano del maestro: los contratos lo escribían.',
+      fuente: { cita: 'Baxandall, 1972', rev: 'Painting and Experience in Fifteenth-Century Italy, Oxford University Press', extra: { txt: 'aprender en el taller', cita: 'Collins, Brown y Newman, 1989', rev: 'Cognitive Apprenticeship: Teaching the Crafts of Reading, Writing, and Mathematics, en Resnick (ed.), Knowing, Learning, and Instruction, Erlbaum' },
+        debate: 'la bottega era también un negocio: muchos aprendices pasaban años moliendo y preparando, el trabajo barato del taller, y los que llegaban a pintar eran pocos' },
+      subhist: { 1: '🧑‍🎨 <b>La puerta a la calle.</b> El aprendiz muele en el umbral y las tablas se secan al sol.',
+        2: '🧑‍🎨 <b>El patio del retablo.</b> Cada uno pinta la parte que puede, y el maestro retoca.',
+        3: '🧑‍🎨 <b>De su mano.</b> El contrato pide la figura principal pintada por el maestro.' } },
+    { id: 'abaco', icono: '🔢', corto: 'Ábaco', genero: 'f', nombre: 'La escuela de ábaco', año: '1338', costo: 15500, bono: 0.35, formCosto: 3.7e17, formDur: 50, era: 16,
+      escena: { x: 5.4, y: 12.2, z: 30 },
+      ficha: 'El cronista Giovanni Villani cuenta que en la Florencia de 1338 aprendían a leer entre ocho y diez mil niños y niñas; que entre mil y mil doscientos aprendían el ábaco en seis escuelas, y que entre quinientos cincuenta y seiscientos aprendían la gramática y la lógica en cuatro. La escuela de ábaco enseñaba la aritmética de los mercaderes con los números de la India que trajo Fibonacci: las cuentas, el interés, el cambio de monedas, la regla de tres. Los pintores también la usaban: para medir un barril y para pedir lo justo por un retablo.',
+      fuente: { cita: 'Grendler, 1989', rev: 'Schooling in Renaissance Italy: Literacy and Learning, 1300-1600, Johns Hopkins University Press', extra: { txt: 'medir barriles y mirar cuadros', cita: 'Baxandall, 1972', rev: 'Painting and Experience in Fifteenth-Century Italy, Oxford University Press' },
+        debate: 'las cifras de Villani son de un cronista orgulloso de su ciudad, no de un censo: los historiadores las discuten, y las niñas que aprendían a leer casi nunca seguían al ábaco ni a la gramática' },
+      subhist: { 1: '🔢 <b>El Liber abaci.</b> Los números de la India, por Fibonacci (1202): con ellos se hacen las cuentas en el papel.',
+        2: '🔢 <b>La regla de tres.</b> Si tres brazas de paño cuestan tanto, ¿cuánto cuestan siete?',
+        3: '🔢 <b>Medir el barril.</b> El mercader calcula a ojo cuánto cabe en un tonel; el pintor, el bulto de una figura.' } },
+    { id: 'perspectiva', icono: '📐', corto: 'Perspectiva', genero: 'f', nombre: 'La perspectiva', año: '~1415', costo: 27000, bono: 0.40, formCosto: 4.6e17, formDur: 55, era: 16,
+      escena: { x: 7.4, y: 9.7, z: 30 },
+      ficha: 'Hacia 1415, Filippo Brunelleschi pinta el Baptisterio en una tablita, visto desde la puerta del Duomo, y le hace un agujero en el punto de fuga: el que mira por detrás, con un espejo enfrente, ve la pintura, y al sacar el espejo, el edificio de verdad, en el mismo lugar. Lo cuenta su biógrafo, Antonio Manetti. En 1435, Leon Battista Alberti escribe la regla en De pictura, y la versión en toscano, de 1436, se la dedica a Brunelleschi: el cuadro es una ventana abierta, y todo lo que se aleja va hacia un punto. Pintar se vuelve algo que se enseña con reglas.',
+      fuente: { cita: 'Kemp, 1990', rev: 'The Science of Art: Optical Themes in Western Art from Brunelleschi to Seurat, Yale University Press', extra: { txt: 'la ventana de Alberti', cita: 'Alberti, 1435', rev: 'De pictura (ed. y trad. de Grayson: On Painting, Penguin, 1991)' },
+        debate: 'la tabla de Brunelleschi se perdió y solo se conoce por Manetti, que escribió medio siglo después: cómo era exactamente, y si fue la primera, se sigue discutiendo' },
+      subhist: { 1: '📐 <b>La tabla y el espejo.</b> Un agujero en el punto de fuga: la pintura y el Baptisterio, uno sobre otro.',
+        2: '📐 <b>La ventana de Alberti.</b> El cuadro es una ventana abierta: se ve a través de él.',
+        3: '📐 <b>El punto de fuga.</b> Las líneas que se alejan van todas a un punto: se dibuja con regla.' } },
+    { id: 'studia', icono: '🖋️', corto: 'Humanidades', genero: 'mp', nombre: 'Los studia humanitatis', año: '1416', costo: 11500, bono: 0.42, formCosto: 2.8e17, formDur: 50, era: 16,   // tercero en el orden (ORDEN_FLORENCIA): trae a Vittorino hacia el minuto 7, para que su regla alcance a pesar (como Zhu Xi en China)
+      escena: { x: 15.8, y: 13.2, z: 40 },
+      ficha: 'En 1416, en la abadía de Sankt Gallen, el florentino Poggio Bracciolini encuentra en el fondo de una torre la Institutio oratoria de Quintiliano entera, que en Italia se conocía a pedazos, y la copia. Hacia 1424, Leonardo Bruni le escribe a una mujer, Battista Malatesta, De studiis et litteris: qué leer y cómo. Y en Mantua, en 1423, Vittorino da Feltre abre una escuela en una villa de los Gonzaga: la Casa Giocosa, la casa alegre. Los studia humanitatis son la gramática, la retórica, la poesía, la historia y la filosofía moral: lo que hace a una persona entera.',
+      fuente: { cita: 'Grafton y Jardine, 1986', rev: 'From Humanism to the Humanities: Education and the Liberal Arts in Fifteenth- and Sixteenth-Century Europe, Harvard University Press', extra: { txt: 'los tratados de los humanistas', cita: 'Kallendorf (ed.), 2002', rev: 'Humanist Educational Treatises, Harvard University Press (I Tatti)' },
+        debate: 'Grafton y Jardine lo discuten: en el aula, la escuela humanista era sobre todo latín de memoria, y lo que prometía (formar personas enteras) servía también para formar buenos funcionarios y cortesanos' },
+      subhist: { 1: '🖋️ <b>Quintiliano entero.</b> Poggio lo encuentra en Sankt Gallen, en 1416, y la escuela de Roma vuelve a leerse.',
+        2: '🖋️ <b>Una carta a una mujer.</b> Bruni le escribe a Battista Malatesta qué leer: la historia, los poetas, los oradores.',
+        3: '🖋️ <b>La Casa Giocosa.</b> En Mantua, Vittorino junta las letras, el juego y el cuerpo: la casa alegre.' } },
+    { id: 'disegno', icono: '🖍️', corto: 'Academia', genero: 'f', nombre: 'La Academia del Dibujo', año: '1563', costo: 42000, bono: 0.55, formCosto: 6e17, formDur: 65, era: 16,   // id 'disegno' (no 'academia', que es la de Atenas, 38): el chip del dock va por id
+      escena: { x: 17.0, y: 17.2, z: 40 },
+      ficha: 'En 1563, Giorgio Vasari convence al duque Cosimo I de Médici de fundar la Accademia delle Arti del Disegno, con Miguel Ángel, que vivía en Roma, como cabeza: suele llamarse la primera academia de artistas de Europa. El dibujo, escribe Vasari, es el padre de las tres artes, la pintura, la escultura y la arquitectura, y se puede enseñar. El pintor ya no es solo un artesano de un gremio: es alguien que sabe. Es el futuro de la ciudad: el taller empieza a volverse escuela.',
+      fuente: { cita: 'Pevsner, 1940', rev: 'Academies of Art, Past and Present, Cambridge University Press', extra: { txt: 'la academia de Vasari', cita: 'Barzman, 2000', rev: 'The Florentine Academy and the Early Modern State: The Discipline of Disegno, Cambridge University Press' },
+        debate: 'por décadas la academia fue más una cofradía, con sus fiestas, sus entierros y sus cargos, que una escuela: las clases llegaron de a poco, y el oficio se siguió aprendiendo en el taller' },
+      subhist: { 1: '🖍️ <b>El padre de las tres artes.</b> Vasari: el dibujo sostiene la pintura, la escultura y la arquitectura.',
+        2: '🖍️ <b>Miguel Ángel de cabeza.</b> Desde Roma: el más grande, nombrado para presidirla.',
+        3: '🖍️ <b>Entre las artes liberales.</b> El pintor deja de ser un artesano del gremio de los boticarios.' } },
+    /* ÉPOCA 17 · YVERDON (docs/era17-plan.md; en el viaje va entre Ámsterdam y el futuro, ORDEN_EPOCAS): la lección de cosas,
+       en el castillo de Pestalozzi hacia 1810. Yverdon llega como llegaba el futuro (el cruce de Ámsterdam cuesta lo mismo):
+       sus costos de saber son los de entonces, y los de 🏺 los mide el balance (docs/balance-epoca17.md) */
+    { id: 'emilio', icono: '📗', corto: 'Emilio', genero: 'm', nombre: 'El Emilio', año: '1762', costo: 5000, bono: 0.35, formCosto: 6e20, formDur: 45, era: 17,
+      escena: { x: 3.65, y: 10.6, z: 30 },
+      ficha: 'En 1762, Jean-Jacques Rousseau publica Emilio, o De la educación: un niño criado por su preceptor, lejos de los libros, que aprende de las cosas. «No se conoce la infancia», escribe en el prefacio: buscan siempre al hombre en el niño, sin pensar en lo que es antes de ser hombre. Ese mismo año el libro se quemó en París y en Ginebra, y Rousseau, con orden de arresto, huyó a Suiza: a Yverdon. Medio siglo después, los maestros que llegaban al castillo lo habían leído.',
+      fuente: { cita: 'Rousseau, 1762', rev: 'Émile, ou De l\'éducation (trad. de Bloom: Emile, or On Education, Basic Books, 1979)', extra: { txt: 'la infancia descubierta', cita: 'Oelkers, 2008', rev: 'Jean-Jacques Rousseau, Continuum Library of Educational Thought' },
+        debate: 'el libro que descubre la infancia lo escribió un hombre que dejó a sus cinco hijos en el hospicio de los expósitos de París; él mismo lo confiesa en los libros VII y VIII de Las confesiones' },
+      subhist: { 1: '📗 <b>Antes de ser hombre.</b> El niño no es un adulto chico: tiene su manera de ver, de pensar y de sentir.',
+        2: '📗 <b>Las cosas, las cosas.</b> «Damos demasiado poder a las palabras»: primero lo que se ve y se toca.',
+        3: '📗 <b>Perdidos en el bosque.</b> Emilio y su preceptor se pierden en el bosque de Montmorency, y para volver miran hacia dónde cae la sombra a mediodía.' } },
+    { id: 'castillo', icono: '🏰', corto: 'Castillo', genero: 'm', mat: 'cosas', nombre: 'El castillo', año: '1804', costo: 10000, bono: 0.40, formCosto: 9e20, formDur: 45, era: 17,
+      escena: { x: 8.05, y: 6.35, z: 30 },
+      ficha: 'En 1804 la ciudad de Yverdon le ofrece a Johann Heinrich Pestalozzi el castillo que los Saboya levantaron en el siglo XIII, cuadrado, con una torre en cada esquina. Al año siguiente el instituto está entero adentro: en 1809 ya son ciento sesenta y cinco niños de Suiza, de los Estados alemanes, de Francia y de España, más de treinta maestros, los jóvenes que vienen a aprender y visitantes de toda Europa. La lección empieza por la cosa: el niño la mira, la toca, la cuenta o la dibuja, y al final la nombra. Pestalozzi lo llamaba Anschauung: mirar de verdad.',
+      fuente: { cita: 'Tröhler, 2013', rev: 'Pestalozzi and the Educationalization of the World, Palgrave Macmillan, doi:10.1057/9781137346858', extra: { txt: 'número, forma y palabra', cita: 'Pestalozzi, 1801', rev: 'Wie Gertrud ihre Kinder lehrt (Sämtliche Werke, De Gruyter, t. 13)' },
+        debate: 'Pestalozzi casi no daba clases él mismo, y sus maestros se pelearon por lo que el método quería decir: desde 1810, Niederer contra Schmid; en 1816 se fue Krüsi con quince maestros, y en 1817 había en la ciudad tres institutos rivales' },
+      subhist: { 1: '🏰 <b>La puerta de la plaza.</b> Los niños llegan con lo que juntaron en el paseo.',
+        2: '🏰 <b>El patio.</b> Cada uno con su cosa: la mira, la cuenta o la dibuja, y la nombra.',
+        3: '🏰 <b>Dos lenguas.</b> Maestros que hablan alemán, en una ciudad que habla francés: la cosa es la misma.' } },
+    { id: 'paseo', icono: '🥾', corto: 'Paseo', genero: 'm', nombre: 'El paseo', año: '~1810', costo: 16000, bono: 0.35, formCosto: 1.3e21, formDur: 50, era: 17,
+      escena: { x: 15.0, y: 10.8, z: 30 },
+      ficha: '«Los primeros elementos de la geografía nos los enseñaban sobre el terreno», contó Louis Vulliemin, alumno del castillo entre 1805 y 1807. Los llevaban al valle angosto del Buron, cerca de Yverdon; lo miraban entero y por partes, juntaban en cestas la greda de sus laderas y, de vuelta, sobre mesas largas, rehacían el valle en relieve. «Entonces, y solo entonces, pasamos del relieve al mapa.» En 1812 se imprimió en Yverdon una guía para enseñar así la geografía, de Henning, uno de los maestros que mandó Prusia.',
+      fuente: { cita: 'Huber, 1997', rev: 'Une étape déterminante dans l\'évolution de l\'enseignement de la géographie: J.-H. Pestalozzi à Yverdon (1805-1825), Geographica Helvetica 52(4), doi:10.5194/gh-52-129-1997', extra: { txt: 'lo que contaron sus alumnos', cita: 'de Guimps, 1874', rev: 'Histoire de Pestalozzi, de sa pensée et de son œuvre, Lausana, Bridel (trad. de Russell: Pestalozzi, His Life and Work, Appleton, 1890)' },
+        debate: 'el padre Girard, que examinó el instituto en 1810, criticó el salto del mapa de Yverdon al globo: ahí, escribió, al niño «se lo invita a creer de palabra». Y lo de Vulliemin es un recuerdo de viejo, contado más de sesenta años después' },
+      subhist: { 1: '🥾 <b>La orilla.</b> Las piedras del lago, los juncos y las barcas.',
+        2: '🥾 <b>El valle del Buron.</b> Se mira entero y por partes, antes de verlo en el mapa.',
+        3: '🥾 <b>El valle en relieve.</b> Con la greda del Buron, sobre mesas largas, se rehace lo que se pisó; el mapa, al final.' } },
+    { id: 'abc', icono: '🔢', corto: 'ABC', genero: 'm', nombre: 'El ABC de la intuición', año: '1803', costo: 23000, bono: 0.40, formCosto: 1.8e21, formDur: 50, era: 17,
+      escena: { x: 6.0, y: 9.75, z: 30 },
+      ficha: 'En 1803 Pestalozzi publica el ABC de la intuición, ejercicios para aprender a mirar las medidas de las formas, de la línea al cuadrado, y otra enseñanza de los números por la intuición. «El número, la forma y la lengua son juntos los medios elementales de la enseñanza», había escrito en Cómo enseña Gertrudis a sus hijos (1801), y la intuición, el fundamento de todo conocimiento. Contra la escuela de su tiempo, donde los niños recitaban palabras que no entendían: ese hablar con la boca, sin pensar y sin mirar, escribió, tiene que morir y ser enterrado.',
+      fuente: { cita: 'Pestalozzi, 1803', rev: 'ABC der Anschauung, oder Anschauungs-Lehre der Massverhältnisse, Zúrich y Berna, Gessner', extra: { txt: 'la intuición', cita: 'Takaya, 2003', rev: 'The Method of Anschauung: From J. H. Pestalozzi to Herbert Spencer, Journal of Educational Thought 37(1), doi:10.55016/ojs/jet.v37i1.52692' },
+        debate: 'Pestalozzi casi no daba clases: los ejercicios los armaron y los enseñaron sus ayudantes (el dibujo del ABC lo hizo Johannes Buss), y cada uno los entendía a su manera' },
+      subhist: { 1: '🔢 <b>La línea.</b> Recta, curva, oblicua: se mira y se nombra.',
+        2: '🔢 <b>El cuadrado.</b> Se parte en mitades y en cuartos: la forma tiene número.',
+        3: '🔢 <b>Los números con cosas.</b> Primero se cuentan cosas y rayas; las cifras, después.' } },
+    { id: 'ninas', icono: '👧', corto: 'Niñas', genero: 'm', nombre: 'El instituto de niñas', año: '1806', costo: 35000, bono: 0.42, formCosto: 2.4e21, formDur: 55, era: 17,
+      escena: { x: 12.76, y: 5.55, z: 40 },
+      ficha: 'En 1806 abre en Yverdon, en una vieja posada junto al ayuntamiento, el logis del Aigle royal, un instituto para niñas, con el método del castillo: la cosa antes que la palabra. Primero lo llevan Krüsi y Hopf; desde 1808 lo dirige Rosette Kasthofer, a pedido de Pestalozzi. En 1814 se casa con Johannes Niederer, el teórico del instituto, y en 1828 escribe sobre la educación de las mujeres. En 1838 se lleva su escuela a Ginebra.',
+      fuente: { cita: 'Leimgruber, 2006', rev: 'In pädagogischer Mission: Die Pädagogin Rosette Niederer-Kasthofer (1779-1857)', extra: { txt: 'el instituto de niñas', cita: 'Historisches Lexikon der Schweiz', rev: 'artículos «Niederer-Kasthofer, Rosette» (009035) y del instituto de niñas (009036)' },
+        debate: 'las niñas aprendían en un instituto aparte, y para otra vida que los niños: la casa, la familia y la educación de sus hijos' },
+      subhist: { 1: '👧 <b>La posada de la plaza.</b> El logis del Aigle royal, junto al ayuntamiento.',
+        2: '👧 <b>El mismo método.</b> La cosa primero, también para las niñas.',
+        3: '👧 <b>Las que enseñan.</b> De ahí salen maestras para otras escuelas de niñas.' } },
+    { id: 'seminario', icono: '🎓', corto: 'Seminario', genero: 'm', nombre: 'El seminario de maestros', año: '1809', costo: 54000, bono: 0.55, formCosto: 3.2e21, formDur: 65, era: 17,
+      escena: { x: 10.0, y: 13.55, z: 40 },
+      ficha: 'En 1808, Prusia, derrotada por Napoleón, le pide ayuda a Pestalozzi para rehacer sus escuelas, y desde 1809 manda a Yverdon a maestros jóvenes que se quedan años a aprender el método: unos veinte hasta 1813. Vuelven a dirigir los seminarios de maestros de su país: Henning el de Köslin, Preuss el de Karalene, Kawerau el de Bunzlau. El método sale del castillo y se vuelve la manera de formar a los que enseñan.',
+      fuente: { cita: 'Tröhler, 2013', rev: 'Pestalozzi and the Educationalization of the World, Palgrave Macmillan, doi:10.1057/9781137346858', extra: { txt: 'las cartas de Prusia', cita: 'Horlacher y Tröhler (eds.), 2009-2015', rev: 'Sämtliche Briefe an Johann Heinrich Pestalozzi, t. 2 y 3, NZZ y De Gruyter' },
+        debate: 'lo que se llevaron a Prusia fue el Pestalozzi que cada uno entendió: en esos mismos años, en el castillo, sus maestros se peleaban por lo que el método quería decir' },
+      subhist: { 1: '🎓 <b>Los que vienen a aprender.</b> Maestros jóvenes que miran las lecciones desde el fondo de la sala.',
+        2: '🎓 <b>Los que enseñan con el método.</b> Primero ayudan; después, dan la lección ellos.',
+        3: '🎓 <b>Los que se van.</b> Vuelven a su país a formar maestros: el método sale del castillo.' } },
+    /* ÉPOCA 18 · NEW LANARK (docs/era18-plan.md; en el viaje va entre Yverdon y el futuro, ORDEN_TODAS): la aldea fábrica
+       junto a las cascadas del Clyde, hacia 1816-1820. New Lanark llega como llegaba el futuro desde Yverdon (el cruce cuesta
+       lo mismo), así que sus costos en 🏺 son los de Yverdon, que llegaba en el mismo punto; los de 📖 son 8,5 veces los suyos, para
+       que el saber pese tanto como los recursos y la escuela («saber mañana») sea una elección de verdad (docs/balance-epoca18.md). Las fechas
+       que no están firmes en docs/era18-referencias.md no se afirman */
+    { id: 'hilanderia', icono: '🏭', corto: 'Hilandería', genero: 'f', nombre: 'La hilandería de Dale', año: '1785', costo: 5000, bono: 0.35, formCosto: 5.1e21, formDur: 45, era: 18,
+      escena: { x: 10.8, y: 4.4, z: 30 },
+      ficha: 'En 1785, David Dale, un comerciante de Glasgow, y Richard Arkwright, el de la máquina de hilar movida por agua, eligen un lugar junto a las cascadas del Clyde para una hilandería de algodón: New Lanark. El río baja por un canal y mueve las ruedas, y las ruedas, las máquinas de hilar. Faltan brazos, y Dale los busca en los hospicios de Glasgow y de Edimburgo: niños huérfanos o pobres que llegan como aprendices, comen y duermen en la aldea y trabajan en los molinos.',
+      fuente: { cita: 'Donnachie y Hewitt, 1993', rev: 'Historic New Lanark: The Dale and Owen Industrial Community since 1785, Edinburgh University Press', extra: { txt: 'la aldea y sus molinos', cita: 'Historic Environment Scotland', rev: 'New Lanark, Canmore 754975' },
+        matiz: 'los aprendices de los hospicios no elegían: los mandaban las parroquias, y el trabajo de los niños en las hilanderías era lo normal en toda Gran Bretaña. Dale tenía fama de buen patrón, y aun así eran niños con jornadas largas en el molino' },
+      subhist: { 1: '🏭 <b>Las cascadas del Clyde.</b> El agua baja por el canal y mueve las ruedas de los molinos.',
+        2: '🏭 <b>Los aprendices.</b> Llegan de los hospicios de Glasgow y de Edimburgo, y viven en la aldea.',
+        3: '🏭 <b>La campana.</b> Cada mañana llama al turno: la aldea entera vive al ritmo del molino.' } },
+    { id: 'monitor', icono: '🟨', corto: 'Monitor', genero: 'm', nombre: 'El monitor silencioso', año: '~1800', costo: 10000, bono: 0.40, formCosto: 7.65e21, formDur: 45, era: 18,
+      escena: { x: 11.3, y: 6.12, z: 30 },
+      ficha: 'Desde 1800 dirige la aldea Robert Owen, el yerno de Dale. Junto a cada puesto del molino cuelga un taco de madera de cuatro caras, cada una de un color: negro, malo; azul, indiferente; amarillo, bueno; blanco, excelente. Se gira según cómo trabajó cada uno el día anterior, y todos lo ven al pasar: es el monitor silencioso. Owen lo pensó para que nadie tuviera que gritar ni golpear. Uno de esos tacos se conserva en New Lanark.',
+      fuente: { cita: 'Owen, 1857', rev: 'The Life of Robert Owen, Written by Himself, Londres, Effingham Wilson', extra: { txt: 'la disciplina de la fábrica', cita: 'Donnachie, 2000', rev: 'Robert Owen: Owen of New Lanark and New Harmony, Tuckwell Press' },
+        matiz: 'sin gritos ni golpes, pero a la vista de todos: el taco no castiga, aunque vigila, y sus caras calificaban la conducta de cada uno (malo, indiferente, bueno, excelente). Hay quien ve en él la disciplina de la fábrica moderna, la que cada uno termina llevando adentro. En el juego, el color solo dice cuántos días seguidos lleva cada niño en el molino' },
+      subhist: { 1: '🟨 <b>Cuatro caras.</b> Negro, azul, amarillo, blanco: cómo le fue ayer a cada uno.',
+        2: '🟨 <b>Sin gritos.</b> Se gira el taco y se sigue de largo.',
+        3: '🟨 <b>A la vista.</b> Cada uno ve su color, y se ve quién lleva días sin descanso.' } },
+    { id: 'parvulos', icono: '🎵', corto: 'Párvulos', genero: 'f', nombre: 'La escuela de párvulos', año: '1816', costo: 16000, bono: 0.35, formCosto: 1.1e22, formDur: 50, era: 18,
+      escena: { x: 5.7, y: 16.2, z: 30 },
+      ficha: 'Hacia 1816 abre en New Lanark una escuela para los más chicos, desde que caminan, que hasta entonces se quedaban solos en la casa mientras sus padres estaban en el molino. Los cuida James Buchanan, un tejedor que no sabe mucho de escuelas pero tiene paciencia: cantan, bailan, marchan al son de su flauta, juegan en el patio y conversan sobre las cosas. Owen le pidió una sola cosa: que nunca les pegara ni los amenazara, y que les hablara siempre con buen tono. En 1819 el propio Buchanan se va a Londres a abrir otra.',
+      fuente: { cita: 'Owen, 1857', rev: 'The Life of Robert Owen, Written by Himself, Londres, Effingham Wilson', extra: { txt: 'las escuelas de párvulos', cita: 'McCann y Young, 1982', rev: 'Samuel Wilderspin and the Infant School Movement, Londres, Croom Helm' },
+        debate: 'Owen se dio el mérito entero; la escuela de todos los días la hicieron Buchanan y, en Londres, Wilderspin, y cada uno contó la historia a su manera' },
+      subhist: { 1: '🎵 <b>Desde que caminan.</b> Los más chicos ya no se quedan solos en la casa.',
+        2: '🎵 <b>La flauta de Buchanan.</b> Marchan, cantan y bailan al son de un tejedor.',
+        3: '🎵 <b>El patio.</b> Juegan afuera, y se conversa sobre las cosas.' } },
+    { id: 'institute', icono: '🏛️', corto: 'Institute', genero: 'm', mat: 'algodon', nombre: 'El Institute', año: '1816', costo: 23000, bono: 0.40, formCosto: 1.53e22, formDur: 50, era: 18,
+      escena: { x: 10.4, y: 11.1, z: 40 },
+      ficha: 'El 1 de enero de 1816 Owen inaugura en la aldea el Institute for the Formation of Character, el instituto para formar el carácter: un edificio de tres pisos con una sala grande para conferencias y para el baile, con una galería sobre columnas de hierro fundido. De día es la escuela de los niños; de noche, la de los que trabajan en el molino, y también el lugar donde la aldea baila y canta. «El carácter del hombre se forma para él, y no por él», escribe Owen.',
+      fuente: { cita: 'Owen, 1813-1816', rev: 'A New View of Society, or Essays on the Formation of the Human Character, Londres, Cadell y Davies', extra: { txt: 'el edificio', cita: 'Historic Environment Scotland', rev: 'New Lanark, Institute for the Formation of Character (LB37049)' },
+        debate: 'lo que Owen llamó formar el carácter, sus críticos lo llamaron moldear a los obreros: el que decidía qué carácter se formaba era el dueño de la fábrica' },
+      subhist: { 1: '🏛️ <b>La sala grande.</b> Conferencias, baile y canto, bajo la galería de hierro.',
+        2: '🏛️ <b>De día y de noche.</b> De día, los niños; de noche, los que salen del molino.',
+        3: '🏛️ <b>El carácter se forma.</b> Para Owen, nadie nace bueno o malo: lo hace el medio.' } },
+    { id: 'lancasterNl', icono: '👥', corto: 'Lancaster', genero: 'mp', nombre: 'Los monitores de Lancaster', año: '1803', costo: 35000, bono: 0.42, formCosto: 2.04e22, formDur: 55, era: 18,
+      escena: { x: 15.1, y: 13.2, z: 40 },
+      ficha: 'En Londres, Joseph Lancaster, un cuáquero joven, enseña solo a cientos de niños pobres: los mayores, que ya saben, enseñan cada uno a un grupo de diez de los menores, y él mira la sala entera desde la tarima. En 1803 lo explica en un libro, Improvements in Education; Andrew Bell había hecho algo parecido en Madrás, en la India. Es barato: un maestro alcanza para una escuela entera. En 1812 Owen apoya a Lancaster y lo recibe en Glasgow.',
+      fuente: { cita: 'Lancaster, 1803', rev: 'Improvements in Education, as It Respects the Industrious Classes of the Community, Londres, Darton y Harvey', extra: { txt: 'las escuelas de monitores', cita: 'Kaestle (ed.), 1973', rev: 'Joseph Lancaster and the Monitorial School Movement: A Documentary History, Teachers College Press' },
+        matiz: 'enseñar a muchos con poco era la virtud y el defecto: los monitores eran niños que repetían lo que acababan de aprender, y se aprendía de memoria y en fila' },
+      subhist: { 1: '👥 <b>De a diez.</b> Cada monitor, con su grupo.',
+        2: '👥 <b>La tarima.</b> Un maestro mira la sala entera desde arriba.',
+        3: '👥 <b>Barato.</b> Un maestro alcanza para cientos: la escuela de masas.' } },
+    { id: 'leyfabricas', icono: '📜', corto: 'Ley', genero: 'f', nombre: 'La Ley de Fábricas', año: '1833', costo: 54000, bono: 0.55, formCosto: 2.72e22, formDur: 65, era: 18,
+      escena: { x: 15.6, y: 16.5, z: 40 },
+      ficha: 'En 1833 el Parlamento británico aprueba la Ley de Fábricas: en las hilanderías de algodón, lana y lino ningún niño menor de nueve años puede trabajar, los menores de trece tienen la jornada limitada y deben ir a la escuela dos horas cada día. Por primera vez la ley nombra inspectores para revisar que se cumpla. Lo que en New Lanark había sido la decisión de un patrón pasa a ser obligación para todas las fábricas.',
+      fuente: { cita: 'Ley de Fábricas, 1833', rev: 'An Act to regulate the Labour of Children and young Persons in the Mills and Factories of the United Kingdom (3 & 4 Will. IV, c. 103)', extra: { txt: 'la historia de la ley', cita: 'Hutchins y Harrison, 1903', rev: 'A History of Factory Legislation, Londres, P. S. King' },
+        matiz: 'las dos horas de escuela muchas veces fueron un trámite, con maestros que apenas sabían leer en un rincón de la fábrica; y la ley no alcanzaba a los talleres chicos ni al campo' },
+      subhist: { 1: '📜 <b>Menores de nueve, no.</b> En las hilanderías ya no trabajan los más chicos.',
+        2: '📜 <b>Dos horas de escuela.</b> Los menores de trece, cada día.',
+        3: '📜 <b>Los inspectores.</b> Por primera vez, alguien revisa que se cumpla.' } },
+    /* ÉPOCA 11 · SANTINIKETAN (docs/era11-santiniketan-plan.md; en el viaje va entre París 1889 y el futuro, ORDEN_TODAS): la
+       Escuela Nueva, 1900-1930, en la escuela de Tagore, hacia 1922-1925. Índices nuevos al final de la ficha única (los cuatro del
+       andamio de 1920 se retiraron de la época con `era: 99`). Santiniketan llega como llegaba el futuro desde París, así que sus
+       costos parten de los de París (balance-epoca11.md). Las fechas que el plan deja «por verificar» no se afirman */
+    { id: 'chhatim', icono: '🌳', corto: 'Áshram', genero: 'm', nombre: 'El áshram del chhatim', año: '1863', añoTxt: '1863; el templo de vidrio, 1891', costo: 4000, bono: 0.35, formCosto: 9e21, formDur: 45, era: 11,
+      escena: { x: 6.4, y: 7.8, z: 30 },
+      ficha: 'En 1863 Debendranath Tagore, el padre del poeta, obtuvo unos veinte bighas de tierra roja pelada, con solo dos árboles chhatim, y meditó bajo ese par de árboles: el lugar se llamó Santiniketan, «la morada de la paz». Hacia 1891 (algunas fuentes dicen 1892) se levantó al lado el Upasana Griha, la sala de oración de hierro y vidrios de colores, el «templo de vidrio». Bajo los chhatim caen las primeras semillas.',
+      fuente: { cita: 'Banglapedia', rev: '«Santiniketan», Asiatic Society of Bangladesh', extra: { txt: 'el templo de vidrio', cita: 'Sinha, 2023', rev: '«Upasana Griha, Shantiniketan, India: A Spiritual Sanctuary», ACS Forum' } },
+      subhist: { 1: '🌳 <b>Los dos chhatim.</b> Sobre su plataforma, con su portón: la Chhatimtala.',
+        2: '🌳 <b>La casa Santiniketan.</b> De dos pisos, con galería, la de 1863.',
+        3: '🌳 <b>El templo de vidrio.</b> Hierro blanco y vidrios de colores que el sol enciende.' } },
+    { id: 'bajoarboles', icono: '🪑', corto: 'Escuela', genero: 'f', nombre: 'La escuela bajo los árboles', año: '1901', añoTxt: 'diciembre de 1901', costo: 8000, bono: 0.40, formCosto: 1.4e22, formDur: 45, era: 11,
+      escena: { x: 9.8, y: 8.6, z: 40 },
+      ficha: 'En diciembre de 1901 Rabindranath Tagore abre en el áshram una escuela con cinco alumnos, el Brahmacharya Ashram: las clases se dan al aire libre, sentados en el suelo bajo los árboles, con el maestro de frente. El aula no se compra, se planta: lo que los niños siembran hoy es la sombra donde aprenderán mañana.',
+      fuente: { cita: 'O\'Connell, 2002', rev: 'Rabindranath Tagore: The Poet as Educator, Visva-Bharati', extra: { txt: 'la escuela contada por su fundador', cita: 'Tagore', rev: '«My School»' },
+        debate: 'la Escuela Nueva fue, sobre todo, de escuelas privadas para pocos, y su crítica más repetida es el «hacer por hacer»: la actividad sin contenido. Y al principio en Santiniketan estudiaban unos pocos varones (cinco el primer año) de familias hindúes de casta alta, con reglas de casta: los alumnos brahmanes comían aparte de los demás, y esa práctica duró hasta 1915. Otra voz de la Escuela Nueva, Maria Montessori, llegó a la India en noviembre de 1939 invitada por la Sociedad Teosófica, a su sede de Adyar, y la guerra la retuvo en la India hasta 1946 (Association Montessori Internationale)' },
+      subhist: { 1: '🪑 <b>El corro de esteras.</b> Bajo el chhatim, con la campana colgada de un poste.',
+        2: '🪑 <b>Los asientos bajo los árboles.</b> Cada clase tiene su árbol.',
+        3: '🪑 <b>Los dormitorios.</b> Casas de techo de paja para los alumnos.' } },
+    { id: 'tallerSn', icono: '🧺', corto: 'Taller', genero: 'm', nombre: 'El taller y la feria', año: '1919', añoTxt: 'Kala Bhavana, 1919', costo: 15000, bono: 0.35, formCosto: 2.2e22, formDur: 50, era: 11,
+      escena: { x: 15.2, y: 8.2, z: 30 },
+      ficha: 'En 1919 abre Kala Bhavana, la escuela de arte, con el pintor Nandalal Bose, y después, en Sriniketan, el galpón de los oficios: la cosecha de los bancales se vuelve tela teñida, cerámica, cestos y cuero, y se vende en la feria de invierno, la Poush Mela. Aprender haciendo: lo que sale de las manos vuelve a la escuela.',
+      fuente: { cita: 'SALT', rev: '«Sriniketan and Beyond: Arts and Design Pedagogy in the Rural Sphere»', extra: { txt: 'Kala Bhavana', cita: 'Visva-Bharati', rev: 'visvabharati.ac.in' } },
+      subhist: { 1: '🧺 <b>El galpón de lata.</b> Con su telar.',
+        2: '🧺 <b>El torno y el horno.</b> La cerámica de la aldea.',
+        3: '🧺 <b>El batik al sol.</b> Las telas pintadas a pincel, colgadas a secar.' } },
+    { id: 'fiestas', icono: '🎶', corto: 'Fiestas', genero: 'fp', nombre: 'Las fiestas de las estaciones', año: '~1908', añoTxt: 'hacia 1908', costo: 7000, bono: 0.40, formCosto: 3.2e22, formDur: 50, era: 11,
+      escena: { x: 12.8, y: 6.2, z: 30 },
+      ficha: 'El año del áshram se vive con canciones y fiestas de cada estación: hacia 1908 los alumnos estrenan una obra de otoño, y después vienen la fiesta de la primavera, con sus telas amarillas, y la de las lluvias, con su columpio. Con ellas vuelve de viaje Tagore.',
+      fuente: { cita: 'O\'Connell, 2002', rev: 'Rabindranath Tagore: The Poet as Educator, Visva-Bharati' },
+      subhist: { 1: '🎶 <b>El escenario bajo los árboles.</b> Para la obra de cada estación.',
+        2: '🎶 <b>El columpio de las lluvias.</b> Colgado de una rama.',
+        3: '🎶 <b>Las telas amarillas.</b> La primavera, vestida de su color.' } },
+    { id: 'visva', icono: '🪺', corto: 'Visva-Bharati', genero: 'f', nombre: 'Visva-Bharati', año: '1921', añoTxt: 'diciembre de 1921', costo: 34000, bono: 0.42, formCosto: 4.6e22, formDur: 55, era: 11,
+      escena: { x: 3.6, y: 9.0, z: 30 },
+      ficha: 'En diciembre de 1921 la escuela se hace universidad: Visva-Bharati, con un lema sánscrito que la propia universidad traduce como «donde el mundo se encuentra en un nido». Llegan maestros de otros países, y a la biblioteca llegan los libros de la Escuela Nueva del mundo: cada corro bajo los árboles enseña más.',
+      fuente: { cita: 'Visva-Bharati', rev: '«About Visva-Bharati», visvabharati.ac.in' },
+      subhist: { 1: '🪺 <b>La biblioteca.</b> Con los libros que llegan de lejos.',
+        2: '🪺 <b>La casa de huéspedes.</b> Baúles de otros países.',
+        3: '🪺 <b>La mesa de las lenguas.</b> Donde el mundo se encuentra en un nido.' } },
+    { id: 'sriniketan', icono: '🐂', corto: 'Sriniketan', genero: 'm', mat: 'semillas', nombre: 'Sriniketan y la aldea', año: '1922', añoTxt: 'el 6 de febrero de 1922', costo: 50000, bono: 0.55, formCosto: 6e22, formDur: 65, era: 11,
+      escena: { x: 16.4, y: 15.4, z: 40 },
+      ficha: 'El 6 de febrero de 1922 abre Sriniketan, el instituto de la aldea, con el agrónomo inglés Leonard Elmhirst; en 1924, la escuela Siksha-Satra para los niños de la aldea, y hacia 1928, la fiesta del arado: los bueyes adornados abren el surco y los niños llevan un árbol en andas. La khoai se agranda con una fila de hoyos en la aldea de Surul.',
+      fuente: { cita: 'Chakraborty, 2021', rev: 'sobre la Halakarshana de 1928, en Gitanjali and Beyond', extra: { txt: 'Sriniketan', cita: 'Visva-Bharati', rev: '«Sriniketan», visvabharati.ac.in' },
+        debate: 'Sriniketan trató a la aldea con buena voluntad y desde arriba, y la escuela vivió de la fortuna, del premio y de las giras de Tagore para juntar fondos' },
+      subhist: { 1: '🐂 <b>El instituto de la aldea.</b> El agrónomo y los campos de prueba.',
+        2: '🐂 <b>La escuela de la aldea.</b> Para los niños de Surul.',
+        3: '🐂 <b>La fiesta del arado.</b> Los bueyes adornados abren el surco.' } },
+    /* ÉPOCA 12 · CONWY (docs/era12-plan.md; en el viaje va entre Santiniketan y el futuro, ORDEN_TODAS): la radio y la Segunda
+       Guerra Mundial, 1930-1948, en un pueblo de Gales que recibe a los niños evacuados. Índices nuevos al final de la ficha única
+       (los aparatos del andamio de 1935, radio, filminas y cine, se retiraron de la época con `era: 99`: la radio y las filminas
+       viven dentro de estos). Conwy llega como llegaba el futuro desde París, así que sus costos parten de los de París y
+       Santiniketan (balance-epoca12.md). Lo que el plan deja «por verificar» no se afirma */
+    { id: 'radioCw', icono: '📻', corto: 'Radio', genero: 'f', nombre: 'La radio escolar', año: '1924', añoTxt: 'la BBC para las escuelas, desde 1924', costo: 4000, bono: 0.35, formCosto: 1.13e22, formDur: 45, era: 12,
+      escena: { x: 16.75, y: 7.95, z: 30 },
+      ficha: 'Desde 1924 la BBC emite programas para las escuelas: la lección llega por el aire a muchas aulas a la vez, y en la guerra sigue al niño adonde lo manden. En América, Radio Sutatenza enseñará a leer por radio a los campesinos de Colombia desde 1947.',
+      fuente: { cita: 'Briggs', rev: 'The History of Broadcasting in the United Kingdom, Oxford University Press' },
+      subhist: { 1: '📻 <b>Un hilo entre dos postes.</b> La antena sobre el techo de la escuela.',
+        2: '📻 <b>El mástil.</b> La antena de verdad, con su aislador.',
+        3: '📻 <b>El receptor y los bancos.</b> Los niños escuchan la lección del aire.' } },
+    { id: 'evacuacion', icono: '🧳', corto: 'Evacuación', genero: 'f', nombre: 'La evacuación', año: '1939', añoTxt: 'el 1 de septiembre de 1939', costo: 8000, bono: 0.40, formCosto: 1.75e22, formDur: 45, era: 12,
+      escena: { x: 4.84, y: 12.6, z: 40 },
+      ficha: 'El 1 de septiembre de 1939 empezó la evacuación de las ciudades: en pocos días salieron cerca de 1,5 millones de personas, unos 827 000 de ellas niños en edad escolar, con una etiqueta con su nombre y la caja de la máscara colgando. A la costa norte de Gales llegaron niños de Liverpool. A las familias que recibían, el Gobierno les daba un subsidio de alojamiento: 10 chelines y 6 peniques por semana por el primer niño, y 8 y 6 por cada uno más (Cámara de los Comunes, Hansard, 9-VII-1941). Recibir no es solo dar una cama: el niño bien recibido se queda y aprende; el que extraña su casa, vuelve.',
+      fuente: { cita: 'Titmuss, 1950', rev: 'Problems of Social Policy, HMSO', extra: { txt: 'la experiencia de los evacuados', cita: 'Welshman, 2010', rev: 'Churchill\'s Children: The Evacuee Experience in Wartime Britain, Oxford University Press' },
+        debate: 'en muchos pueblos las familias elegían en la sala: los hermanos se separaban y los últimos quedaban para quien no quería recibir; hubo niños maltratados en las casas y casas maltratadas por la llegada' },
+      subhist: { 1: '🧳 <b>El andén.</b> La mesa de las etiquetas.',
+        2: '🧳 <b>La sala del pueblo.</b> El té de las voluntarias.',
+        3: '🧳 <b>La oficina del alojamiento.</b> Su mapa de las casas.' } },
+    { id: 'turnodoble', icono: '🏫', corto: 'Turno doble', genero: 'm', nombre: 'El turno doble', año: '1939', añoTxt: 'el otoño de 1939', costo: 10000, bono: 0.35, formCosto: 2.75e22, formDur: 50, era: 12,
+      escena: { x: 10.0, y: 4.0, z: 30 },
+      ficha: 'Donde no cabían, la escuela del pueblo enseñaba de mañana a los suyos y de tarde a los evacuados, el recurso de la guerra anterior; la sacristía de la capilla se volvía aula y el maestro de la ciudad salía de paseo con los suyos. Y la lengua: en 1939 abrió en Aberystwyth la primera escuela primaria en galés, privada, fundada por el Urdd.',
+      fuente: { cita: 'The National Archives', rev: 'blog de los Archivos Nacionales del Reino Unido, 2019', extra: { txt: 'la escuela en galés de Aberystwyth', cita: 'Ysgol Gymraeg Aberystwyth', rev: 'prospectus de la escuela, 2024' } },
+      subhist: { 1: '🏫 <b>La escuela compartida.</b> De mañana los del pueblo, de tarde los de la ciudad.',
+        2: '🏫 <b>La sacristía como aula.</b> En la capilla, entre bancos.',
+        3: '🏫 <b>El paseo de naturaleza.</b> El maestro de la ciudad con los suyos.' } },
+    { id: 'dicenninos', icono: '✉️', corto: 'Los niños', genero: 'm', nombre: 'Lo que dicen los niños', año: '1941', añoTxt: 'la encuesta de Cambridge, 1941', costo: 11000, bono: 0.40, formCosto: 4e22, formDur: 50, era: 12,
+      escena: { x: 14.2, y: 8.4, z: 30 },
+      ficha: 'Susan Isaacs y su equipo estudiaron a los niños de Londres alojados en Cambridge y les preguntaron qué les gustaba y qué extrañaban: el capítulo «What the Children Say». Antes, Janusz Korczak había escrito que el niño tiene derecho al respeto (1929). Con este saber llega la pensadora.',
+      fuente: { cita: 'Isaacs (ed.), 1941', rev: 'The Cambridge Evacuation Survey, Methuen' },
+      subhist: { 1: '✉️ <b>El buzón.</b> Las cartas de los niños.',
+        2: '✉️ <b>La mesa de las encuestas.</b> Lo que escriben ellos mismos.',
+        3: '✉️ <b>El tablón.</b> Lo que dicen, a la vista.' } },
+    { id: 'entrenar', icono: '🎞️', corto: 'Entrenar', genero: 'm', nombre: 'El entrenamiento de millones', año: '1941', añoTxt: '1941-1945', costo: 20000, bono: 0.42, formCosto: 8e22, formDur: 55, era: 12,
+      escena: { x: 16.2, y: 4.45, z: 30 },
+      ficha: 'La guerra tuvo que enseñar a millones de soldados y obreros en poco tiempo: películas y filminas de entrenamiento, tareas partidas en pasos, objetivos y práctica. De ahí nace el diseño instruccional. En el pueblo, las muchachas del Ejército Femenino de la Tierra aprenden a manejar el tractor con una filmina en la sala, y en las granjas hay brazos para recibir a un niño más.',
+      fuente: { cita: 'Reiser, 2001', rev: '«A History of Instructional Design and Technology, Part I», Educational Technology Research and Development 49', doi: '10.1007/BF02504506',
+        debate: 'se entrenó para hacer la guerra' },
+      subhist: { 1: '🎞️ <b>El proyector y la pantalla.</b> La filmina en la sala.',
+        2: '🎞️ <b>La tabla de pasos.</b> Cada tarea, partida.',
+        3: '🎞️ <b>El tractor en el campo.</b> Lo aprendido, en la mano.' } },
+    { id: 'derechoCw', icono: '📜', corto: 'Para todos', genero: 'f', mat: 'cartas', nombre: 'La secundaria para todos', año: '1944', añoTxt: 'la ley de 1944; la Declaración Universal, 1948', costo: 25000, bono: 0.55, formCosto: 1.1e23, formDur: 65, era: 12,
+      escena: { x: 11.7, y: 6.2, z: 40 },
+      ficha: 'La ley de 1944 dio secundaria gratuita a todos en Inglaterra y Gales y subió la edad de salida de la escuela a los 15 años, desde 1947; para esas aulas se levantaron barracas prefabricadas. En 1945 nace la UNESCO, y el 10 de diciembre de 1948 el artículo 26 de la Declaración Universal dice: «Toda persona tiene derecho a la educación».',
+      fuente: { cita: 'Naciones Unidas, 1948', rev: 'Declaración Universal de Derechos Humanos, art. 26', extra: { txt: 'la UNESCO', cita: 'UNESCO, 1945', rev: 'Constitución de la UNESCO' },
+        debate: 'que la evacuación causó la reforma es la tesis de Titmuss (1950), matizada por Welshman (2010)' },
+      subhist: { 1: '📜 <b>El aviso de la ley.</b> En la puerta de la escuela.',
+        2: '📜 <b>La barraca nueva.</b> Para los que ahora siguen estudiando.',
+        3: '📜 <b>El cartel del artículo 26.</b> «Toda persona tiene derecho a la educación».' } },
+    /* ÉPOCA 13 · ANGICOS (docs/era13-plan.md; en el viaje va entre Conwy y el futuro, ORDEN_TODAS): la posguerra, televisión y
+       alfabetización, 1950-1975, en Angicos, en el sertón de Brasil, en el verano de 1963. Índices nuevos al final de la ficha
+       única (los aparatos del andamio de 1955, tv, máquina y retroproyector, se retiraron con `era: 99`; lo que sirve vive en
+       estos). Costos de partida, los de Conwy (balance-epoca13.md). El orden corregido: las fichas de cultura van antes del
+       círculo de la palabra. Lo que el plan deja «por verificar» no se afirma */
+    { id: 'cartillaAn', icono: '📗', corto: 'Cartilla', genero: 'f', nombre: 'La campaña y la cartilla', año: '1947', añoTxt: 'la campaña de 1947', costo: 4000, bono: 0.35, formCosto: 9e21, formDur: 45, era: 13,
+      escena: { x: 4.0, y: 11.9, z: 30 },
+      ficha: 'En 1947 Brasil lanza la Campaña de Educación de Adolescentes y Adultos, con Lourenço Filho: la escuela aislada de una sola sala, la clase nocturna a la luz de un quinqué y la misma cartilla para todo el país. Es el camino de antes: la misma lección para todos.',
+      fuente: { cita: 'Paiva, 1973', rev: 'Educação popular e educação de adultos, Loyola', extra: { txt: 'la campaña', cita: 'Beisiegel, 1974', rev: 'Estado e educação popular' } },
+      subhist: { 1: '📗 <b>La escuela aislada.</b> Una sola sala, el banco largo.',
+        2: '📗 <b>La cartilla abierta.</b> La misma lección para todo el país.',
+        3: '📗 <b>La clase nocturna.</b> A la luz de un quinqué.' } },
+    { id: 'escucharAn', icono: '👂', corto: 'Escuchar', genero: 'm', nombre: 'Escuchar al pueblo', año: '1962', añoTxt: 'diciembre de 1962', costo: 6000, bono: 0.40, formCosto: 1e22, formDur: 45, era: 13,
+      escena: { x: 4.5, y: 8.7, z: 30 },
+      ficha: 'En diciembre de 1962, estudiantes de Natal recorren Angicos anotando cómo habla la gente: el levantamiento del universo vocabular, cerca de cuatrocientas palabras, entre ellas «belota», «chuva», «inverno», «medo» y «coragem». Las palabras para aprender a leer salen de la vida de quien aprende.',
+      fuente: { cita: 'Guerra, 2013', rev: '«As 40 horas de Angicos, a UFRN, a UNE e Paulo Freire», Educação em Questão, UFRN' },
+      subhist: { 1: '👂 <b>La libreta en las puertas.</b> Los estudiantes anotan.',
+        2: '👂 <b>La mesa de las tiras.</b> Cada palabra copiada en su tira.',
+        3: '👂 <b>La pared de las palabras.</b> Unas cuatrocientas, clasificadas.' } },
+    { id: 'fichasAn', icono: '🖼️', corto: 'Fichas', genero: 'fp', nombre: 'Las fichas de cultura', año: '1963', añoTxt: 'el 18 de enero de 1963', costo: 6000, bono: 0.35, formCosto: 1.2e22, formDur: 50, era: 13,
+      escena: { x: 4.0, y: 16.2, z: 30 },
+      ficha: 'El 18 de enero de 1963 es la clase inaugural sobre la cultura, y el 24 se reúnen los círculos por primera vez: antes de la primera palabra, discuten una serie de dibujos sobre la naturaleza y la cultura (el cazador, el pozo, la casa, el barro). El que nunca leyó descubre que ya hace cultura. Con ellas llega Paulo Freire. Licencia: los dibujos de Francisco Brennand eran del Programa Nacional (1963-64), no de Angicos; aquí se dibujan «a la manera de».',
+      fuente: { cita: 'Freire, 1967', rev: 'Educação como prática da liberdade, Paz e Terra' },
+      subhist: { 1: '🖼️ <b>La serie de diapositivas.</b> El cazador, el pozo, la casa.',
+        2: '🖼️ <b>El barro y la vasija.</b> Sobre la mesa: la cultura que ya se hace.',
+        3: '🖼️ <b>El círculo de pie.</b> Conversando frente a la pared.' } },
+    { id: 'palabraAn', icono: '🗣️', corto: 'La palabra', genero: 'm', nombre: 'El círculo de la palabra', año: '1963', añoTxt: 'el 28 de enero de 1963, «belota»', costo: 7000, bono: 0.40, formCosto: 1.4e22, formDur: 50, era: 13,
+      escena: { x: 8.6, y: 8.3, z: 40 },
+      ficha: 'El 28 de enero de 1963 empieza la alfabetización con la palabra «belota», salida del levantamiento. Cada noche cada círculo recibe su palabra generadora: la ficha en la pared, la palabra partida en familias silábicas, y con sus sílabas, palabras nuevas que compone el propio círculo. La palabra que se enseña importa tanto como el método.',
+      fuente: { cita: 'Lyra, 1996', rev: 'As quarenta horas de Angicos, Cortez', extra: { txt: 'la reseña', cita: 'Germano, 1997', rev: 'Educação & Sociedade 18 (59)' },
+        debate: 'en Angicos las pruebas de politización dieron promedios más altos que las de alfabetización, según el diario de Lyra, y la medición de 2002 encontró que los egresados escribían palabras sueltas y frases simples, con su mayor logro en la autoestima' },
+      subhist: { 1: '🗣️ <b>La sábana por pantalla.</b> Un círculo en la sala de una casa.',
+        2: '🗣️ <b>Los bancos, el proyector y la pizarra.</b>',
+        3: '🗣️ <b>Las ventanas encendidas.</b> Varios círculos de noche, también el de la cárcel.' } },
+    { id: 'pasosAn', icono: '📘', corto: 'Pasos chicos', genero: 'mp', nombre: 'Pasos chicos', año: '1954', añoTxt: 'Skinner, 1954; la Telesecundaria, 1968', costo: 15000, bono: 0.42, formCosto: 9e22, formDur: 55, era: 13,
+      escena: { x: 15.5, y: 5.0, z: 30 },
+      ficha: 'En 1954 B. F. Skinner muestra su primera máquina de enseñar: la lección partida en pasos chicos, la respuesta al momento y cada uno a su ritmo. Quería sacar el castigo de la escuela. Con este saber, un círculo puede pasar la noche ejercitando sus familias: lo ejercitado no se olvida. En 1968 la Telesecundaria mexicana llevará la secundaria por televisión a los pueblos sin profesor.',
+      fuente: { cita: 'Skinner, 1958', rev: '«Teaching Machines», Science 128', doi: '10.1126/science.128.3330.969', extra: { txt: 'las máquinas', cita: 'Watters, 2021', rev: 'Teaching Machines, MIT Press' },
+        debate: 'Chomsky criticó que el aprendizaje se redujera a conducta (Language 35, 1959), y la moda de las máquinas se desinfló a fines de los sesenta' },
+      subhist: { 1: '📘 <b>El cuaderno de pasos.</b> La respuesta tapada con una tira.',
+        2: '📘 <b>El banco de la práctica.</b> Cada uno a su ritmo.',
+        3: '📘 <b>La caja de fichas.</b> Una por familia.' } },
+    { id: 'hora40', icono: '✍️', corto: 'Hora 40', genero: 'f', mat: 'palabras', nombre: 'La hora 40', año: '1963', añoTxt: 'el 2 de abril de 1963', costo: 20000, bono: 0.55, formCosto: 1.2e23, formDur: 65, era: 13,
+      escena: { x: 12.8, y: 6.7, z: 40 },
+      ficha: 'El 2 de abril de 1963, en la hora 40, los alumnos escriben su nombre delante del pueblo y uno habla por todos, con el presidente João Goulart y el gobernador Aluízio Alves en el estrado. En el Brasil de 1963 los analfabetos no votaban: aprender a leer era también entrar al padrón.',
+      fuente: { cita: 'Lyra, 1996', rev: 'As quarenta horas de Angicos, Cortez', extra: { txt: 'la reseña', cita: 'Germano, 1997', rev: 'Educação & Sociedade 18 (59)' } },
+      subhist: { 1: '✍️ <b>El estrado en la plaza.</b>',
+        2: '✍️ <b>Las banderas de papel.</b>',
+        3: '✍️ <b>La mesa de las firmas.</b> Cada uno escribe su nombre.' } },
+    /* ÉPOCA 19 · EL MIT (docs/era19-plan.md; en el viaje va entre Angicos y el futuro, ORDEN_TODAS): la computadora en el aula,
+       1975-1995, en el MIT de Cambridge. Índices nuevos al final de la ficha única. Costos de partida, los de Angicos
+       (balance-epoca19.md). Lo que el plan deja «por verificar» no se afirma */
+    { id: 'tortugaPiso', icono: '🐢', corto: 'Tortuga', genero: 'f', nombre: 'La tortuga de piso', año: '1967', añoTxt: 'Logo, BBN, 1966-67; las primeras tortugas de piso, MIT, 1969-70', costo: 4000, bono: 0.35, formCosto: 9e21, formDur: 45, era: 19,
+      escena: { x: 12.5, y: 3.75, z: 30 },
+      ficha: 'En 1966, en la empresa BBN, Wally Feurzeig, Seymour Papert, Daniel Bobrow y Cynthia Solomon crean Logo, un lenguaje para que los niños programen; en el verano de 1967 ya funcionaba. Las primeras tortugas de piso, robots con cable que dibujan en el papel lo que se les ordena, se arman en el laboratorio de inteligencia artificial del MIT hacia 1969-70; una, de plexiglás, la construye Tom Callahan. Otra tortuga de BBN, «Irving», de Paul Wexelblat, tenía sensores de contacto y una campanilla.',
+      fuente: { cita: 'Solomon y otros, 2020', rev: '«History of Logo», Proceedings of the ACM on Programming Languages 4 (HOPL)', doi: '10.1145/3386329' },
+      subhist: { 1: '🐢 <b>La cúpula con su lápiz.</b> Sobre el papel, en el piso del laboratorio.',
+        2: '🐢 <b>Irving.</b> La tortuga de BBN, con sensores de contacto y una campanilla, camina lo que se escribe.',
+        3: '🐢 <b>El rollo de papel.</b> Los dibujos de la tortuga, en fila.' } },
+    { id: 'salaMit', icono: '🖥️', corto: 'La sala', genero: 'f', nombre: 'La sala de computación', año: '1977', añoTxt: 'la Apple II, 1977; Logo en las microcomputadoras, hacia 1981', costo: 6000, bono: 0.40, formCosto: 1e22, formDur: 45, era: 19,
+      escena: { x: 10.3, y: 7.0, z: 40 },
+      ficha: 'Con las microcomputadoras, como la Apple II de 1977, Logo llega a las escuelas hacia 1981-1982: una sala con una fila de pantallas verdes, la impresora de agujas y la repisa de disquetes. Cada niño llega con un proyecto y su tortuga lo dibuja. La pregunta de la sala: cuándo nombrar lo que se repite, para volver a usarlo.',
+      fuente: { cita: 'Papert, 1980', rev: 'Mindstorms: Children, Computers, and Powerful Ideas, Basic Books' },
+      subhist: { 1: '🖥️ <b>Un terminal.</b> La pantalla verde y el teclado.',
+        2: '🖥️ <b>La fila de máquinas.</b> Un niño en cada puesto.',
+        3: '🖥️ <b>La impresora y los disquetes.</b> La repisa de la clase.' } },
+    { id: 'depurar', icono: '🐞', corto: 'Depurar', genero: 'mp', nombre: 'Los procedimientos y la depuración', año: '1980', añoTxt: 'Mindstorms, 1980', costo: 6000, bono: 0.35, formCosto: 1.2e22, formDur: 50, era: 19,
+      escena: { x: 16.3, y: 3.3, z: 30 },
+      ficha: 'En Mindstorms (1980) Papert contrasta la computadora que programa al niño (la que pregunta y califica) con el niño que programa a la computadora, y al hacerlo piensa sobre su propio pensar. La palabra clave es depurar: un programa que no hace lo que se quería no está «mal», tiene un error que se puede encontrar y arreglar. Con este saber llega Papert.',
+      fuente: { cita: 'Papert, 1980', rev: 'Mindstorms, Basic Books' },
+      subhist: { 1: '🐞 <b>El pizarrón con «PARA CUADRADO».</b>',
+        2: '🐞 <b>La pared de los dibujos.</b> También los torcidos.',
+        3: '🐞 <b>El rincón de ser la tortuga.</b> Caminar la figura antes de programarla.' } },
+    { id: 'companero', icono: '👫', corto: 'Compañero', genero: 'm', nombre: 'El compañero que sabe', año: '1978', añoTxt: 'Vygotsky, Mind in Society, 1978', costo: 7000, bono: 0.40, formCosto: 1.4e22, formDur: 50, era: 19,
+      escena: { x: 17.15, y: 12.7, z: 30 },
+      ficha: 'Vygotsky murió en 1934; su obra llega al inglés en 1978, en Mind in Society, con la zona de desarrollo próximo: la distancia entre lo que el niño resuelve solo y lo que resuelve con ayuda de un adulto o de un compañero más capaz. En la sala, el niño que ya definió un procedimiento ayuda a otro a encontrar su error.',
+      fuente: { cita: 'Vygotsky, 1978', rev: 'Mind in Society, Harvard University Press (ed. Cole, John-Steiner, Scribner y Souberman)',
+        debate: 'la edición de 1978 reordenó y editó los textos; las traducciones posteriores son más fieles' },
+      subhist: { 1: '👫 <b>Las parejas.</b> Dos niños frente a una pantalla.',
+        2: '👫 <b>El libro en la mesa.</b> Mind in Society, 1978.',
+        3: '👫 <b>El que ya sabe enseña.</b> Su procedimiento, en la pantalla del otro.' } },
+    { id: 'legoLogo', icono: '🧱', corto: 'LEGO', genero: 'f', nombre: 'La tortuga que se construye', año: '1987', añoTxt: 'LEGO TC Logo, 1987-1988', costo: 15000, bono: 0.42, formCosto: 9e22, formDur: 55, era: 19,
+      escena: { x: 16.35, y: 6.95, z: 30 },
+      ficha: 'Con LEGO TC Logo (1987-1988), probado en la escuela Hennigan de Boston, los niños arman con ladrillos, motores y sensores lo que después programan: el auto, la grúa, el semáforo. La tortuga ya no es un robot dado: se construye.',
+      fuente: { cita: 'Harel y Papert (eds.), 1991', rev: 'Constructionism, Ablex (entre otros, Resnick y Ocko, «LEGO/Logo»)' },
+      subhist: { 1: '🧱 <b>La mesa de ladrillos.</b>',
+        2: '🧱 <b>El auto que avanza.</b>',
+        3: '🧱 <b>La grúa que levanta.</b>' } },
+    { id: 'cdrom', icono: '💿', corto: 'CD-ROM', genero: 'm', mat: 'disquetes', nombre: 'El CD-ROM', año: '1993', añoTxt: 'Encarta, 1993', costo: 20000, bono: 0.55, formCosto: 1.2e23, formDur: 65, era: 19,
+      escena: { x: 8.3, y: 3.4, z: 40 },
+      ficha: 'En 1993, la enciclopedia en un disco: buscar en vez de construir. Los niños consultan y la clase se llena de respuestas. Es el puente a la red, y el regreso de la máquina que entrega contenidos.',
+      fuente: { cita: 'Cuban, 2001', rev: 'Oversold and Underused: Computers in the Classroom, Harvard University Press',
+        debate: 'muchas salas terminaron en «clases de computación» aparte, con las máquinas poco usadas, y la transferencia medida de Logo a otras materias fue poca (Pea y Kurland, 1984)' },
+      subhist: { 1: '💿 <b>La lectora de CD.</b>',
+        2: '💿 <b>La pantalla a color.</b>',
+        3: '💿 <b>La fila de discos.</b>' } },
+    /* ÉPOCA 20 · MONTEVIDEO (docs/era20-plan.md; en el viaje va entre el MIT y el futuro, ORDEN_TODAS): la red y la pandemia,
+       1995-2020. La última época histórica. Índices nuevos al final de la ficha única. Costos de partida, los del MIT
+       (balance-epoca20.md). Lo que el plan deja «por verificar» no se afirma */
+    { id: 'webBarrio', icono: '🌐', corto: 'La web', genero: 'f', nombre: 'La web en el barrio', año: '1995', añoTxt: 'la World Wide Web, 1991; los navegadores, 1993-1995', costo: 4000, bono: 0.35, formCosto: 9e21, formDur: 45, era: 20,
+      escena: { x: 16.0, y: 14.55, z: 30 },
+      ficha: 'Tim Berners-Lee propone la World Wide Web en el CERN en 1989 y la pone en marcha en 1991; con los navegadores (1993-1995) llega a los barrios por el cibercafé de la esquina, sus monitores y el módem que chilla. Es la herencia: la red, que lleva rápido lo que se comparte entre los que ya están conectados.',
+      fuente: { cita: 'Berners-Lee, 1999', rev: 'Weaving the Web, HarperCollins' },
+      subhist: { 1: '🌐 <b>El cibercafé.</b> Dos monitores en la vidriera.',
+        2: '🌐 <b>El módem que chilla.</b> La primera página que tarda en cargar.',
+        3: '🌐 <b>La fila de los chicos.</b> Una hora de internet, a turnos.' } },
+    { id: 'ceibal', icono: '💻', corto: 'Ceibal', genero: 'm', nombre: 'Una laptop por niño: el Plan Ceibal', año: '2007', añoTxt: 'el decreto del 18 de abril de 2007; Villa Cardal, 10 de mayo de 2007', costo: 6000, bono: 0.40, formCosto: 1e22, formDur: 45, era: 20,
+      escena: { x: 11.35, y: 12.6, z: 40 },
+      ficha: 'El 18 de abril de 2007 un decreto creó en Uruguay el Plan Ceibal, y el 10 de mayo se entregaron las primeras laptops XO, verdes y blancas, a los niños de la escuela de Villa Cardal (Florida); la promesa era una para cada escolar público y su maestro, con internet en la escuela. Con él se abre la red del barrio: por dónde entra lo que manda la maestra. La laptop venía de otro lado: Nicholas Negroponte, del MIT, presentó en 2005 la XO de One Laptop per Child, la computadora barata para los niños de los países pobres. (Licencia del juego: el niño con su XO se ve desde 1995.)',
+      fuente: { cita: 'de Melo, Machado y Miranda, 2014', rev: '«The Impact of a One Laptop per Child Program on Learning: Evidence from Uruguay», IZA Discussion Paper 8489', doi: '10.2139/ssrn.2505351',
+        debate: 'no hallaron efectos en matemática ni en lectura en los dos primeros años; en Perú, una evaluación aleatoria tampoco los encontró en las pruebas (Cristia y otros, BID, 2012: sin efectos en matemática ni lenguaje a los 15 meses). El efecto en el aprendizaje sigue en discusión',
+        extra: { txt: 'la XO y sus promesas', cita: 'Warschauer y Ames, 2010', rev: '«Can One Laptop per Child Save the World\'s Poor?», Journal of International Affairs 64 (1)' } },
+      subhist: { 1: '💻 <b>La caja de las XO.</b> En la escuela, con sus dos orejas de antena.',
+        2: '💻 <b>La antena de la escuela.</b> Internet hasta la vereda.',
+        3: '💻 <b>Las casas que se conectan.</b> Una laptop en cada mesa de cocina.' } },
+    { id: 'wikipedia', icono: '📚', corto: 'Wikipedia', genero: 'f', nombre: 'Wikipedia', año: '2001', añoTxt: 'el 15 de enero de 2001', costo: 6000, bono: 0.35, formCosto: 1.2e22, formDur: 50, era: 20,
+      escena: { x: 9.6, y: 7.35, z: 30 },
+      ficha: 'El 15 de enero de 2001 nace la enciclopedia que escribe cualquiera. Lo que llega a una casa con laptop llega con más (el niño busca y completa), y la red del barrio gana líneas: casas que no se hablaban, ahora se pasan cosas. Es la época de las promesas de aprender solo: en 1999, en Nueva Delhi, Sugata Mitra empotró una computadora en un muro y los niños aprendieron a usarla sin maestro (el «agujero en la pared»); desde 2008 la organización Khan Academy y sus videos, y en 2012 los cursos masivos en línea, prometieron la mejor clase para todo el mundo.',
+      fuente: { cita: 'Reagle, 2010', rev: 'Good Faith Collaboration: The Culture of Wikipedia, MIT Press',
+        debate: 'la confianza en lo que escribe cualquiera: la regla de citar la fuente nació de esa discusión. Y las promesas de aprender solo: el agujero en la pared fue criticado por sobrevalorar lo que los niños aprenden sin nadie (Arora, 2010), y los cursos masivos los termina una fracción mínima de los inscritos (Reich y Ruipérez-Valiente, 2019)',
+        extra: [{ txt: 'el agujero en la pared', cita: 'Mitra y Rana, 2001', rev: '«Children and the Internet: experiments with minimally invasive education in India», British Journal of Educational Technology 32 (2)', doi: '10.1111/1467-8535.00192' },
+          { txt: 'su crítica', cita: 'Arora, 2010', rev: '«Hope-in-the-Wall? A digital promise for free learning», British Journal of Educational Technology 41 (5)', doi: '10.1111/j.1467-8535.2010.01078.x' },
+          { txt: 'los cursos masivos', cita: 'Reich y Ruipérez-Valiente, 2019', rev: '«The MOOC pivot», Science 363 (6423)', doi: '10.1126/science.aav7958' }] },
+      subhist: { 1: '📚 <b>La pantalla con el artículo.</b>',
+        2: '📚 <b>El niño que corrige una línea.</b>',
+        3: '📚 <b>El cartel: la fuente, siempre.</b>' } },
+    { id: 'scratch', icono: '🐱', corto: 'Scratch', genero: 'm', nombre: 'Scratch y el remix', año: '2007', añoTxt: 'Scratch, 2007', costo: 7000, bono: 0.40, formCosto: 1.4e22, formDur: 50, era: 20,
+      escena: { x: 15.3, y: 7.1, z: 30 },
+      ficha: 'En 2007 el grupo de Mitchel Resnick en el MIT presenta Scratch: el niño arma su programa con bloques y lo comparte en una comunidad donde otros lo toman y lo rehacen. La tortuga vuelve como un gato. Con este saber llega Resnick, como herencia, y algunos envíos piden laptop: un proyecto de Scratch no se manda por radio.',
+      fuente: { cita: 'Resnick y otros, 2009', rev: '«Scratch: Programming for All», Communications of the ACM 52 (11)', doi: '10.1145/1592761.1592779' },
+      subhist: { 1: '🐱 <b>El gato en la pantalla.</b>',
+        2: '🐱 <b>La galería de proyectos.</b>',
+        3: '🐱 <b>El árbol de los remixes.</b> En la pared del aula.' } },
+    { id: 'escuelaCasa', icono: '🏠', corto: 'En casa', genero: 'f', nombre: 'La escuela en casa', año: '2020', añoTxt: 'el 14 de marzo de 2020', costo: 15000, bono: 0.42, formCosto: 5e22, formDur: 55, era: 20,
+      escena: { x: 12.1, y: 8.15, z: 30 },
+      ficha: 'El 14 de marzo de 2020 se suspenden las clases presenciales en Uruguay. Siguen por la plataforma CREA de Ceibal, por WhatsApp, por la televisión y en papel, y las escuelas siguen dando de comer. Desde ahora la red es la única escuela: lo que se manda puede salir también por la tele y la radio, y una casa que pasa mucho sin recibir nada se apaga despacio. Según la ONU, la pandemia afectó a casi 1.600 millones de estudiantes, en todos los países y continentes.',
+      fuente: { cita: 'Naciones Unidas, 2020', rev: 'informe de políticas «La educación durante la COVID-19 y después» (Education during COVID-19 and beyond), agosto de 2020', url: 'https://digitallibrary.un.org/record/3874571',
+        debate: 'las cifras de pérdida de aprendizaje y de abandono están discutidas, y cambian según el país. Los niños pasaron más horas frente a una pantalla; sus efectos también se discuten' },
+      subhist: { 1: '🏠 <b>La escuela a oscuras de día.</b> Y todas las ventanas encendidas.',
+        2: '🏠 <b>La fila de la comida.</b> En la puerta de la escuela.',
+        3: '🏠 <b>La maestra con su celular.</b> La clase por videollamada.' } },
+    { id: 'vueltaMvd', icono: '🎒', corto: 'La vuelta', genero: 'f', mat: 'datos', nombre: 'La vuelta', año: '2020', añoTxt: 'las escuelas rurales, el 22 de abril de 2020; todas, hacia fines de junio', costo: 20000, bono: 0.55, formCosto: 1.2e23, formDur: 65, era: 20,
+      escena: { x: 10.4, y: 14.6, z: 40 },
+      ficha: 'El 22 de abril de 2020 vuelven a clase las escuelas rurales de Uruguay y, hacia fines de junio, todas. Los niños caminan de vuelta con tapabocas. La red quedó, y lo que se aprendió de ella también.',
+      fuente: { cita: 'UNICEF Uruguay, 2020', rev: 'Early opening of schools in Uruguay during the COVID-19 pandemic', url: 'https://www.unicef.org/uruguay/en/reports/early-opening-schools-uruguay-during-covid-19-pandemic',
+        debate: 'en América Latina y el Caribe el cierre total promedió 158 días hasta febrero de 2021, el más largo de las regiones (UNESCO, UNICEF y Banco Mundial, 2021); que muchos estudiantes no volvieron y cuánto se perdió de aprendizaje está discutido' },
+      subhist: { 1: '🎒 <b>El portón abierto.</b>',
+        2: '🎒 <b>Los niños con tapabocas.</b> Por la calle que baja de la escuela.',
+        3: '🎒 <b>El aula otra vez.</b> Con las XO sobre los bancos.' } }
   ]
 };
 
@@ -793,7 +1244,7 @@ function estadoInicial() {
     apr: 0, aprTotal: 0, pre: BALANCE.inicial.presupuesto, rep: 0,
     animo: BALANCE.animo.inicio, alumnos: BALANCE.inicial.alumnos, docentes: 1,
     teCd: 0, trimestreT: 0, tiempoJuego: 0, ganadoF: false, ganado: false, ganado2: false, ganado3: false,
-    era: 1, edad: 1, kermCd: 0, mute: false, __v2: 2, fuego: 0, fuegoDescubierto: false, fuegoCd: 0, mats: { lena: 0, fibra: 0, ocre: 0, hueso: 0, silex: 0, grano: 0, barro: 0, papiro: 0, cera: 0, papel: 0, amate: 0, pergamino: 0, pliego: 0, pizarra: 0, calculi: 0, tinta: 0, atencion: 0 }, forrajeoT: 0,
+    era: 1, edad: 1, kermCd: 0, mute: false, __v2: 2, fuego: 0, fuegoDescubierto: false, fuegoCd: 0, mats: { lena: 0, fibra: 0, ocre: 0, hueso: 0, silex: 0, grano: 0, barro: 0, papiro: 0, cera: 0, papel: 0, amate: 0, pergamino: 0, pliego: 0, cuadernos: 0, semillas: 0, cartas: 0, palabras: 0, disquetes: 0, datos: 0, calculi: 0, tinta: 0, pigmento: 0, cosas: 0, algodon: 0, atencion: 0 }, forrajeoT: 0,
     fichasPend: 0, fichaT: 0, copiasPend: 0, copiaT: 0, manoCopias: 0, himnoCd: 0, himnoEco: 0, himnos: 0, eraAprBase: 0, hitosEra: 0, azolves: [], azolveT: 0, vioAzolve: false, diadasDict: 0, dictT: 0, vioSello: false, vioCopia: false, vioDictado: false, // LOS VERBOS DE SUMER: fichas por sellar, copias por corregir, díadas del dictado cazaOn: false, cazaProg: 0, cazaT: 0, cazaCd: 0, cazasHechas: 0, mamutHuidaT: 0, mamutFugaX: 0, mamutFugaY: 0, criaViene: false, criaSaleT: 0, esNoche: false, vioNoche: false, vioDia: false, // era = ÉPOCA; fuego brasa; mats = forrajeo; caza* = cacería; esNoche/vio* = ciclo día/noche
     vioPortada: false, vioGracias: false, // la portada del demo y el agradecimiento al cerrar la última época publicada (2026-09-07): UNA vez por partida
     cultivo: 0, cosechas: 0, granero: false, vioMats: false, vioHierbas: false, vioGuia: false, vioChispa: false, // ciclo del campo neolítico + presentaciones de sistemas (cada uno se estrena UNA vez)
@@ -801,16 +1252,25 @@ function estadoInicial() {
     diadas: 0, vioOrilla: false, pescaT: 0,                   // LA PESCA: cuántos pequeños tienen su sitio en la orilla, y el reloj de lo que traen
     ejerPend: 0, ejerT: 0, practicas: 0, practCred: 0, papiros: 0, lascas: 0, lindes: [], lindeEst: -1, vioOstracon: false, vioPapiro: false, vioCuerda: false, // LOS VERBOS DE EGIPTO: ejercicios del patio, el oficio de la piedra, la compuerta, el archivo y los lindes de la vega
     ganadoSum: false, enheduanna: 0, generacion: 0, ganadoEg: false, ptahhotep: 0,
+    pistasSecreto: [], eraT0: 0, // las pistas que la consejera ya dio (una por secreto) y cuándo se llegó a la época
     secretos: [], // LOS SECRETOS (docs/secretos-plan.md): los huevos de pascua hallados, para el gabinete del museo
     ganadoAg: false, socrates: 0, dudaPend: 0, dudaT: 0, aporias: [], respuestas: 0, dichas: 0, sofista: 0, sofistaEst: -1, vioDuda: false, vioPregunta: false, vioSofista: false, // LOS VERBOS DEL ÁGORA (era4-plan): dudas que esperan, aporías en curso, el repertorio (respuestas producidas) y el sofista que cobra
     ganadoBa: false, hunayn: 0, manuscritos: [], mesa: [], revisiones: [], bibValor: 0, traducidas: 0, literales: 0, sentidos: 0, caravanaT: 0, caravana: null, bibT: 0, ijazaT: 0, ijazaPend: false, muidin: 0, herenciaEst: -1, herencias: 0, herenciaPend: false, taller: 0, perdidosBa: 0, halqaAlumnos: 0, obraSig: 0, vioPerdido: false, vioVienen: false, vioCaravana: false, vioTraducir: false, vioRevision: false, vioIjaza: false, vioHerencia: false, vioSinPapel: false,
-    ganadoTe: false, neza: 0, nacidos: [], nacT: 0, ninoSig: 0, telpo: [], calme: [], egresTelpo: 0, egresCalme: 0, codices: 0, tequioT: 0, cantoDia: -1, cantoNoche: -1, palabraEst: -1, palabraPend: false, palabras: 0, promesas: 0, signoBien: 0, nezaPasos: 0, vioNace: false, vioPromesa: false, vioCalme: false, vioEgreso: false, vioCanto: false, vioPalabra: false, vioCodice: false, vioSigno: false, vioTodos: false,
+    ganadoTe: false, promTelpo: 0, promCalme: 0, neza: 0, nacidos: [], nacT: 0, ninoSig: 0, telpo: [], calme: [], egresTelpo: 0, egresCalme: 0, codices: 0, tequioT: 0, cantoDia: -1, cantoNoche: -1, palabraEst: -1, palabraPend: false, palabras: 0, promesas: 0, signoBien: 0, nezaPasos: 0, vioNace: false, vioPromesa: false, vioCalme: false, vioEgreso: false, vioCanto: false, vioPalabra: false, vioCodice: false, vioSigno: false, vioTodos: false,
     ganadoPa: false, abelardo: 0, horario: null, tiempoPa: -1, libros: 0, copiaT: 0, cuestiones: [], cuestionT: 0, cuestionSig: 0, resueltas: 0, licenciaT: 0, licenciaPend: false, licenciados: 0, sorbonaAlumnos: 0, vioCampana: false, vioHorario: false, vioCopia: false, vioCuestion: false, vioLicencia: false, vioCansancio: false, vioSorbona: false,
     ganadoAm: false, comenio: 0, forma: null, demanda: { almanaque: 1, cartilla: 1, mapa: 1, orbis: 1 }, tiradas: 0, tiradasDe: {}, lectores: 0, mapas: 0, obrasVistas: [], vioForma: false, vioTirada: false, vioLlena: false, vioPapel: false, vioLectores: false, vioClase: false, vioOrbis: false,
-    ganadoSa: false, sarmiento: 0, normalT: 0, normalistas: 0, viajes: [], escuelasSa: {}, lectoresSa: 0, escRentaT: 0, enviados: 0, vioNormalista: false, vioViaje: false, vioEscuela: false, vioMonitor: false, vioLey: false, vioKinder: false,   // LOS VERBOS DE SANTIAGO (era10-plan): los normalistas que egresan, los viajes a los pueblos, las escuelas abiertas y sus lectores   // LOS VERBOS DE ÁMSTERDAM (era9-plan): la forma en la prensa (qué obra, si se compone o se tira), la demanda de cada obra, los lectores que hacen las cartillas
+    ganadoMvd: false, resnick: 0, resnickViajeT: 0, casasMvd: null, envioMvd: null, envioMvdT: 0, ordenEnvioMvd: 0, enviosMvd: 0, decideMvdT: 0, autoModoMvd: false, visitasMvd: 0, papelesMvd: 0, plataformaMvd: 0, autoEnvMvd: 0, remixMvd: 0, remixadosMvd: 0, cerradaMvd: false, apagadasMvd: 0, nombradaMvd: null, encadenaMvd: false, recorridoMvd: null, vioDatosMvd: false, vioRedMvd: false, vioVisitaMvd: false, vioApagaMvd: false, vioAutoMvd: false, vioPlataformaMvd: false, vioRemixMvd: false, vioTeleMvd: false, vioRelevoMvd: false,   // LOS VERBOS DE MONTEVIDEO (era20-plan): las 12 casas con su luz, el envío que espera, las visitas y el papel, el automático y el atajo, el remix
+    ganadoMit: false, papert: 0, papertViajeT: 0, puestosMit: null, filaMit: null, ordenMit: 0, procsMit: [], usosMit: {}, hechosMit: [], muescasMit: 0, terminadosMit: 0, definidosMit: 0, corridasMit: 0, serTortugaMit: 0, maestroMit: 0, autoMit: 0, erroresMit: 0, decideMitT: 0, autoModoMit: false, encadenaMit: false, vioDisquetesMit: false, vioTortugaMit: false, vioDefinirMit: false, vioErrorMit: false, vioAutoMit: false, vioMaestroMit: false, vioSerTortugaMit: false, vioMaestraCRMit: false,   // LOS VERBOS DEL MIT (era19-plan): los cuatro puestos con su proyecto, la fila que viene, la paleta de procedimientos, las muescas
+    ganadoAn: false, freireAn: 0, freireViajeT: 0, mural: null, circulosAn: null, nocheT: 0, nochesAn: 0, eligeT: 0, mediasAn: 0, cartillasAn: 0, ejerciciosAn: 0, pesadasAn: 0, compuestasAn: 0, autoAn: 0, pidanAn: 0, apagadasAn: 0, vioPalabras: false, vioPalabra: false, vioMedias: false, vioApaga: false, vioAutoAn: false, vioPidan: false, vioEjercitar: false, vioCompone: false,   // LOS VERBOS DE ANGICOS (era13-plan): el mural de las familias, los cuatro círculos con su noche, su palabra y su asistencia
+    ganadoCw: false, isaacs: 0, isaacsViajeT: 0, esperanCw: [], alojadosCw: [], trenesCw: 0, trenT: 0, alojarT: 0, ninosCw: 0, volvieronCw: 0, separadosCw: 0, esperaronCw: 0, cartasDadasCw: 0, familiasCw: 0, autoCw: 0, mudadosCw: 0, bienCw: 0, delTodoCw: 0, pagaCwT: 0, vioTren: false, vioAlojar: false, vioCartas: false, vioExtrana: false, vioVolvio: false, vioAutoCw: false, vioFamilias: false, vioCampanas: false, vioKorczak: false,   // LOS VERBOS DE CONWY (era12-plan): los niños que esperan en la sala, los alojados con su casa, su calce y su nostalgia, los trenes
+    ganadoSn: false, tagore: 0, hoyosSn: null, siembraT: 0, cosechasSn: 0, plantadosSn: 0, autoSn: 0, hilerasSn: 0, sombraSn: 0, cantosSn: 0, ritoVistoSn: -1, ferias: 0, riegoSn: [], vioSemillas: false, vioSiembra: false, vioArbolGrande: false, vioKunja: false, vioFeriaSn: false, vioAutoSn: false, vioRiegoSn: false, vioSurul: false,   // LOS VERBOS DE SANTINIKETAN (era11-santiniketan-plan): la khoai (los hoyos con su planta y su edad), las cosechas, las ferias, el kunja
+    ganadoEx: false, sarmiento: 0, paisesEx: null, parisEx: 0, vioParisEx: false, normalT: 0, esperanEx: [], viajesEx: [], relojEx: 0, leyVistaEx: {}, redT: 0, redRonda: 0, lectoresEx: 0, rentaExT: 0, enviadosEx: 0, autoEx: 0, parejoEx: 0, sobrabanEx: 0, rondaEx: 0, encuentraEx: 0, papelEx: 0, redEx: 0, mandadosEx: {}, vioNormalistaEx: false, vioViajeEx: false, vioEscuelaEx: false, vioLeyEx: false, vioPapelEx: false, vioCuadernos: false, vioParejaEx: false, vioRedEx: false, vioAutoEx: false, vioTopeEx: false,   // LOS VERBOS DE LA EXPOSICIÓN DE PARÍS (era10-plan): el mapa del mundo (los normalistas que esperan y los que viajan, los maestros de cada país, el reloj de las leyes, la red de Sarmiento)   // LOS VERBOS DE ÁMSTERDAM (era9-plan): la forma en la prensa (qué obra, si se compone o se tira), la demanda de cada obra, los lectores que hacen las cartillas
     ganadoRo: false, quintiliano: 0, alumnosRo: [], metodoRo: ['juego', 'juego', 'juego'], oradores: 0, letrados: 0, ninoSigRo: 0, pedagogoT: 0, rentaRoT: 0, minervalAno: -1, saturnalAno: -1, vioLudus: false, vioPasar: false, vioMedias: false, vioAburre: false, vioOrador: false, vioFerula: false, vioNinas: false, vioMinerval: false, vioSaturnales: false, vioVacaciones: false,   // LOS VERBOS DE ROMA (era14-plan): los alumnos de las tres escuelas (e: 0 ludus · 1 grammaticus · 2 rhetor, p: su avance, q: su calidad), cómo enseña cada escuela, los oradores y los letrados
     ganadoFu: false, bloom: 0, dudasFu: [], dudaSigFu: 0, dudaT: 0, pensandoFu: [], entendidosFu: 0, respondidosFu: 0, erroresFu: 0, revisadosFu: 0, inventadasFu: 0, defensaT: 0, defensasFu: 0, famaFu: 0, porDefectoFu: 0, lejosFu: 0, vioDuda: false, vioResponde: false, vioPregunta: false, vioEntiende: false, vioInventa: false, vioRevisa: false, vioDefensa: false, vioLejos: false, vioDefectoFu: false, vioAtencion: false, vioSinAtencion: false,   // LOS VERBOS DEL FUTURO (era21-plan): los que llegan con su problema (dudasFu), los que caminan pensando (pensandoFu), los que entendieron, los que solo entregaron, las respuestas inventadas que esperan revisión y la defensa
     ganadoCh: false, zhuxi: 0, candidatosCh: [], candSigCh: 0, candT: 0, examenT: 0, salaT: 0, examenesCh: 0, preparadosCh: 0, funcionarios: 0, gobiernoCh: 0, maestrosAldea: 0, aldeaAtiende: 0, famaExCh: 0, funcCh: {}, aldeaCh: {}, vioCandidato: false, vioMemoria: false, vioAsuntos: false, vioEntender: false, vioExamenCh: false, vioAldea: false, vioPalacioCh: false, vioModelos: false,   // LOS VERBOS DE CHINA (era15-plan): los candidatos y cómo se preparan, el examen cada tanto, los funcionarios y los maestros de aldea
+    ganadoYv: false, rousseau: 0, ninosYv: [], ninoSigYv: 0, ninoT: 0, cosaSigYv: 0, leccionesYv: 0, entiendenYv: 0, enterasYv: 0, mediasYv: 0, repitenYv: 0, ayMediasYv: 0, ayRepitenYv: 0, solosYv: 0, visitaYv: null, visitasYv: 0, porDefectoYv: 0, vioCosas: false, vioNinoYv: false, vioLeccionYv: false, vioEntiendeYv: false, vioMediasYv: false, vioRepiteYv: false, vioCestaVacia: false, vioDefectoYv: false, vioAtajoYv: false, vioLenguas: false, lenguasYv: null, palabrasYv: {}, vioNinasYv: false, vioSoloYv: false, vioVisitaYv: false,   // LOS VERBOS DE YVERDON (era17-plan): los niños que llegan con su cosa (ninosYv: esperan su lección o están en ella), lo que salió de cada lección, los visitantes y el momento de las tres lenguas
+    ganadoNl: false, owen: 0, ninosNl: [], jornadaNl: null, monitoresNl: false, formadosNl: 0, jornadasNl: 0, diasHilNl: 0, diasEscNl: 0, diasParNl: 0, sinAlgodonNl: 0, atajoNl: 0, porDefectoNl: 0, mananasNl: 0, vioCampanaNl: false, vioJornadaNl: false, vioTacoNl: false, vioSinAlgodonNl: false, vioCansancioNl: false, vioAtajoNl: false, vioDefectoNl: false, vioParvulosNl: false, vioOwenNl: false, vioMonitoresNl: false, vioLeyNl: false, vioAlgodon: false,   // LOS VERBOS DE NEW LANARK (era18-plan): los niños de la aldea y su destino de cada mañana, la jornada (la campana y el turno), los monitores de Lancaster y lo que se formó
+    ganadoFl: false, vittorino: 0, aprendicesFl: [], aprSigFl: 0, aprT: 0, encargoFl: null, encSigFl: 0, encT: 0, encargosFl: 0, talleresFl: 0, rotosFl: 0, rehechosFl: 0, alBordeFl: 0, maestroFl: 0, famaEncFl: 0, vioPigmento: false, vioAprendiz: false, vioEncargo: false, vioBorde: false, vioRehace: false, vioRetoque: false, vioContrato: false, vioRoto: false, vioTaller: false, vioAngel: false, vioAzurita: false, vioDefectoFl: false,   // LOS VERBOS DE FLORENCIA (era16-plan): los aprendices y su peldaño, el encargo en el caballete con sus partes, los que abren taller
     ganadoAl: false, hipatia: 0, muelle: [], perdidos: [], fondo: 0, fondoValor: 0, barco: null, barcoT: 0, desconfianza: 0, originales: '', sombraAno: -1, sombras: 0, fondoT: 0, vioBarco: false, vioCatalogo: false, vioPerdido: false, vioOriginales: false, vioSombra: false, // LOS VERBOS DE ALEJANDRÍA (era5-plan): los rollos que esperan en el muelle (cada uno con su autor), los perdidos en los estantes, el fondo catalogado y su valor, el barco amarrado, la elección de los originales y la sombra del año
     abuela: 0, abuelaCap: 0, abuelaCd: 0, dewey: 0, skinner: 0, freire: 0, deweyT: 0, // pensadores: 0 no llegó · 1 visita pendiente · 2 adoptada; abuelaCap = historias contadas (0..3); abuelaCd = una historia por noche
     tecs: BALANCE.tecnologias.map(() => ({ fase: 'sin', t: 0, nivel: 0, prof: 0 }))

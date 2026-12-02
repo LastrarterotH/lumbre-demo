@@ -162,7 +162,7 @@ export default {
         if (!ve) return;
         ch.userData.titilar(t); lam.userData.llama.scale.y = 1 + 0.18 * Math.sin(t * 11);
         halo.material.opacity = 0.28 + 0.06 * Math.sin(t * 2.2);
-        tocable(x, z, { k: 'secreto', id: 'higado', x, y: z }, { rx: 16, ry: 12, dy: 12 });
+        secretoALaVista('higado'); tocable(x, z, { k: 'secreto', id: 'higado', x, y: z }, { rx: 16, ry: 12, dy: 12 });
       };
     })();
     function sincronizar(t, dt) {

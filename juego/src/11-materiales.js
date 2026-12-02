@@ -18,8 +18,16 @@ const MATERIALES = [
   { k: 'pliego', emoji: '📄', n: 'pliego', tec: 63, era: 9 },
   { k: 'calculi', emoji: '⚪', n: 'calculi', tec: 75, era: 14 },
   { k: 'atencion', emoji: '🎯', n: 'atención', tec: 87, era: 21 },   // EL FUTURO: la atención, lo que escasea cuando todo lo demás sobra; se junta en los lugares tranquilos del valle y la pide preguntar como un tutor (era21-plan)
+  { k: 'pigmento', emoji: '🎨', n: 'pigmento', tec: 93, era: 16 },
+  { k: 'algodon', emoji: '🧵', n: 'algodón', tec: 105, era: 18 },   // NEW LANARK: el algodón que sale de la hilandería (cada niño que va al molino trae su parte al final del turno) y sostiene la escuela: cada niño que va a la escuela gasta uno al empezar el día (era18-plan). Las luces del molino solo cubren lo que pide crear el Institute
+  { k: 'cosas', emoji: '🌰', n: 'cosas del paseo', tec: 99, era: 17 },   // YVERDON: castañas, hojas, piedras del lago, caracoles, plumas: se juntan en la orilla y en el camino de la colina; las abre el Emilio, el castillo las pide para abrirse y cada niño que llega a su lección se lleva una de la cesta (era17-plan)   // FLORENCIA: los colores que se compran en la botica del speziale (el azul de ultramar, de lapislázuli, el más caro); lo abre el libro del arte, la bottega lo pide para abrirse y cada retablo gasta uno (era16-plan)
   { k: 'tinta', emoji: '⚫', n: 'tinta', tec: 81, era: 15 },        // CHINA SONG: la barra de hollín de pino, uno de los cuatro tesoros del estudio; la abre la escuela de la prefectura y la pide la imprenta de los clásicos (era15-plan)   // ROMA: las piedrecillas de contar que se juntan en la orilla del Tíber; pasar del ludus gasta una (era14-plan)
-  { k: 'pizarra', emoji: '🪨', n: 'pizarra', tec: 69, era: 10 },   // SANTIAGO: las pizarras de piedra que llegan en la diligencia de Valparaíso; cada normalista lleva las suyas (era10-plan)   // ÁMSTERDAM: el papel de imprenta de los molinos de viento; cada tirada gasta uno (era9-plan)   // PARÍS: las pieles raspadas del pergaminero, junto al Sena; cada libro copiado gasta una (era8-plan)    // TENOCHTITLAN: los pliegos de corteza que dejan las canoas del tributo; cada estudiante del calmécac gasta uno (era7-plan)
+  { k: 'cuadernos', emoji: '📓', n: 'cuadernos', tec: 69, era: 10 },   // LA EXPOSICIÓN DE PARÍS (era10-plan): los cuadernos de los alumnos que las escuelas del mapa mandan en cajas al muelle del Sena y a la puerta del Palacio; pagan los útiles del normalista que sale y llenan las vitrinas del Congreso
+  { k: 'semillas', emoji: '🫘', n: 'semillas', tec: 111, era: 11 },   // SANTINIKETAN (era11-santiniketan-plan): las semillas nacen bajo los árboles grandes y en los bancales cosechados, y pagan la siembra de la khoai
+  { k: 'cartas', emoji: '✉️', n: 'cartas', tec: 118, era: 12 },   // CONWY (era12-plan): las cartas nacen en las casas de los niños bien recibidos y se juntan en el buzón rojo; pagan los saberes y calman al que extraña su casa
+  { k: 'palabras', emoji: '🗣️', n: 'palabras', tec: 124, era: 13 },   // ANGICOS (era13-plan): las palabras nacen donde la gente trabaja y conversa; pagan los saberes y cada tarjeta de #palabra
+  { k: 'disquetes', emoji: '💾', n: 'disquetes', tec: 129, era: 19 },
+  { k: 'datos', emoji: '📶', n: 'datos', tec: 135, era: 20 },   // MONTEVIDEO (era20-plan): los datos nacen donde hay señal; pagan los saberes y las visitas (el saldo del celular de la maestra)   // EL MIT (era19-plan): los disquetes nacen junto a las máquinas; pagan los saberes y guardan los procedimientos de la clase
 ];
 const matDeEra = (m, era) => m.eras ? m.eras.includes(era) : (m.era || 1) === era;   // un material puede servir en más de una época (el papiro: Egipto y Alejandría)
 const MAT_DE_TEC = {}; // DERIVADA de la ficha única (T.mat en 01-balance): qué material pide crear cada saber
@@ -44,8 +52,15 @@ function matSobra(k) {
   if (k === 'pergamino' && S.era === 8 && typeof scriptoriumAbierto === 'function' && scriptoriumAbierto()) return (S.mats.pergamino || 0) >= 8;
   if (k === 'pliego' && S.era === 9 && typeof prensaAbierta === 'function' && prensaAbierta()) return (S.mats.pliego || 0) >= 10;
   if (k === 'calculi' && S.era === 14 && typeof ludusAbierto === 'function' && ludusAbierto()) return (S.mats.calculi || 0) >= 12;   // ROMA: con el ludus, cada niño que pasa gasta un calculus
-  if (k === 'atencion' && S.era === 21 && typeof tutorFu === 'function' && tutorFu()) return (S.mats.atencion || 0) >= 8;   // EL FUTURO: con el tutor, cada pregunta gasta una atención
-  if (k === 'pizarra' && S.era === 10 && typeof normalAbierta === 'function' && normalAbierta()) return (S.mats.pizarra || 0) >= 8;   // SANTIAGO: con la Normal, cada normalista lleva pizarras   // ÁMSTERDAM: con la prensa, cada tirada gasta un pliego   // PARÍS: con el scriptorium, cada libro gasta un pergamino
+  if (k === 'atencion' && S.era === 21 && typeof tutorFu === 'function' && tutorFu()) return (S.mats.atencion || 0) >= 8;
+  if (k === 'algodon' && S.era === 18) return (S.mats.algodon || 0) >= matPendiente('algodon');   // NEW LANARK: el algodón de la escuela lo trae la hilandería, no las luces (si no, la escuela se pagaría sola y la elección de cada mañana no pesaría)
+  if (k === 'cosas' && S.era === 17 && typeof castilloYv === 'function') return (S.mats.cosas || 0) >= (castilloYv() ? 8 : 10);   // con el castillo, cada lección se lleva una cosa de la cesta; antes de que abra, la cesta (que ya empieza con cinco) sigue llenándose, que las luces también pagan   // YVERDON: con el castillo, cada lección se lleva una cosa de la cesta   // EL FUTURO: con el tutor, cada pregunta gasta una atención
+  if (k === 'cuadernos' && S.era === 10 && typeof normalExAbierta === 'function' && normalExAbierta()) return (S.mats.cuadernos || 0) >= 8;   // LA EXPOSICIÓN: con la Normal, cada normalista que sale se lleva sus útiles (un cuaderno)
+  if (k === 'semillas' && S.era === 11 && typeof siembraAbierta === 'function' && siembraAbierta()) return (S.mats.semillas || 0) >= SOBRAN_SN;   // SANTINIKETAN: con la khoai abierta, las semillas se gastan sembrando
+  if (k === 'cartas' && S.era === 12 && typeof alojarAbierto === 'function' && alojarAbierto()) return (S.mats.cartas || 0) >= CARTAS_SOBRAN_CW;   // CONWY: con la evacuación, las cartas se gastan en calmar a los que extrañan
+  if (k === 'palabras' && S.era === 13 && typeof palabraAnAbierta === 'function' && palabraAnAbierta()) return (S.mats.palabras || 0) >= PALABRAS_SOBRAN_AN;   // ANGICOS: con el círculo de la palabra, cada tarjeta gasta una
+  if (k === 'datos' && S.era === 20 && typeof redMvdAbierta === 'function' && redMvdAbierta()) return (S.mats.datos || 0) >= DATOS_SOBRAN_MVD;   // MONTEVIDEO: con la red, las visitas gastan datos
+  if (k === 'disquetes' && S.era === 19 && typeof tortugaMitAbierta === 'function' && tortugaMitAbierta()) return (S.mats.disquetes || 0) >= DISQUETES_SOBRAN_MIT;   // EL MIT: con la sala, cada procedimiento definido se guarda en un disquete
   if (k === 'amate' && S.era === 7 && typeof calmecacAbierto === 'function' && calmecacAbierto()) return (S.mats.amate || 0) >= 6;   // TENOCHTITLAN: con el calmécac, cada estudiante gasta un pliego
   if (k === 'papel' && S.era === 6 && typeof mesaAbierta === 'function' && mesaAbierta()) return (S.mats.papel || 0) >= 6 + 2 * nivelTec(45); // BAGDAD: con la mesa, cada traducción gasta una hoja: se junta un respiro // ALEJANDRÍA: con los barcos, cada copia gasta papiro: se junta un respiro
   return (S.mats[k] || 0) >= matPendiente(k) + 4;   // lo pendiente más un respiro
@@ -105,7 +120,7 @@ function puntoDeJuncal() {
 function puntoDeChispa() {
   for (let i = 0; i < 16; i++) {
     const x = 4.5 + Math.random() * 8.5, y = 9 + Math.random() * 5;
-    const enAgua = S.era === 2 ? distRioSumer(x, y) < 1.4 : S.era === 3 ? distNiloVega(x, y) < niloAgua() + 0.4 : S.era === 4 ? distIlisos(x, y) < 1.1 : S.era === 5 ? enAguaAl(x, y, 0.4) : S.era === 6 ? enAguaBa(x, y, 0.4) : S.era === 7 ? enLagoTe(x, y, 0.3) : S.era === 8 ? enAguaPa(x, y, 0.3) : S.era === 9 ? enAguaAm(x, y) || enAguaAm(x + 0.3, y) || enAguaAm(x - 0.3, y) || enAguaAm(x, y + 0.3) || enAguaAm(x, y - 0.3) : S.era === 10 ? enAguaSa(x, y) || enAguaSa(x, y + 0.3) || enAguaSa(x, y - 0.3) || enAndesSa(x - 0.3, y - 0.3) || enCerroSa(x, y, 0.2) : S.era === 14 ? enAguaRo(x, y, 0.3) || enColinaRo(x, y, 0.2) : S.era === 15 ? enAguaCh(x, y, 0.3) || enMurallaCh(x, y, 0.3) || enPagodaCh(x, y, 0.1) : S.era === 21 ? sobreElLago(x, y) || enNieblaFu(x, y) : false;
+    const enAgua = S.era === 2 ? distRioSumer(x, y) < 1.4 : S.era === 3 ? distNiloVega(x, y) < niloAgua() + 0.4 : S.era === 4 ? distIlisos(x, y) < 1.1 : S.era === 5 ? enAguaAl(x, y, 0.4) : S.era === 6 ? enAguaBa(x, y, 0.4) : S.era === 7 ? enLagoTe(x, y, 0.3) : S.era === 8 ? enAguaPa(x, y, 0.3) : S.era === 9 ? enAguaAm(x, y) || enAguaAm(x + 0.3, y) || enAguaAm(x - 0.3, y) || enAguaAm(x, y + 0.3) || enAguaAm(x, y - 0.3) : S.era === 20 ? enSalvoMvd(x, y, 0.2) || enRioMvd(x, y) : S.era === 19 ? enDomoMit(x, y, 0.2) || enRioMit(x, y) : S.era === 13 ? enMatrizAn(x, y, 0.2) : S.era === 12 ? enCastilloCw(x, y, 0.2) || enCasaCw(x, y, 0.1) : S.era === 11 ? enEstanqueSn(x, y, 0.3) || enTemploSn(x, y, 0.2) || enKhoaiSn(x, y, 0.1) : S.era === 10 ? enAguaEx(x, y) || enAguaEx(x, y + 0.3) || enAguaEx(x, y - 0.3) || enTorreEx(x, y, 0.2) || enPalacioEx(x, y, 0.2) : S.era === 14 ? enAguaRo(x, y, 0.3) || enColinaRo(x, y, 0.2) : S.era === 15 ? enAguaCh(x, y, 0.3) || enMurallaCh(x, y, 0.3) || enPagodaCh(x, y, 0.1) : S.era === 16 ? enAguaFl(x, y, 0.3) || enDuomoFl(x, y, 0.1) || enPlazaFl(x, y, 0.1) || enColinaFl(x, y, -0.4) : S.era === 17 ? enAguaYv(x, y, 0.3) || enCastilloYv(x, y, 0.1) || enEdificioYv(x, y, 0.1) : S.era === 21 ? sobreElLago(x, y) || enNieblaFu(x, y) : false;
     if (!enAgua && (!LUMBRE.libre || LUMBRE.libre(x, y))) return { x, y };   // el 3D descarta lo que cae dentro de algo
   }
   return { x: 7.0, y: 10.5 };
@@ -125,8 +140,15 @@ const QUERENCIA_DICE = {
   pliego: 'Sale del molino de papel de viento, sobre el bastión de la muralla: los trapos molidos se vuelven pliegos.',
   calculi: 'Las piedrecillas lisas se juntan en la orilla del Tíber, frente a la isla: el río las deja redondas, buenas para contar.',
   atencion: 'Se junta en los lugares tranquilos del valle: la orilla de la laguna, la sombra de los árboles grandes, la entrada de la cueva. Lejos de las pantallas.',
+  cosas: 'Se juntan en el paseo: las piedras lisas y las plumas en la orilla del lago, junto a la casilla de los pescadores; las castañas, las hojas y los caracoles en el camino de la colina, bajo los castaños.',
+  pigmento: 'Se compra en la botica del speziale, en la planta baja de una casa de la ciudad, entre las especias y los remedios: por eso los pintores eran del gremio de los médicos y los boticarios. El azul de ultramar, de lapislázuli traído de Afganistán, costaba tanto que los contratos fijaban su precio por onza.',
   tinta: 'Sale del horno de hollín, junto a los pinos al pie de la muralla: se quema leña de pino, se raspa el hollín de las paredes y se amasa con cola en barras.',
-  pizarra: 'Llega en la diligencia de Valparaíso, adonde la traen los barcos: búscala en el patio de la estación, al poniente de la ciudad.'
+  cuadernos: 'Llegan en cajas, desde las escuelas del mapa: búscalas en el muelle del Sena, donde descargan los vapores, y en la puerta del Palacio de las Artes Liberales.',
+  semillas: 'Nacen bajo los árboles grandes: los dos chhatim y, después, los de la khoai. También dejan algunas los bancales cuando se cosechan.',
+  cartas: 'Nacen en las casas de los niños bien recibidos y se juntan en el buzón rojo, junto al correo. Una carta de casa calma al niño que extraña.',
+  palabras: 'Nacen donde la gente trabaja y conversa: la feria del sábado, la puerta de la cárcel, el camino de los círculos. Cada palabra del pueblo es una tarjeta posible para la noche.',
+  disquetes: 'Nacen junto a las máquinas: la repisa de la sala, la mesa de la impresora. Cada procedimiento que se define se guarda en uno.',
+  datos: 'Nacen donde hay señal: la vereda de la escuela, el cibercafé, la plaza con wifi. Pagan los saberes y las visitas de la maestra.'
 };
 /* EL NILO DE EGIPTO: la geometría vive AQUÍ y la usan todos (el terreno que lo pinta, la corriente
    que lo mueve, la querencia del papiro y el spawn). Antes el eje estaba copiado en 03-terreno y el
@@ -164,8 +186,16 @@ function querenciaDe(k) {
   if (k === 'pergamino' && S.era === 8) return [{ x: 14.6, y: 10.95, r: 0.4 }, { x: 15.5, y: 11.1, r: 0.35 }, { x: 14.2, y: 10.35, r: 0.3 }];
   if (k === 'calculi' && S.era === 14) return [{ x: ORILLA_RO.x, y: ORILLA_RO.y, r: 0.3 }, { x: ORILLA_RO.x - 0.05, y: ORILLA_RO.y + 0.75, r: 0.25 }, { x: 6.4, y: 14.05, r: 0.25 }];   // ROMA: la playa de guijarros del Tíber, río abajo del puente Fabricio, y la orilla junto a su cabeza
   if (k === 'atencion' && S.era === 21) return QUIETOS_FU.map(([x, y, r]) => ({ x, y, r }));   // EL FUTURO: los lugares tranquilos del valle (la orilla de la laguna, bajo los árboles grandes, la entrada de la cueva), lejos de las pantallas
+  if (k === 'algodon' && S.era === 18) return ALGODON_NL.map(a => ({ x: a.x, y: a.y, r: a.r }));   // NEW LANARK: el patio de los molinos (09n-newlanark)
+  if (k === 'cosas' && S.era === 17) return [{ x: COSAS_ORILLA_YV.x, y: COSAS_ORILLA_YV.y, r: COSAS_ORILLA_YV.r }, { x: COSAS_COLINA_YV.x, y: COSAS_COLINA_YV.y, r: COSAS_COLINA_YV.r }];   // YVERDON: la orilla y el camino de la colina (09m-yverdon)
+  if (k === 'pigmento' && S.era === 16) return [{ x: BOTICA_FL.x, y: BOTICA_FL.y, r: 0.3 }, { x: BOTICA_FL.x - 0.5, y: BOTICA_FL.y + 0.2, r: 0.22 }, { x: BOTICA_FL.x + 0.45, y: BOTICA_FL.y + 0.3, r: 0.22 }];   // FLORENCIA: la puerta de la botica del speziale (09l-florencia)
   if (k === 'tinta' && S.era === 15) return [{ x: HORNO_TINTA_CH.x, y: HORNO_TINTA_CH.y, r: 0.3 }, { x: HORNO_TINTA_CH.x - 0.55, y: HORNO_TINTA_CH.y - 0.25, r: 0.22 }, { x: HORNO_TINTA_CH.x + 0.25, y: HORNO_TINTA_CH.y + 0.45, r: 0.22 }];   // CHINA SONG: el patio del horno de hollín, junto a los pinos (anclas provisionales, 09j-kaifeng)
-  if (k === 'pizarra' && S.era === 10) return [{ x: DILIGENCIA_SA.x + 0.2, y: DILIGENCIA_SA.y - 0.5, r: 0.3 }, { x: DILIGENCIA_SA.x + 0.6, y: DILIGENCIA_SA.y + 0.2, r: 0.3 }, { x: DILIGENCIA_SA.x + 0.1, y: DILIGENCIA_SA.y + 0.3, r: 0.25 }];   // SANTIAGO: el patio de la estación de la diligencia
+  if (k === 'cuadernos' && S.era === 10) return CAJAS_EX.map(c => ({ x: c.x, y: c.y, r: c.r }));   // LA EXPOSICIÓN: el muelle del Sena y la puerta del Palacio (09h-exposicion)
+  if (k === 'semillas' && S.era === 11) return querenciaSemillasSn();   // SANTINIKETAN: bajo los chhatim y bajo los árboles grandes de la khoai (09o-santiniketan)
+  if (k === 'cartas' && S.era === 12) return querenciaCartasCw();   // CONWY: el buzón y las puertas de las casas con niños bien recibidos (09p-conwy)
+  if (k === 'palabras' && S.era === 13) return querenciaPalabrasAn();   // ANGICOS (09q-angicos)
+  if (k === 'datos' && S.era === 20) return [{ x: MATERIAL_MVD.x, y: MATERIAL_MVD.y + 0.3, r: 0.5 }, { x: CIBER_MVD.x - 0.4, y: CIBER_MVD.y + 0.6, r: 0.4 }, { x: WIFI_MVD.x - 0.6, y: WIFI_MVD.y + 0.9, r: 0.5 }];   // MONTEVIDEO (09s-montevideo)
+  if (k === 'disquetes' && S.era === 19) return [{ x: MATERIAL_MIT.x, y: MATERIAL_MIT.y - 0.5, r: 0.5 }, { x: SALA_MIT.x, y: SALA_MIT.y + 0.8, r: 0.5 }, { x: PALETA_MIT.x, y: PALETA_MIT.y + 0.6, r: 0.4 }];   // EL MIT (09r-mit)
   if (k === 'pliego' && S.era === 9) return [{ x: MOLINO_AM.x - 0.9, y: MOLINO_AM.y - 0.7, r: 0.35 }, { x: MOLINO_AM.x - 1.3, y: MOLINO_AM.y - 0.2, r: 0.3 }, { x: MOLINO_AM.x - 0.5, y: MOLINO_AM.y - 1.2, r: 0.3 }];   // ÁMSTERDAM: al pie del molino de papel, adentro de la muralla   // PARÍS: el patio del pergaminero, junto al río
   if (k === 'amate' && S.era === 7) return [{ x: 16.5, y: 9.85, r: 0.22 }, { x: 16.6, y: 10.4, r: 0.2 }, { x: 15.9, y: 8.0, r: 0.2 }];   // TENOCHTITLAN: junto al taller del amate y el embarcadero del tributo
   if (k === 'papel' && S.era === 6) return [{ x: MOLINO_BA.x - 0.9, y: MOLINO_BA.y - 2.2, r: 0.55 }, { x: MOLINO_BA.x - 1.8, y: MOLINO_BA.y - 2.45, r: 0.3 }, { x: MOLINO_BA.x - 0.4, y: MOLINO_BA.y - 1.9, r: 0.3 }];   // BAGDAD: el patio del molino de papel, detrás de su casa   // ALEJANDRÍA: el juncal de la orilla del lago Mareotis
@@ -190,12 +220,12 @@ function puntoDeForrajeo(mat) { // dónde nace esta luz: en la querencia de su m
       const r = Math.sqrt(r0 * r0 + Math.random() * (f.r * f.r - r0 * r0));       // uniforme en el disco (o en el anillo, si trae rMin)
       x = f.x + Math.cos(a) * r; y = f.y + Math.sin(a) * r * 0.79;                // achatado igual que la laguna y que toda la proyección
     } else { x = 3.5 + Math.random() * 11; y = 8.5 + Math.random() * 6.5; }       // la chispa de curiosidad no tiene querencia: es curiosidad
-    const enAgua = S.era === 2 ? distRioSumer(x, y) < 1.3 : S.era === 3 ? distNiloVega(x, y) < 1.6 : S.era === 4 ? distIlisos(x, y) < 1.1 : S.era === 5 ? enAguaAl(x, y, 0.3) : S.era === 6 ? (enAguaBa(x, y, 0.3) || enMuralla(x, y, 0.5)) : S.era === 7 ? enLagoTe(x, y, 0.25) : S.era === 8 ? enAguaPa(x, y, 0.25) : S.era === 9 ? enAguaAm(x, y) || enAguaAm(x + 0.25, y) || enAguaAm(x, y + 0.25) : S.era === 10 ? enAguaSa(x, y) || enAndesSa(x - 0.25, y - 0.25) || enCerroSa(x, y, 0.15) : S.era === 14 ? enAguaRo(x, y, 0.25) || enColinaRo(x, y, 0.15) : S.era === 15 ? enAguaCh(x, y, 0.25) || enMurallaCh(x, y, 0.25) || enPagodaCh(x, y, 0.1) : S.era === 21 ? sobreElLago(x, y) || enNieblaFu(x, y) : sobreElLago(x, y); // cada época rechaza SU agua
+    const enAgua = S.era === 2 ? distRioSumer(x, y) < 1.3 : S.era === 3 ? distNiloVega(x, y) < 1.6 : S.era === 4 ? distIlisos(x, y) < 1.1 : S.era === 5 ? enAguaAl(x, y, 0.3) : S.era === 6 ? (enAguaBa(x, y, 0.3) || enMuralla(x, y, 0.5)) : S.era === 7 ? enLagoTe(x, y, 0.25) : S.era === 8 ? enAguaPa(x, y, 0.25) : S.era === 9 ? enAguaAm(x, y) || enAguaAm(x + 0.25, y) || enAguaAm(x, y + 0.25) : S.era === 20 ? enSalvoMvd(x, y, 0.2) || enRioMvd(x, y) : S.era === 19 ? enDomoMit(x, y, 0.2) || enRioMit(x, y) : S.era === 13 ? enMatrizAn(x, y, 0.2) : S.era === 12 ? enCastilloCw(x, y, 0.15) || enCasaCw(x, y) : S.era === 11 ? enEstanqueSn(x, y, 0.2) || enTemploSn(x, y, 0.15) || enKhoaiSn(x, y) : S.era === 10 ? enAguaEx(x, y) || enTorreEx(x, y, 0.15) || enPalacioEx(x, y, 0.15) : S.era === 14 ? enAguaRo(x, y, 0.25) || enColinaRo(x, y, 0.15) : S.era === 15 ? enAguaCh(x, y, 0.25) || enMurallaCh(x, y, 0.25) || enPagodaCh(x, y, 0.1) : S.era === 16 ? enAguaFl(x, y, 0.25) || enDuomoFl(x, y, 0.1) || enPlazaFl(x, y, 0.1) || enColinaFl(x, y, -0.4) : S.era === 17 ? enAguaYv(x, y, 0.25) || enCastilloYv(x, y, 0.1) || enEdificioYv(x, y, 0.1) : S.era === 21 ? sobreElLago(x, y) || enNieblaFu(x, y) : sobreElLago(x, y); // cada época rechaza SU agua
     if (!enAgua && x > 1.8 && x < 17.2 && y > 3.8 && y < 17.4 && !sobreLoTrabajado(x, y) && (!LUMBRE.libre || LUMBRE.libre(x, y))) return { x, y };
   }
   return { x: 6.2 + Math.random() * 4, y: 11.4 + Math.random() * 2.6 };           // último recurso: el claro junto al fogón
 }
-const MAT_COL = { lena: ['#8a6a4a', '#a3805c'], fibra: ['#a8904e', '#cdb877'], ocre: ['#b8642c', '#d98a4a'], hueso: ['#e6ddc6', '#f4eeda'], silex: ['#8f99a2', '#b3bcc4'], grano: ['#c9a84a', '#e4c96a'], barro: ['#8d5f3e', '#aa7a52'], papiro: ['#6f9a44', '#9cc468'], cera: ['#c9a24a', '#e8c96a'] , papel: ['#e9dfc4', '#fbf5e3'], amate: ['#a9824e', '#cfae7c'], pergamino: ['#e8dcc0', '#f6eedc'], pliego: ['#f2ecdc', '#fffaf0'], pizarra: ['#4a5058', '#6a7078'], calculi: ['#d8d2c4', '#f2eee4'], tinta: ['#24211e', '#4a4540'], atencion: ['#e3a23c', '#f6d27e'] };
+const MAT_COL = { lena: ['#8a6a4a', '#a3805c'], fibra: ['#a8904e', '#cdb877'], ocre: ['#b8642c', '#d98a4a'], hueso: ['#e6ddc6', '#f4eeda'], silex: ['#8f99a2', '#b3bcc4'], grano: ['#c9a84a', '#e4c96a'], barro: ['#8d5f3e', '#aa7a52'], papiro: ['#6f9a44', '#9cc468'], cera: ['#c9a24a', '#e8c96a'] , papel: ['#e9dfc4', '#fbf5e3'], amate: ['#a9824e', '#cfae7c'], pergamino: ['#e8dcc0', '#f6eedc'], pliego: ['#f2ecdc', '#fffaf0'], cuadernos: ['#3a5a8a', '#e8e2d0'], semillas: ['#7a4a2a', '#c89a5a'], cartas: ['#e8e2d0', '#b8302a'], palabras: ['#e8d8a8', '#8a5a2a'], disquetes: ['#3a3a4a', '#c8c8d8'], datos: ['#3a7ac8', '#7ab8f0'], calculi: ['#d8d2c4', '#f2eee4'], tinta: ['#24211e', '#4a4540'], pigmento: ['#2a4f9e', '#5a82d0'], cosas: ['#7a4a26', '#a8703e'], algodon: ['#e8e2d2', '#fbf8ee'], atencion: ['#e3a23c', '#f6d27e'] };
 function drawMaterialForma(b, s, k) { // el montoncito según el material
   const [c, cl] = MAT_COL[k];
   if (k === 'lena') {
@@ -225,6 +255,13 @@ function drawMaterialForma(b, s, k) { // el montoncito según el material
     for (const [dx, dy, r] of [[-3, -1.6, 1.8], [0.4, -2.6, 2.0], [3.2, -1.2, 1.7], [-1.2, -4.4, 1.6], [2.0, -4.6, 1.5]]) { dot({ x: b.x + dx * s, y: b.y + dy * s }, r * s, c); dot({ x: b.x + (dx - 0.4) * s, y: b.y + (dy - 0.5) * s }, r * 0.45 * s, cl); }
   } else if (k === 'atencion') { // la atención: un círculo cálido con su centro, como una diana (el 3D dibuja su luz)
     for (const [r, c2] of [[4.6, c], [3.2, cl], [1.8, c], [0.7, '#fff6dc']]) ellipse({ x: b.x, y: b.y - 3 * s }, r * s, r * 0.8 * s, c2);
+  } else if (k === 'cosas') { // lo que trae el paseo: una castaña con su brillo, una piedra lisa del lago y una hoja verde
+    ellipse({ x: b.x - 3.2 * s, y: b.y - 1.6 * s }, 2.6 * s, 1.5 * s, '#9aa0a2'); ellipse({ x: b.x - 3.5 * s, y: b.y - 2.0 * s }, 1.4 * s, 0.6 * s, '#c4c8c6');   // la piedra del lago
+    g.fillStyle = '#6a9a3e'; g.beginPath(); g.ellipse(b.x + 3.4 * s, b.y - 1.8 * s, 2.8 * s, 1.2 * s, -0.5, 0, 7); g.fill();                                   // la hoja
+    g.strokeStyle = '#4a7a2a'; g.lineWidth = 0.5 * s; g.beginPath(); g.moveTo(b.x + 1.2 * s, b.y - 0.6 * s); g.lineTo(b.x + 5.6 * s, b.y - 3.0 * s); g.stroke(); // su nervio
+    dot({ x: b.x, y: b.y - 2.6 * s }, 2.2 * s, c); dot({ x: b.x - 0.6 * s, y: b.y - 3.2 * s }, 0.7 * s, cl);                                               // la castaña, con su brillo
+  } else if (k === 'pigmento') { // tres cuencos de colores molidos: el azul de ultramar, el bermellón y el ocre
+    for (const [dx, col, cl2] of [[-3.6, c, cl], [0.4, '#b8342a', '#e0604a'], [4.2, '#c98a2e', '#e8b052']]) { ellipse({ x: b.x + dx * s, y: b.y - 1.6 * s }, 2.6 * s, 1.4 * s, '#d8cdb8'); ellipse({ x: b.x + dx * s, y: b.y - 2.0 * s }, 2.0 * s, 0.9 * s, col); dot({ x: b.x + (dx - 0.6) * s, y: b.y - 2.2 * s }, 0.5 * s, cl2); }
   } else if (k === 'tinta') { // dos barras de tinta de hollín de pino, negras, con sus caracteres dorados
     for (const [dx, a] of [[-2.2, -0.35], [2.0, 0.25]]) {
       g.save(); g.translate(b.x + dx * s, b.y - 2.6 * s); g.rotate(a);
@@ -320,7 +357,7 @@ function drawPops() {
 }
 /* BAGDAD: el papel abarata el libro. Perfeccionado el saber del papel, cada luz del molino trae más hojas (2 en la etapa 2,
    3 en la etapa 3): con trapos y agua, la hoja deja de ser un lujo. */
-function porLuz(k) { return k === 'calculi' && S.era === 14 ? 3 + (nivelTec(76) >= 2 ? 1 : 0) : k === 'papel' && S.era === 6 ? 1 + (nivelTec(45) >= 2 ? 1 : 0) + (nivelTec(45) >= 3 ? 1 : 0) : k === 'pliego' && S.era === 9 ? 2 + (nivelTec(63) >= 3 ? 1 : 0) : 1; }   // ÁMSTERDAM: cada luz del molino es una resma (y con el tipo móvil perfeccionado, una más)
+function porLuz(k) { return k === 'datos' && S.era === 20 ? 1 : k === 'disquetes' && S.era === 19 ? 1 : k === 'palabras' && S.era === 13 ? 1 : k === 'cartas' && S.era === 12 ? cartasPorLuzCw() : k === 'semillas' && S.era === 11 ? semillasPorLuzSn() : k === 'cuadernos' && S.era === 10 ? cajaCuadernosEx() : k === 'cosas' && S.era === 17 ? 2 + (typeof paseoYv === 'function' && paseoYv() ? 1 : 0) : k === 'calculi' && S.era === 14 ? 3 + (nivelTec(76) >= 2 ? 1 : 0) : k === 'papel' && S.era === 6 ? 1 + (nivelTec(45) >= 2 ? 1 : 0) + (nivelTec(45) >= 3 ? 1 : 0) : k === 'pliego' && S.era === 9 ? 2 + (nivelTec(63) >= 3 ? 1 : 0) : 1; }   // ÁMSTERDAM: cada luz del molino es una resma (y con el tipo móvil perfeccionado, una más)
 function recogerColectible(node) {
   if (!node || !colectibles.includes(node)) return;
   if (node.mat) {
@@ -331,7 +368,7 @@ function recogerColectible(node) {
     sfx.recoger();                                        // juntar del suelo suena a suelo, no a moneda
   } else {
     const bono = Math.max(30, Math.round(tasa() * 20)); S.apr += bono; S.aprTotal += bono;
-    fx.pops.push({ x: node.x, y: node.y, txt: '+' + fmt(bono) + ' 📖', born: performance.now() });
+    fx.pops.push({ x: node.x, y: node.y, txt: '+' + fmtS(bono) + ' 📖', born: performance.now() });
     sfx.chispita();                                       // la chispa de curiosidad: su destello
   }
   colectibles = colectibles.filter(n => n !== node);

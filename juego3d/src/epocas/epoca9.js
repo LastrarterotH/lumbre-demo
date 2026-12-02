@@ -187,7 +187,7 @@ export default {
         luzR.intensity = ve ? 0.9 + 0.2 * Math.sin(t * 7) : 0;
         if (!ve) return;
         ch.userData.titilar(t);
-        tocable(x, z, { k: 'secreto', id: 'rosacruz', x, y: z }, { rx: 20, ry: 16, dy: 12 });
+        secretoALaVista('rosacruz'); tocable(x, z, { k: 'secreto', id: 'rosacruz', x, y: z }, { rx: 20, ry: 16, dy: 12 });
       };
     })();
 

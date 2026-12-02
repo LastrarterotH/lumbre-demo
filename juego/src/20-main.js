@@ -50,16 +50,24 @@ const ARRANQUE_SUMER = MODO_LAB && !ARRANQUE_EGIPTO && new URLSearchParams(locat
 const ARRANQUE_AGORA = MODO_LAB && new URLSearchParams(location.search).has('agora');
 const ARRANQUE_ALEJANDRIA = MODO_LAB && new URLSearchParams(location.search).has('alejandria');
 const ARRANQUE_FUTURO = MODO_LAB && new URLSearchParams(location.search).has('futuro');                     // y la llegada al valle de hoy, la última época (era21-plan), con las once anteriores completas (la última, Ámsterdam)
-const ARRANQUE_SANTIAGO = MODO_LAB && new URLSearchParams(location.search).has('santiago');                 // y la llegada a Santiago, con las nueve épocas completas
+const ARRANQUE_MVD = MODO_LAB && new URLSearchParams(location.search).has('mvd');                           // y la llegada a Montevideo, con las anteriores completas (la última, el MIT; era20-plan)
+const ARRANQUE_MIT = MODO_LAB && new URLSearchParams(location.search).has('mit');                           // y la llegada al MIT, con las dieciocho anteriores completas (la última, Angicos; era19-plan)
+const ARRANQUE_ANGICOS = MODO_LAB && new URLSearchParams(location.search).has('angicos');                   // y la llegada a Angicos, con las diecisiete anteriores completas (la última, Conwy; era13-plan)
+const ARRANQUE_CONWY = MODO_LAB && new URLSearchParams(location.search).has('conwy');                       // y la llegada a Conwy, con las dieciséis anteriores completas (la última, Santiniketan; era12-plan)
+const ARRANQUE_SANTI = MODO_LAB && new URLSearchParams(location.search).has('santi');                       // y la llegada a Santiniketan, con las quince anteriores completas (la última, París 1889; era11-santiniketan-plan)
+const ARRANQUE_EXPO = MODO_LAB && new URLSearchParams(location.search).has('expo');                         // y la llegada a la Exposición de París 1889, con las catorce anteriores completas (la última, New Lanark; era10-plan)
 const ARRANQUE_AMSTERDAM = MODO_LAB && new URLSearchParams(location.search).has('amsterdam');               // y la llegada a Ámsterdam, con las nueve épocas anteriores completas
 const ARRANQUE_PARIS = MODO_LAB && new URLSearchParams(location.search).has('paris');                       // y la llegada a París, con las siete anteriores completas (la última, Bagdad)
-const ARRANQUE_TENOCHTITLAN = MODO_LAB && new URLSearchParams(location.search).has('tenochtitlan');         // y la llegada a Tenochtitlan, con las ocho anteriores completas (la última, París)
+const ARRANQUE_TENOCHTITLAN = MODO_LAB && new URLSearchParams(location.search).has('tenochtitlan');         // y la llegada a Tenochtitlan, con las diez anteriores completas (la última, Florencia)
+const ARRANQUE_NEWLANARK = MODO_LAB && new URLSearchParams(location.search).has('newlanark');               // y la llegada a New Lanark, con las trece anteriores completas (la última, Yverdon; era18-plan)
+const ARRANQUE_YVERDON = MODO_LAB && new URLSearchParams(location.search).has('yverdon');                   // y la llegada a Yverdon, con las doce anteriores completas (la última, Ámsterdam; era17-plan)
+const ARRANQUE_FLORENCIA = MODO_LAB && new URLSearchParams(location.search).has('florencia');               // y la llegada a Florencia, con las nueve anteriores completas (la última, París; era16-plan)
 const ARRANQUE_ROMA = MODO_LAB && new URLSearchParams(location.search).has('roma');                         // y la llegada a Roma, con las cinco primeras épocas completas (era14-plan)
 const ARRANQUE_CHINA = MODO_LAB && new URLSearchParams(location.search).has('china');                       // y la llegada a Kaifeng, con las siete épocas anteriores completas (la última, Bagdad; era15-plan)
 const ARRANQUE_BAGDAD = MODO_LAB && new URLSearchParams(location.search).has('bagdad');                     // y la llegada a Bagdad, con las cinco épocas completas                // y la llegada a Alejandría, con las cuatro épocas completas                          // y la llegada a Atenas, con las tres épocas completas
 if (!cargar()) {
   S = estadoInicial();
-  if (!ARRANQUE_FUTURO && !ARRANQUE_EGIPTO && !ARRANQUE_SUMER && !ARRANQUE_AGORA && !ARRANQUE_ALEJANDRIA && !ARRANQUE_ROMA && !ARRANQUE_BAGDAD && !ARRANQUE_CHINA && !ARRANQUE_TENOCHTITLAN && !ARRANQUE_PARIS && !ARRANQUE_AMSTERDAM && !ARRANQUE_SANTIAGO && !(MODO_LAB && new URLSearchParams(location.search).has('momento'))) toast(BIENVENIDA_FOGON, 14000); // los momentos del laboratorio 3D no empiezan en la penumbra (H4) // la penumbra es de la Época 1, no del cruce
+  if (!ARRANQUE_MVD && !ARRANQUE_MIT && !ARRANQUE_ANGICOS && !ARRANQUE_CONWY && !ARRANQUE_SANTI && !ARRANQUE_FUTURO && !ARRANQUE_EGIPTO && !ARRANQUE_SUMER && !ARRANQUE_AGORA && !ARRANQUE_ALEJANDRIA && !ARRANQUE_ROMA && !ARRANQUE_BAGDAD && !ARRANQUE_CHINA && !ARRANQUE_FLORENCIA && !ARRANQUE_YVERDON && !ARRANQUE_NEWLANARK && !ARRANQUE_TENOCHTITLAN && !ARRANQUE_PARIS && !ARRANQUE_AMSTERDAM && !ARRANQUE_EXPO && !(MODO_LAB && new URLSearchParams(location.search).has('momento'))) toast(BIENVENIDA_FOGON, 14000); // los momentos del laboratorio 3D no empiezan en la penumbra (H4) // la penumbra es de la Época 1, no del cruce
 }
 // LA PORTADA DEL DEMO: la primera vez que alguien abre Lumbre (o `?lab=1&portada=1` para mirarla en el laboratorio)
 const VER_PORTADA = MODO_LAB ? new URLSearchParams(location.search).has('portada') : !S.vioPortada;
@@ -179,14 +187,29 @@ function arranqueParis() {
   S.mats.tinta = 4; S.vioTinta = true;   // lo que deja Kaifeng
   return S;
 }
-function arranqueTenochtitlan() {
+/* FLORENCIA (era16-plan) entra entre París y Tenochtitlan: su llegada es, PROVISIONALMENTE (etapa 1a), la que hasta hoy era
+   la llegada a Tenochtitlan (el cruce de París cuesta lo mismo, investigacionFlorencia = 7e18); y como lo que Florencia gana
+   se queda en Florencia (sus saberes rinden en Florencia, `bonoVive`; su renombre vuelve al de la llegada, `entrarEpoca`; sus
+   hitos no traen aprendices; sus talleres viven en la Época 16), Tenochtitlan llega como antes. El balance re-mide las dos
+   recetas con Florencia adentro. */
+function arranqueFlorencia() {   // la llegada medida (2026-10-20, b-tenochtitlan-full): París cruza en el minuto 156,9, el segundo 9414; la receta es la que tenía Tenochtitlan (9398), que coincide
   const S = arranqueParis();
   S.ganadoPa = true; S.abelardo = 2;
   for (const i of [57, 58, 59, 60, 61, 62]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
-  S.alumnos = 92; S.docentes = 4; S.rep = 39; S.famaParis = 26; S.animo = 127;   // el renombre de Bagdad: los 26 de la universidad esperan en Europa (entrarEpoca); el ánimo, como lo deja el horario de París
-  S.pre = ARRANQUE_PRE.tenochtitlan; S.apr = 6.74e17; S.aprTotal = 8.75e18; S.tiempoJuego = 9398; // LA LLEGADA REAL del bot al cruce que sale de París (re-medida 2026-10-06 con b-tenochtitlan-full, con China adentro: 156,6 min, París sola 16,9; 11 000 🏺 que la canoa topa, 6,7e17 📖 tras pagar el cruce; balance-epoca15.md)
+  S.alumnos = 92; S.docentes = 4; S.rep = 39; S.famaParis = 26; S.repAntesFl = 39; S.animo = 127;   // el renombre de Bagdad: los 26 de la universidad esperan en Europa (entrarEpoca); repAntesFl, el renombre con que se llega a Florencia y al que se vuelve al salir
+  S.pre = ARRANQUE_PRE.florencia; S.apr = 6.74e17; S.aprTotal = 8.75e18; S.tiempoJuego = 9398; // la llegada real del bot al cruce que sale de París (re-medida 2026-10-06 con b-tenochtitlan-full, cuando París cruzaba a Tenochtitlan: 156,6 min, París sola 16,9; 6,7e17 📖 tras pagar el cruce; balance-epoca15.md)
   S.mats.pergamino = 8; S.horario = ['leer', 'leer', 'disputar', 'descansar']; S.libros = 42; S.resueltas = 13; S.licenciados = 6; S.sorbonaAlumnos = 8;
   S.vioCampana = true; S.vioHorario = true; S.vioCopia = true; S.vioCuestion = true; S.vioLicencia = true; S.vioCansancio = true; S.vioSorbona = true;
+  return S;
+}
+function arranqueTenochtitlan() {
+  const S = arranqueFlorencia();
+  S.ganadoFl = true; S.vittorino = 2;
+  for (const i of [93, 94, 95, 96, 97, 98]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.alumnos = 92; S.docentes = 4; S.rep = 39; S.famaParis = 26; S.animo = 127;   // el renombre de Bagdad: los de la universidad esperan en Europa y los de los talleres se quedan en Florencia (entrarEpoca); el ánimo, como lo deja el horario de París
+  S.pre = ARRANQUE_PRE.tenochtitlan; S.apr = 5.52e16; S.aprTotal = 9.34e19; S.tiempoJuego = 10431; // LA LLEGADA REAL del bot al cruce que sale de Florencia (medida 2026-10-20 con b-tenochtitlan-full, con Florencia adentro: 173,8 min, Florencia sola 16,9; 11 000 🏺 que la canoa topa, 5,5e16 📖 tras pagar el cruce; balance-epoca16.md)
+  S.aprendicesFl = []; S.encargoFl = null; S.talleresFl = 9; S.encargosFl = 13;   // lo que dejó el retablo en Florencia (no rinde fuera de la Época 16)
+  S.mats.pigmento = 4; S.vioPigmento = true;   // lo que deja Florencia
   return S;
 }
 function arranqueAmsterdam() {
@@ -194,29 +217,157 @@ function arranqueAmsterdam() {
   S.ganadoTe = true; S.neza = 2;
   for (const i of [51, 52, 53, 54, 55, 56]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
   S.alumnos = 103; S.docentes = 4; S.rep = 76; S.famaParis = 0; S.animo = 135;   // la fama de París ya volvió
-  S.pre = ARRANQUE_PRE.amsterdam; S.apr = 2.27e20; S.aprTotal = 3.45e20; S.tiempoJuego = 10409; // LA LLEGADA REAL del bot al cruce que sale de Tenochtitlan (re-medida 2026-10-06 con b-amsterdam-full, con China adentro: 173,5 min, Tenochtitlan sola 16,9; 13 000 🏺 que el viaje topa, 2,3e20 📖 tras pagar el cruce; balance-epoca15.md)
+  S.pre = ARRANQUE_PRE.amsterdam; S.apr = 2.31e20; S.aprTotal = 4.35e20; S.tiempoJuego = 11455; // LA LLEGADA REAL del bot al cruce que sale de Tenochtitlan (re-medida 2026-10-20 con b-amsterdam-full, con China y Florencia adentro: 190,9 min, Tenochtitlan sola 17,1; 13 000 🏺 que el viaje topa, 2,3e20 📖 tras pagar el cruce; balance-epoca16.md)
   S.mats.amate = 6; S.codices = 25; S.egresTelpo = 23; S.egresCalme = 14; S.signoBien = 11; S.palabras = 2; S.promesas = 34;
   S.vioNace = true; S.vioPromesa = true; S.vioCanto = true; S.vioPalabra = true; S.vioTodos = true; S.vioCalme = true; S.vioEgreso = true; S.vioCodice = true; S.vioSigno = true;
   return S;
 }
-function arranqueSantiago() {
+function arranqueTrasAmsterdam() {   // Ámsterdam completa: la base de la llegada a Yverdon (antes, la de Santiago, que salió del viaje)
   const S = arranqueAmsterdam();
   S.ganadoAm = true; S.comenio = 2;
   for (const i of [63, 64, 65, 66, 67, 68]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
   S.alumnos = 113; S.docentes = 4; S.rep = 83; S.animo = 135;
-  S.pre = ARRANQUE_PRE.santiago; S.apr = 2.65e21; S.aprTotal = 1.2e22; S.tiempoJuego = 11491; // LA LLEGADA REAL del bot al cruce a Santiago (re-medida 2026-10-06 con China adentro: 191,5 min, Ámsterdam sola 18,0; 14 000 🏺 que el viaje topa, 2,7e21 📖 tras pagar el cruce; balance-epoca15.md)
+  S.pre = ARRANQUE_PRE.yverdon; S.apr = 2.65e21; S.aprTotal = 1.2e22; S.tiempoJuego = 12537; // LA LLEGADA REAL del bot al cruce a Santiago (re-medida 2026-10-06 con China adentro: 191,5 min, Ámsterdam sola 18,0; 14 000 🏺 que el viaje topa, 2,7e21 📖 tras pagar el cruce; balance-epoca15.md). Con Florencia adentro (2026-10-20), la misma llegada 17,4 min después: Ámsterdam llega con el mismo saber (balance-epoca16.md)
   S.mats.pliego = 11; S.forma = null; S.tiradas = 109; S.tiradasDe = { almanaque: 38, cartilla: 60, mapa: 6, orbis: 5 }; S.lectores = 207;   // el reparto por obra no lo mide el bot: el de la medición anterior, escalado a las 110 tiradas S.mapas = 6;
   S.vioForma = true; S.vioTirada = true; S.vioLlena = true; S.vioPapel = true; S.vioLectores = true; S.vioClase = true; S.vioOrbis = true;
   return S;
 }
-/* EL FUTURO (era21-plan): se llega al mismo punto del viaje al que llegaba Santiago (después de Ámsterdam, por el mismo
-   cruce): su receta es la de Santiago, provisional hasta que el bot la mida con la época adentro (balance-epoca21.md) */
-function arranqueFuturo() {
-  const S = arranqueSantiago();
-  S.pre = ARRANQUE_PRE.futuro;
+/* YVERDON (era17-plan) entra entre Ámsterdam y el futuro: su llegada es la que tenía el futuro (y antes Santiago), porque el
+   cruce de Ámsterdam cuesta lo mismo (investigacionYverdon = 1,5e21); y como lo que Yverdon gana se queda en Yverdon (sus
+   saberes rinden ahí, `bonoVive`; su renombre vuelve al de la llegada, `entrarEpoca`; sus hitos no traen niños), el futuro
+   llega como antes. El balance re-mide la receta del futuro con Yverdon adentro (balance-epoca17.md) */
+function arranqueYverdon() {
+  const S = arranqueTrasAmsterdam();
+  S.pre = ARRANQUE_PRE.yverdon;
   return S;
 }
-const ARRANQUE_PRE = { futuro: 14000, sumer: 900, egipto: 12000, agora: 7800, alejandria: 7564, roma: 9500, bagdad: 9500, china: 12000, tenochtitlan: 11000, paris: 12000, amsterdam: 13000, santiago: 14000 };
+/* NEW LANARK (era18-plan) entra entre Yverdon y el futuro: su llegada es la que tenía el futuro desde Yverdon, porque el cruce
+   cuesta lo mismo (investigacionNewLanark = investigacionFuturo); y como lo que New Lanark gana se queda en New Lanark (sus
+   saberes rinden ahí, `bonoVive`; su renombre vuelve al de la llegada, `entrarEpoca`; sus hitos no traen niños), el futuro
+   llega como antes. El balance re-mide la receta del futuro con New Lanark adentro (balance-epoca18.md) */
+function arranqueNewLanark() {
+  const S = arranqueYverdon();
+  S.ganadoYv = true; S.rousseau = 2;
+  for (const i of [99, 100, 101, 102, 103, 104]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.futuro; S.apr = 2.3e22; S.aprTotal = 1.79e24; S.tiempoJuego = 13262; S.rep = 84;   // LA LLEGADA REAL del bot al cruce que sale de Yverdon (medida 2026-10-21 con b-futuro-full: minuto 221,0, Yverdon sola 16,7; 14 000 🏺 que el viaje topa, topeFuturoYv; 2,3e22 📖 tras pagar el cruce; balance-epoca17.md)
+  S.ninosYv = []; S.visitaYv = null; S.entiendenYv = 110; S.enterasYv = 85; S.leccionesYv = 85; S.visitasYv = 3; S.repAntesYv = 84;   // lo que dejó el castillo en Yverdon (no rinde fuera de la Época 17)
+  S.mats.cosas = 4; S.vioCosas = true;   // lo que deja Yverdon
+  S.pre = ARRANQUE_PRE.newlanark;
+  return S;
+}
+/* LA EXPOSICIÓN DE PARÍS (era10-plan) entra entre New Lanark y el futuro: su llegada es la que tenía el futuro desde New Lanark,
+   porque el cruce cuesta lo mismo (investigacionExpo = investigacionFuturoNl); y como lo que París gana se queda en París (sus
+   saberes rinden ahí, `bonoVive`; su renombre vuelve al de la llegada, `entrarEpoca`; sus hitos no traen niños), el futuro
+   llega como antes. El balance re-mide la receta del futuro con París adentro (balance-epoca10.md) */
+function arranqueExpo() {
+  const S = arranqueNewLanark();
+  S.ganadoNl = true; S.owen = 2;
+  for (const i of [105, 106, 107, 108, 109, 110]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.expo; S.apr = 8e22; S.aprTotal = 3.23e24; S.tiempoJuego = 14371; S.rep = 84; S.repAntesNl = 84;   // LA LLEGADA del bot al cruce que sale de New Lanark (2026-11-29, b-futuro-full: minuto 239,5; 14 000 🏺 que el viaje topa). El 📖 que sobra de New Lanark depende del azar (de 3e22 a 1,35e23); al entrar se normaliza entre pisoAprExpo y topeAprExpo (entrarEpoca), así que la receta da lo mismo con cualquiera
+  S.ninosNl = []; S.jornadaNl = null; S.formadosNl = 109; S.jornadasNl = 24; S.mats.algodon = 74; S.vioAlgodon = true;   // lo que dejó la aldea (no rinde fuera de la Época 18)
+  return S;
+}
+/* EL FUTURO (era21-plan): se llega después de la Exposición de París (o, si el viaje la salta, de New Lanark, con la receta que
+   hoy es la llegada a París; si salta también New Lanark, de Yverdon; si salta también Yverdon, de Ámsterdam) */
+/* SANTINIKETAN (era11-santiniketan-plan): se llega después de la Exposición de París, con la receta que era la llegada al
+   futuro desde París (el 📖 de la llegada se normaliza en entrarEpoca: pisoAprSanti) */
+function arranqueSanti() {
+  const S = arranqueExpo();
+  S.ganadoEx = true; S.sarmiento = 2;
+  for (const i of [69, 70, 71, 72, 73, 74]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.santi; S.apr = 8e22; S.aprTotal = 4.55e24; S.tiempoJuego = 15386; S.rep = 84; S.repAntesEx = 84;   // LA LLEGADA del bot al cruce que sale de París (la de arranqueFuturo con París adentro: minuto 256,4; 14 000 🏺 que el viaje topa)
+  S.esperanEx = []; S.viajesEx = []; S.relojEx = (RELOJ_HASTA_EX - RELOJ_DESDE_EX) * RELOJ_SEG_EX; S.mats.cuadernos = 8; S.enviadosEx = 25; S.vioCuadernos = true;   // lo que dejó la Exposición (no rinde fuera de la Época 10)
+  return S;
+}
+/* CONWY (era12-plan): se llega después de Santiniketan, con la receta que era la llegada al futuro desde Santiniketan (el 📖 de
+   la llegada se normaliza en entrarEpoca: pisoAprConwy) */
+function arranqueConwy() {
+  const S = arranqueSanti();
+  S.ganadoSn = true; S.tagore = 2;
+  for (const i of [111, 112, 113, 114, 115, 116]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.conwy; S.apr = 8e22; S.aprTotal = 6.4e24; S.tiempoJuego = 16586; S.rep = 84; S.repAntesSn = 84;   // LA LLEGADA del bot al cruce que sale de Santiniketan (b-futuro-full: minuto 275,3; 14 000 🏺 que el viaje topa)
+  S.hoyosSn = Array.from({ length: 16 }, (_, i) => BOSQUE_SN.includes(i) ? { p: 'arbol', e: 400, lluvia: true, riego: 0, ritu: 1 } : { p: 'bancal', e: 400, lluvia: true, riego: 0, ritu: 1 }); S.mats.semillas = 6; S.semillasIniSn = true; S.vioSemillas = true; S.vioSiembra = true;   // lo que dejó la khoai (no rinde fuera de la Época 11)
+  return S;
+}
+/* ANGICOS (era13-plan): se llega después de Conwy, con la receta que era la llegada al futuro desde Conwy */
+function arranqueAngicos() {
+  const S = arranqueConwy();
+  S.ganadoCw = true; S.isaacs = 2;
+  for (const i of [117, 118, 119, 120, 121, 122]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.angicos; S.apr = 8e22; S.aprTotal = 9.2e24; S.tiempoJuego = 17666; S.rep = 84; S.repAntesCw = 84;   // LA LLEGADA del bot al cruce que sale de Conwy (b-futuro-full: minuto 294,4; 14 000 🏺 que el viaje topa)
+  S.esperanCw = []; S.alojadosCw = []; S.trenesCw = TRENES_CW.length; S.mats.cartas = 6; S.vioTren = true; S.vioAlojar = true; S.vioKorczak = true;   // lo que dejó el pueblo (no rinde fuera de la Época 12)
+  return S;
+}
+/* EL MIT (era19-plan): se llega después de Angicos, con la receta que era la llegada al futuro desde Angicos */
+function arranqueMit() {
+  const S = arranqueAngicos();
+  S.ganadoAn = true; S.freireAn = 2;
+  for (const i of [123, 124, 125, 126, 127, 128]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.mit; S.apr = 8e22; S.aprTotal = 1.1e25; S.tiempoJuego = 18866; S.rep = 84; S.repAntesAn = 84;   // LA LLEGADA del bot al cruce que sale de Angicos (la receta que era la llegada al futuro desde Angicos; 14 000 🏺 que el viaje topa)
+  S.mural = null; S.circulosAn = null; S.mats.palabras = 6; S.vioPalabras = true; S.vioCirculosAn = true;   // lo que dejó Angicos (no rinde fuera de la Época 13)
+  return S;
+}
+/* MONTEVIDEO (era20-plan): se llega después del MIT, con la receta que era la llegada al futuro desde el MIT */
+function arranqueMvd() {
+  const S = arranqueMit();
+  S.ganadoMit = true; S.papert = 2;
+  for (const i of [129, 130, 131, 132, 133, 134]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.mvd; S.apr = 8e22; S.aprTotal = 1.1e25; S.tiempoJuego = 20066; S.rep = 84; S.repAntesMit = 84;   // LA LLEGADA: la receta que era la llegada al futuro desde el MIT (14 000 🏺 que el viaje topa)
+  S.puestosMit = null; S.filaMit = null; S.mats.disquetes = 6; S.vioDisquetesMit = true; S.vioTortugaMit = true;   // lo que dejó el MIT (no rinde fuera de la Época 19)
+  return S;
+}
+function arranqueFuturo() {
+  if (!enViaje(17)) { const S = arranqueTrasAmsterdam(); S.pre = ARRANQUE_PRE.futuro; return S; }
+  if (!enViaje(18)) { const S = arranqueNewLanark(); S.pre = ARRANQUE_PRE.futuro; return S; }
+  if (!enViaje(10)) { const S = arranqueExpo(); S.pre = ARRANQUE_PRE.futuro; return S; }
+  if (enViaje(20)) {   // después de Montevideo, la última época histórica: el 📖, los 🏺, el renombre y la estación del año, los de siempre
+    const S = arranqueMvd();
+    S.ganadoMvd = true; S.resnick = 2;
+    for (const i of [135, 136, 137, 138, 139, 140]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+    S.pre = ARRANQUE_PRE.futuro; S.apr = 1.65e23; S.aprTotal = 1.1e25; S.tiempoJuego = 21266; S.rep = 84; S.repAntesMvd = 84;   // el reloj, 1200 s después del de la llegada a Montevideo (la misma estación)
+    S.casasMvd = null; S.envioMvd = null; S.mats.datos = 6; S.vioDatosMvd = true; S.vioRedMvd = true; S.vioRelevoMvd = true;   // lo que dejó Montevideo (no rinde fuera de la Época 20)
+    return S;
+  }
+  if (enViaje(19)) {   // después del MIT: el 📖, los 🏺, el renombre y la estación del año, los mismos que desde París
+    const S = arranqueMit();
+    S.ganadoMit = true; S.papert = 2;
+    for (const i of [129, 130, 131, 132, 133, 134]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+    S.pre = ARRANQUE_PRE.futuro; S.apr = 1.65e23; S.aprTotal = 1.1e25; S.tiempoJuego = 20066; S.rep = 84; S.repAntesMit = 84;   // el reloj, 1200 s después del de la llegada al MIT (la misma estación)
+    S.puestosMit = null; S.filaMit = null; S.mats.disquetes = 6; S.vioDisquetesMit = true; S.vioTortugaMit = true;   // lo que dejó el MIT (no rinde fuera de la Época 19)
+    return S;
+  }
+  if (enViaje(13)) {   // después de Angicos: el 📖, los 🏺, el renombre y la estación del año, los mismos que desde París
+    const S = arranqueAngicos();
+    S.ganadoAn = true; S.freireAn = 2;
+    for (const i of [123, 124, 125, 126, 127, 128]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+    S.pre = ARRANQUE_PRE.futuro; S.apr = 1.65e23; S.aprTotal = 1.1e25; S.tiempoJuego = 18866; S.rep = 84; S.repAntesAn = 84;   // el reloj, 1200 s después del de Conwy (la misma estación)
+    S.mural = null; S.circulosAn = null; S.mats.palabras = 6; S.vioPalabras = true; S.vioCirculosAn = true;   // lo que dejó Angicos (no rinde fuera de la Época 13)
+    return S;
+  }
+  if (enViaje(12)) {   // después de Conwy: el 📖, los 🏺, el renombre y la estación del año, los mismos que desde París
+    const S = arranqueConwy();
+    S.ganadoCw = true; S.isaacs = 2;
+    for (const i of [117, 118, 119, 120, 121, 122]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+    S.pre = ARRANQUE_PRE.futuro; S.apr = 1.65e23; S.aprTotal = 8e24; S.tiempoJuego = 17786; S.rep = 84; S.repAntesCw = 84;   // el reloj, 1200 s después del de Santiniketan (la misma estación)
+    S.esperanCw = []; S.alojadosCw = []; S.trenesCw = TRENES_CW.length; S.mats.cartas = 6; S.vioTren = true; S.vioAlojar = true; S.vioKorczak = true;   // lo que dejó el pueblo (no rinde fuera de la Época 12)
+    return S;
+  }
+  if (enViaje(11)) {   // después de Santiniketan: el 📖 de la llegada al futuro se normaliza al de siempre (pisoAprFuturoSn), y el renombre vuelve al de la llegada a Santiniketan
+    const S = arranqueSanti();
+    S.ganadoSn = true; S.tagore = 2;
+    for (const i of [111, 112, 113, 114, 115, 116]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+    S.pre = ARRANQUE_PRE.futuro; S.apr = 1.65e23; S.aprTotal = 5.9e24; S.tiempoJuego = 16586; S.rep = 84; S.repAntesSn = 84;   // la llegada desde Santiniketan (balance-epoca11.md): el 📖, el renombre y la estación del año (el reloj, 1200 s después del de París), los mismos que desde París
+    S.hoyosSn = Array.from({ length: 16 }, (_, i) => BOSQUE_SN.includes(i) ? { p: 'arbol', e: 400, lluvia: true, riego: 0, ritu: 1 } : { p: 'bancal', e: 400, lluvia: true, riego: 0, ritu: 1 }); S.mats.semillas = 6; S.semillasIniSn = true; S.vioSemillas = true; S.vioSiembra = true;   // lo que dejó la khoai (no rinde fuera de la Época 11)
+    return S;
+  }
+  const S = arranqueExpo();
+  S.ganadoEx = true; S.sarmiento = 2;
+  for (const i of [69, 70, 71, 72, 73, 74]) { S.tecs[i].fase = 'meseta'; S.tecs[i].nivel = 3; }
+  S.pre = ARRANQUE_PRE.futuro; S.apr = 1.65e23; S.aprTotal = 4.55e24; S.tiempoJuego = 15386; S.rep = 84; S.repAntesEx = 84;   // LA LLEGADA REAL del bot al cruce que sale de París (medida 2026-11-29 con b-futuro-full: minuto 256,4, París sola 16,9; 14 000 🏺 que el viaje topa, topeFuturoEx; balance-epoca10.md)
+  S.esperanEx = []; S.viajesEx = []; S.relojEx = (RELOJ_HASTA_EX - RELOJ_DESDE_EX) * RELOJ_SEG_EX; S.mats.cuadernos = 8; S.enviadosEx = 25; S.vioCuadernos = true;   // lo que dejó la Exposición (no rinde fuera de la Época 10)
+  return S;
+}
+const ARRANQUE_PRE = { mvd: 14000, mit: 14000, angicos: 14000, conwy: 14000, santi: 14000, expo: 14000, newlanark: 14000, yverdon: 14000, florencia: 11000, futuro: 14000, sumer: 900, egipto: 12000, agora: 7800, alejandria: 7564, roma: 9500, bagdad: 9500, china: 12000, tenochtitlan: 11000, paris: 12000, amsterdam: 13000 };
 if (ARRANQUE_SUMER) {
   S = arranqueSumer();
   entrarEpoca(2);
@@ -226,12 +377,48 @@ if (ARRANQUE_SUMER) {
 if (ARRANQUE_FUTURO) {
   S = arranqueFuturo();
   entrarEpoca(21);
-  toast(TXT_LLEGA_FUTURO, 15000);
+  toast(!enViaje(17) ? TXT_LLEGA_FUTURO : !enViaje(18) ? TXT_LLEGA_FUTURO_YV : enViaje(20) ? TXT_LLEGA_FUTURO_MVD : enViaje(19) ? TXT_LLEGA_FUTURO_MIT : enViaje(13) ? TXT_LLEGA_FUTURO_AN : enViaje(12) ? TXT_LLEGA_FUTURO_CW : enViaje(11) ? TXT_LLEGA_FUTURO_SN : enViaje(10) ? TXT_LLEGA_FUTURO_EX : TXT_LLEGA_FUTURO_NL, 15000);
   toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
-} else if (ARRANQUE_SANTIAGO) {
-  S = arranqueSantiago();
+} else if (ARRANQUE_MVD) {
+  S = arranqueMvd();
+  entrarEpoca(20);
+  toast(TXT_LLEGA_MVD, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_MIT) {
+  S = arranqueMit();
+  entrarEpoca(19);
+  toast(TXT_LLEGA_MIT, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_ANGICOS) {
+  S = arranqueAngicos();
+  entrarEpoca(13);
+  toast(TXT_LLEGA_ANGICOS, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_CONWY) {
+  S = arranqueConwy();
+  entrarEpoca(12);
+  toast(AVISO_CONWY, 9000);
+  toast(TXT_LLEGA_CONWY, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_SANTI) {
+  S = arranqueSanti();
+  entrarEpoca(11);
+  toast(TXT_LLEGA_SANTI, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_EXPO) {
+  S = arranqueExpo();
   entrarEpoca(10);
-  toast('🎒 <b>Pasan casi dos siglos y un océano: Santiago de Chile.</b> Al pie de la cordillera, una república nueva quiere una escuela en cada pueblo. Pero no hay maestros: hay que formarlos, y mandarlos lejos.', 14000);
+  toast(TXT_LLEGA_EXPO, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_NEWLANARK) {
+  S = arranqueNewLanark();
+  entrarEpoca(18);
+  toast(TXT_LLEGA_NEWLANARK, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_YVERDON) {
+  S = arranqueYverdon();
+  entrarEpoca(17);
+  toast(TXT_LLEGA_YVERDON, 14000);
   toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
 } else if (ARRANQUE_AMSTERDAM) {
   S = arranqueAmsterdam();
@@ -246,7 +433,12 @@ if (ARRANQUE_FUTURO) {
 } else if (ARRANQUE_TENOCHTITLAN) {
   S = arranqueTenochtitlan();
   entrarEpoca(7);
-  toast('🌋 <b>Pasan tres siglos y un océano: Tenochtitlan.</b> Del otro lado del mar, en un mundo que Europa todavía no conoce, los mexicas fundan una ciudad sobre el agua, en un lago entre volcanes. Ahí todos los niños van a la escuela.', 14000);
+  toast(TXT_LLEGA_TENOCHTITLAN, 14000);
+  toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
+} else if (ARRANQUE_FLORENCIA) {
+  S = arranqueFlorencia();
+  entrarEpoca(16);
+  toast(TXT_LLEGA_FLORENCIA, 14000);
   toast('🔬 <i>Partida de validación: el laboratorio no lee ni escribe tu partida real. Si recargas, la época vuelve a empezar.</i>', 9000);
 } else if (ARRANQUE_CHINA) {
   S = arranqueChina();
@@ -394,6 +586,33 @@ function avanzarCuadro(now) {
       colectibles.push(conCa ? { ...donde, mat: mCa } : donde);
       nextColect = t + 7 + Math.random() * 6;
       if (!conCa && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 18 && colectibles.length < 2) {
+      // NEW LANARK: las balas de algodón en rama que llegan al patio de los molinos, desde la hilandería; solo hasta cubrir lo que
+      // pide crear el Institute (el algodón de la escuela lo trae el molino); antes, o si ya alcanza, la chispa
+      const mAl = MATERIALES.find(m => m.k === 'algodon');
+      const conAl = S.tecs[105] && S.tecs[105].fase !== 'sin' && !matSobra('algodon');
+      const donde = conAl ? { ...puntoDeForrajeo(mAl), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conAl ? { ...donde, mat: mAl } : donde);
+      nextColect = t + 8 + Math.random() * 7;
+      if (!conAl && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 17 && colectibles.length < (faltanCosasYv() ? 3 : 2)) {
+      // YVERDON: las cosas del paseo (en la orilla y en el camino de la colina) desde el Emilio (las pide el castillo, y cada niño
+      // se lleva una a su lección); antes, o si ya sobran, la chispa
+      const mCo = MATERIALES.find(m => m.k === 'cosas');
+      const conCo = S.tecs[99] && S.tecs[99].fase !== 'sin' && !matSobra('cosas');
+      const donde = conCo ? { ...puntoDeForrajeo(mCo), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conCo ? { ...donde, mat: mCo } : donde);
+      nextColect = t + (faltanCosasYv() ? 4 + Math.random() * 4 : 8 + Math.random() * 7);   // con niños esperando y la cesta corta, el paseo trae luces más seguido y hasta tres a la vez (una persona no puede estar en todo)
+      if (!conCo && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 16 && colectibles.length < 2) {
+      // FLORENCIA: la botica del speziale deja pigmento desde el libro del arte (lo pide la bottega, y cada retablo gasta uno);
+      // antes, o si ya sobra, la chispa
+      const mPg = MATERIALES.find(m => m.k === 'pigmento');
+      const conPg = S.tecs[93] && S.tecs[93].fase !== 'sin' && (S.mats.pigmento || 0) < matPendiente('pigmento') + 4;
+      const donde = conPg ? { ...puntoDeForrajeo(mPg), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conPg ? { ...donde, mat: mPg } : donde);
+      nextColect = t + 8 + Math.random() * 7;
+      if (!conPg && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
     } else if (S.era === 15 && colectibles.length < 2) {
       // KAIFENG: el horno de hollín, junto a los pinos al pie de la muralla, deja tinta desde que abre la escuela de la prefectura (la pide la
       // imprenta de los clásicos); antes, o si ya sobra, la chispa
@@ -412,14 +631,57 @@ function avanzarCuadro(now) {
       colectibles.push(conAt ? { ...donde, mat: mAt } : donde);
       nextColect = t + (conAt ? 5 + Math.random() * 4 : 7 + Math.random() * 6);
       if (!conAt && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 20 && colectibles.length < 2) {
+      // MONTEVIDEO: los datos, donde hay señal (la vereda de la escuela, el cibercafé, la plaza con wifi); si ya sobran, la chispa
+      const mDa = MATERIALES.find(m => m.k === 'datos');
+      const conDa = webMvd() && !matSobra('datos');
+      const donde = conDa ? { ...puntoDeForrajeo(mDa), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conDa ? { ...donde, mat: mDa } : donde);
+      nextColect = t + (conDa ? 6 + Math.random() * 4 : 8 + Math.random() * 7);
+      if (!conDa && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 19 && colectibles.length < 2) {
+      // EL MIT: los disquetes, junto a las máquinas (la repisa, la impresora); si ya sobran, la chispa
+      const mDi = MATERIALES.find(m => m.k === 'disquetes');
+      const conDi = tortugaPisoMit() && !matSobra('disquetes');
+      const donde = conDi ? { ...puntoDeForrajeo(mDi), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conDi ? { ...donde, mat: mDi } : donde);
+      nextColect = t + (conDi ? 6 + Math.random() * 4 : 8 + Math.random() * 7);
+      if (!conDi && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 13 && colectibles.length < 2) {
+      // ANGICOS: las palabras, donde la gente trabaja y conversa (la feria, la cárcel, el camino de los círculos); si sobran, la chispa
+      const mPa = MATERIALES.find(m => m.k === 'palabras');
+      const conPa = escucharAn() && !matSobra('palabras');
+      const donde = conPa ? { ...puntoDeForrajeo(mPa), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conPa ? { ...donde, mat: mPa } : donde);
+      nextColect = t + (conPa ? 6 + Math.random() * 4 : 8 + Math.random() * 7);
+      if (!conPa && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 12 && colectibles.length < 2) {
+      // CONWY: las cartas, en el buzón rojo y en las puertas de los niños bien recibidos; si ya sobran, la chispa. Más bien
+      // recibidos, más seguido
+      const mCa = MATERIALES.find(m => m.k === 'cartas');
+      const conCa = alojarAbierto() && !matSobra('cartas');
+      const donde = conCa ? { ...puntoDeForrajeo(mCa), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conCa ? { ...donde, mat: mCa } : donde);
+      nextColect = t + (conCa ? cartasRitmoCw() + Math.random() * 3 : 8 + Math.random() * 7);
+      if (!conCa && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+    } else if (S.era === 11 && colectibles.length < 2) {
+      // SANTINIKETAN: las semillas caen bajo los árboles grandes (los dos chhatim, y después los de la khoai) desde el áshram;
+      // si ya sobran, la chispa. Más árboles grandes, más seguido
+      const mSe = MATERIALES.find(m => m.k === 'semillas');
+      const conSe = chhatimSn() && !matSobra('semillas');
+      const donde = conSe ? { ...puntoDeForrajeo(mSe), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conSe ? { ...donde, mat: mSe } : donde);
+      nextColect = t + (conSe ? Math.max(5, 11 - grandesSn()) + Math.random() * 5 : 8 + Math.random() * 7);
+      if (!conSe && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
     } else if (S.era === 10 && colectibles.length < 2) {
-      // SANTIAGO: la diligencia de Valparaíso deja pizarras (cada normalista lleva las suyas); si ya sobra, la chispa
-      const mPz = MATERIALES.find(m => m.k === 'pizarra');
-      const conPz = (S.mats.pizarra || 0) < (normalAbierta() ? 8 : matPendiente('pizarra') + 4);
-      const donde = conPz ? { ...puntoDeForrajeo(mPz), born: t } : { ...puntoDeChispa(), born: t, mat: null };
-      colectibles.push(conPz ? { ...donde, mat: mPz } : donde);
-      nextColect = t + 8 + Math.random() * 7;
-      if (!conPz && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
+      // LA EXPOSICIÓN: las cajas de cuadernos que mandan las escuelas del mapa, al muelle del Sena y a la puerta del Palacio (cada
+      // normalista se lleva uno de útiles; el Congreso los pide para sus vitrinas); si ya sobran, la chispa. Más escuelas, más seguido
+      const mCu = MATERIALES.find(m => m.k === 'cuadernos');
+      const conCu = prusiaEx() && !matSobra('cuadernos');
+      const donde = conCu ? { ...puntoDeForrajeo(mCu), born: t } : { ...puntoDeChispa(), born: t, mat: null };
+      colectibles.push(conCu ? { ...donde, mat: mCu } : donde);
+      nextColect = t + (conCu ? Math.max(5, 12 - paisesConEscuelaEx()) + Math.random() * 5 : 8 + Math.random() * 7);
+      if (!conCu && !S.vioChispa) { S.vioChispa = true; toast('✨ <b>La chispa de curiosidad.</b> Aparece sola por el mundo de vez en cuando: tócala antes de que se apague y suma saber extra.', 11000); }
     } else if (S.era === 9 && colectibles.length < 2) {
       // ÁMSTERDAM: el molino de papel, sobre el bastión, deja pliegos (cada tirada gasta uno); si ya sobra, la chispa
       const mPl = MATERIALES.find(m => m.k === 'pliego');
@@ -1082,6 +1344,6 @@ if (MODO_LAB) window.__lab = {
   get tJuegoVis() { return tJuegoVis; }, set tJuegoVis(v) { tJuegoVis = v; },
   set fuegoVis(v) { fuegoVis = v; },
   get colectibles() { return colectibles; }, // las luces del mundo, para que el lab pueda tocarlas con coordenadas reales
-  BALANCE, MATERIALES, MAT_DE_TEC, MAT_COSTO, VISITAS, sfx, fx, ARCO_EPOCAS, AUTORES_AL, OBRAS_BA, SIGNOS_TE, NINOS_TE, TIEMPOS_PA, TAREAS_PA, CUESTIONES_PA, OBRAS_AM, PUEBLOS_SA, SALAS_RO, NINOS_RO // el arco entra al puente el 2026-08-24: el bot de las épocas con hitos propios lo necesita
+  BALANCE, MATERIALES, MAT_DE_TEC, MAT_COSTO, VISITAS, sfx, fx, ARCO_EPOCAS, AUTORES_AL, OBRAS_BA, SIGNOS_TE, NINOS_TE, TIEMPOS_PA, TAREAS_PA, CUESTIONES_PA, OBRAS_AM, PAISES_EX, GRISES_EX, PLANTAS_SN, BOSQUE_SN, SOL_SN, ESTACIONES_SANTI, CASAS_CW, TIPO_CASA_CW, NECESIDADES_CW, DESEOS_CW, TRENES_CW, ESTACIONES_CONWY, CIRCULOS_AN, FAMILIAS_AN, PALABRAS_AN, ESTACIONES_ANGICOS, PROCS_MIT, PROYECTOS_MIT, PUESTOS_MIT, ESTACIONES_MIT, BARRIO_MVD, ENVIOS_MVD, ESTACIONES_MVD, SALAS_RO, NINOS_RO, COSAS_YV, PASOS_YV, VISITANTES_YV, NINOS_NL, DESTINOS_NL, TACOS_NL // el arco entra al puente el 2026-08-24: el bot de las épocas con hitos propios lo necesita
 };
 if (VER_PORTADA) abrirPortada(true);

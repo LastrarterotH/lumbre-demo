@@ -38,6 +38,8 @@ const FAROLES = [{ x: 7.75, y: 11.0 }, { x: 10.45, y: 11.05 }, { x: 12.3, y: 14.
 const SC = PZ.ANCLAS.scriptorium;
 const SITIOS = {
   copiar: [[-0.55, 0.65], [-0.25, 0.65], [0.05, 0.65], [0.35, 0.65], [-0.4, 0.95], [-0.1, 0.95], [0.2, 0.95], [-0.55, 1.25], [-0.25, 1.25], [0.05, 1.25]].map(([dx, dz]) => [SC.x + dx, SC.y + dz]),
+  // cantar las horas: en fila frente al campanario de la abadía, mirando a la iglesia (revisión de mecánicas, 2026-10-20)
+  cantar: [[14.55, 7.35], [14.85, 7.35], [15.15, 7.35], [15.45, 7.35], [14.55, 7.7], [14.85, 7.7], [15.15, 7.7], [15.45, 7.7], [14.7, 8.05], [15.0, 8.05], [15.3, 8.05], [15.6, 8.05]],
   disputar: [[9.5, 9.45], [9.8, 9.45], [9.5, 9.75], [9.8, 9.75], [9.5, 10.05], [9.8, 10.05], [9.5, 10.35], [9.8, 10.35], [11.75, 9.6], [12.05, 9.6], [11.75, 9.9], [12.05, 9.9]],
 };
 
@@ -179,7 +181,7 @@ export default {
         luzN.intensity = ve ? 0.9 + 0.25 * Math.sin(t * 9) : 0;
         if (!ve) return;
         chs.userData.titilar(t); ar.userData.temblar(t);
-        tocable(x, z, { k: 'secreto', id: 'notoria', x, y: z }, { rx: 20, ry: 14, dy: 10 });
+        secretoALaVista('notoria'); tocable(x, z, { k: 'secreto', id: 'notoria', x, y: z }, { rx: 20, ry: 14, dy: 10 });
       };
     })();
 
@@ -252,6 +254,7 @@ export default {
       let plan = [], planM = [], vivosVis = vis;
       if (tarea === 'copiar' && scriptoriumAbierto()) plan = SITIOS.copiar.map(([x, z]) => ({ x, z, mira: { x: SC.x, y: SC.y }, pose: 'leer' }));
       else if (tarea === 'disputar' && disputaAbierta()) plan = SITIOS.disputar.map(([x, z]) => ({ x, z, mira: { x: L.MONTANA.x, y: L.MONTANA.y - 0.2 }, pose: 'suelo' }));
+      else if (tarea === 'cantar') plan = SITIOS.cantar.map(([x, z]) => ({ x, z, mira: { x: L.CAMPANA.x, y: L.CAMPANA.y - 1.2 }, pose: 'cantar' }));
       else if (tarea === 'descansar') { plan = []; if (deNoche) vivosVis = 0; }
       else if (deNoche && !tarea) vivosVis = 0;
       else corros.forEach((sitios, m) => { for (let j = 0; j < Math.min(cupos[m] || 0, sitios.length) && plan.length < vis; j++) { plan.push(sitios[j]); planM.push(m); } });
@@ -296,7 +299,7 @@ export default {
       faroles.forEach(Q => { const ll = Q.l.userData.llama; ll.visible = oscuro; ll.scale.setScalar(1 + 0.15 * Math.sin(t * 11 + Q.x)); });
       luzCite.intensity = n1 * 2.4 * (0.9 + 0.1 * Math.sin(t * 7));
       luzEscuelas.intensity = n1 * (tarea === 'leer' ? 3.2 : 1.4) * (0.9 + 0.1 * Math.sin(t * 9));
-      luzAbadia.intensity = n1 * (tarea === 'copiar' ? 2.8 : 1.4) * (0.9 + 0.1 * Math.sin(t * 8));
+      luzAbadia.intensity = n1 * (tarea === 'copiar' || tarea === 'cantar' ? 2.8 : 1.4) * (0.9 + 0.1 * Math.sin(t * 8));
       luzColegios.intensity = n1 * 1.8 * (0.9 + 0.1 * Math.sin(t * 6));
 
       secretoNotoria(t, dt, luz, e8);

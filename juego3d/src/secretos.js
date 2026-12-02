@@ -307,24 +307,6 @@ export function cartelRosacruz(K) {
   return g;
 }
 
-/* SANTIAGO: la logia. Una sala abierta al frente: el piso de damero, las dos columnas de la entrada, el altar con el libro
-   abierto, la escuadra y el compás, y la vela. Solo se ve de noche, en invierno. */
-export function logiaMasonica(K) {
-  const g = new THREE.Group(); g.userData.vivo = true;
-  const tx = texturaCanvas(64, 64, (c, W) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 ? '#1e1c1a' : '#f2eee4'; c.fillRect(i * 8, j * 8, 8, 8); } });
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.32), new THREE.MeshBasicMaterial({ map: tx })); piso.geometry.userData.propia = true; piso.rotation.x = -Math.PI / 2; piso.position.y = 0.012; g.add(piso);
-  [-1, 1].forEach(l => { const c = K.malla(K.cilindro(0.02, 0.022, 0.26, 8), l < 0 ? '#2a2622' : '#e8e0cc', { grosor: 0.002 }); c.position.set(l * 0.15, 0.13, 0.13); g.add(c);
-    const b = K.malla(K.esfera(0.026, 0.4), '#c9a24a', { sinTinta: true }); b.position.set(l * 0.15, 0.275, 0.13); g.add(b); });
-  const al = K.malla(K.caja(0.12, 0.08, 0.08), '#5a3a24', { grosor: 0.002 }); al.position.set(0, 0.04, -0.08); g.add(al);
-  const li = K.malla(K.caja(0.08, 0.008, 0.06), '#efe4c8', { sinTinta: true }); li.position.set(0, 0.085, -0.08); g.add(li);
-  const es = K.malla(K.caja(0.05, 0.004, 0.008), '#c9a24a', { sinTinta: true }); es.position.set(-0.01, 0.092, -0.07); es.rotation.y = 0.78; g.add(es);   // la escuadra
-  const co = K.malla(K.caja(0.05, 0.004, 0.006), '#c9a24a', { sinTinta: true }); co.position.set(0.01, 0.094, -0.07); co.rotation.y = -0.78; g.add(co);   // el compás
-  const ve = K.malla(K.cilindro(0.008, 0.009, 0.05, 6), '#f2ead6', { sinTinta: true }); ve.position.set(0.05, 0.11, -0.1); g.add(ve);
-  const llama = K.malla(K.esfera(0.011, 0.4), '#ffd27a', { sinTinta: true, emissive: '#ffb04a', emissiveIntensity: 1.4 }); llama.position.set(0.05, 0.145, -0.1); llama.scale.set(1, 1.7, 1); g.add(llama);
-  g.userData.temblar = t => { llama.scale.set(1, 1.6 + 0.3 * Math.sin(t * 13), 1); };
-  return g;
-}
-
 /* EL ARS MAGNA DE RAMON LLULL (el futuro, era21-plan): tres discos de papel, uno dentro de otro, con las letras de las
    ideas en el borde (la B de la bondad, la C de la grandeza, la D de la eternidad…), clavados por el centro en una tabla
    y girando cada uno a su ritmo, como en las figuras del Ars generalis ultima (hacia 1305). Una lámpara al lado.

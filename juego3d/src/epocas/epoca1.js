@@ -218,7 +218,7 @@ export default {
         if (!ve) return;
         h.material.opacity = 0.8 + 0.12 * Math.sin(t * 7.3) * Math.sin(t * 3.1); an.userData.llama.scale.set(1, 1 + 0.25 * Math.sin(t * 12), 1);
         ch.visible = !secretoHallado('hechicero'); ch.userData.titilar(t);
-        tocable(w.x, w.z, { k: 'secreto', id: 'hechicero', x: w.x, y: w.z }, { rx: 22, ry: 16, dy: 18 });
+        secretoALaVista('hechicero'); tocable(w.x, w.z, { k: 'secreto', id: 'hechicero', x: w.x, y: w.z }, { rx: 22, ry: 16, dy: 18 });
       };
     })();
     function sincronizar(t, dt) {

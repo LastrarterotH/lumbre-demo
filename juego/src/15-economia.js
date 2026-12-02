@@ -23,9 +23,25 @@ function memoriaTope() {
 }
 function costoMilenios() { return S.era === 1 ? Math.max(BALANCE.investigacionMilenios, memoriaTope()) : BALANCE.investigacionMilenios; }
 function memoriaLlena() { return S.era === 1 && S.apr >= costoMilenios() * 0.999; }
-function multAgora() { return S.era === 4 ? repertorioBono() : S.era === 5 ? fondoBono() : S.era === 6 ? bibliotecaBono() : S.era === 7 ? codiceBono() * cantoBono() : S.era === 8 ? librosBono() * lecturaBono() * licenciaBono() : S.era === 9 ? lectoresBono() : S.era === 10 ? alfabetoBono() : S.era === 14 ? letradosBono() : S.era === 15 ? gobiernoBono() : S.era === 21 ? entendidosBono() * confianzaBono() : 1; }   // TENOCHTITLAN: los códices pintados (tope +30 %) y la noche que sigue al canto // ATENAS: el repertorio (los que respondieron enseñan a los demás; tope +30%). ALEJANDRÍA: el fondo catalogado (tope +30%)
+function multAgora() { return S.era === 20 ? luzBonoMvd() : S.era === 19 ? tortugaBonoMit() : S.era === 13 ? lectoresBonoAn() : S.era === 12 ? alojadosBonoCw() : S.era === 11 ? escuelaBonoSn() : S.era === 4 ? repertorioBono() : S.era === 5 ? fondoBono() : S.era === 6 ? bibliotecaBono() : S.era === 7 ? codiceBono() * cantoBono() : S.era === 8 ? librosBono() * lecturaBono() * licenciaBono() : S.era === 9 ? lectoresBono() : S.era === 10 ? escuelasBonoEx() : S.era === 14 ? letradosBono() : S.era === 15 ? gobiernoBono() : S.era === 16 ? tallerBono() : S.era === 17 ? intuicionBono() : S.era === 18 ? caracterBono() : S.era === 21 ? entendidosBono() * confianzaBono() : 1; }   // TENOCHTITLAN: los códices pintados (tope +30 %) y la noche que sigue al canto // ATENAS: el repertorio (los que respondieron enseñan a los demás; tope +30%). ALEJANDRÍA: el fondo catalogado (tope +30%)
 function costoDocente() { return Math.round(BALANCE.docente.costoBase * Math.pow(BALANCE.docente.factorCosto, S.docentes - 1) * (madrasaLista() ? 0.8 : 1)); }   // BAGDAD: con la madrasa y su renta, los maestros cuestan menos
 function hayValle() { return S.tecs.some(t => t.fase === 'valle'); }
+/* EL ÁNIMO (revisión de mecánicas, 2026-10-20). Antes bajaba mientras CUALQUIER saber juntara polvo, que es casi siempre, y
+   subía apenas: vivía pegado a su piso de 40 (un −30 % fijo) y la merienda, a 50 📖, solo compensaba lo que bajaba. El bot la
+   tomaba sin parar y medía con el ánimo al tope, así que una persona aprendía bastante más lento que lo medido. Ahora el polvo
+   desanima solo cuando lleva más de `gracia` segundos sin que nadie lo enseñe; sin polvo viejo el ánimo se recupera rápido; la
+   merienda sube el doble y cuesta de verdad (teCosto: unos segundos de lo que aprende la escuela). */
+/* YVERDON, EL EMILIO (pulido 2026-10-22): es una herencia, un libro que nadie puede enseñar todavía porque aún no hay maestros; no junta
+   polvo ni cansa a nadie hasta que el castillo se compra (como el rollo de Alejandría, que no se empolva antes del barco). */
+function polvoReal(i) {   // YVERDON: el Emilio no junta polvo antes del castillo, y el castillo tampoco antes de su primera lección (nadie sabe usarlo aún: los niños llegan con los maestros)
+  if (i === 92) return false;   // EL FUTURO: la pregunta abierta (saber 92, id 'preguntaabierta') no se resuelve: no junta polvo
+  if (S.era !== 17) return true;
+  if (i === 99) return !(S.tecs[100] && S.tecs[100].fase === 'sin');
+  if (i === 100) return (S.leccionesYv || 0) > 0;
+  return true;
+}
+function polvoViejo() { return S.tecs.some((t, i) => t.fase === 'valle' && polvoReal(i) && (t.vt || 0) > BALANCE.animo.gracia); }
+function teCosto() { return Math.max(BALANCE.te.costo, Math.round(tasa() * BALANCE.te.segundos)); }
 
 function debito(sel, txt, gana) { // GRAMÁTICA D: todo gasto se ve SALIR de su indicador (y lo ganado, ENTRAR)
   const el = typeof sel === 'string' ? document.getElementById(sel) : sel;
@@ -54,20 +70,52 @@ function comprarTec(i) {
   t.fase = 'novedad'; t.t = BALANCE.novedadDur * (escrita ? 1.5 : 1);
   if (escrita && !S.vioNovedadEscrita) { S.vioNovedadEscrita = true; setTimeout(() => toast('🧱 <b>Lo escrito tarda en olvidarse.</b> Con la tablilla, la edubba anota cómo se usa cada saber nuevo: su novedad dura la mitad más antes de juntar polvo.', 12000), 2800); }
   sfx.campana();
-  toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.año}). ¡Todos quieren probar${pron(T.id)}!`);
+  if (S.era === 20 && CREA_MVD[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${minusNom(T.nombre)}</b> (${T.añoTxt || T.año}). ${CREA_MVD[T.id]}`);   // cada saber de Montevideo dice lo suyo
+  else if (S.era === 19 && CREA_MIT[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_MIT[T.id]}`);   // cada saber del MIT dice lo suyo
+  else if (S.era === 13 && CREA_AN[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_AN[T.id]}`);   // cada saber de Angicos dice lo suyo
+  else if (S.era === 12 && CREA_CW[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_CW[T.id]}`);   // cada saber de Conwy dice lo suyo
+  else if (S.era === 11 && CREA_SN[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_SN[T.id]}`);   // cada saber de Santiniketan dice lo suyo, como los de París
+  else if (S.era === 10 && CREA_EX[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_EX[T.id]}`);   // cada saber de la Exposición dice lo suyo, como los de New Lanark
+  else if (S.era === 18 && CREA_NL[T.id]) toast(`🛠️ ${LEX().llega}${/p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_NL[T.id]}`);   // cada saber de New Lanark dice lo suyo, como los de Yverdon
+  else if (S.era === 17 && CREA_YV[T.id]) toast(`🛠️ ${LEX().llega} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ${CREA_YV[T.id]}`);   // cada saber de Yverdon dice lo suyo (los tres decían «¡Todos quieren probarlo!»)
+  else toast(`🛠️ ${T.llega || LEX().llega}${!T.llega && /p$/.test(T.genero || '') ? 'n' : ''} <b>${T.nombre.charAt(0).toLowerCase() + T.nombre.slice(1)}</b> (${T.añoTxt || T.año}). ¡Todos quieren probar${pron(T.id)}!`);
 }
+const CREA_MVD = { webBarrio: 'El cibercafé de la esquina: lo que se comparte vuela entre los que ya están conectados.', ceibal: 'La escuela reparte las XO: se abre la red del barrio, por dónde entra lo que manda la maestra.',
+  wikipedia: 'Lo que llega a una casa con laptop llega con más, y aparecen líneas nuevas entre casas que no se hablaban.', scratch: 'Lo que se comparte vuelve rehecho; algunos envíos piden laptop.',
+  escuelaCasa: 'Cuando el barrio la aprenda, la escuela cierra: la red queda como la única escuela, todo sale también por la tele y la radio, y llegan los cuadernillos de papel.', vueltaMvd: 'Desde ahora, pulir los saberes del barrio cuesta y tarda mucho menos, y cada etapa pulida sigue sola con la siguiente si alcanza el saber. Cuando el barrio la aprenda, la escuela se reabre.' };
+const CREA_MIT = { tortugaPiso: 'Una cúpula con un lápiz: dibuja en el papel lo que se le ordena.', salaMit: 'Cada niño llega con un proyecto, y su tortuga lo dibuja.',
+  depurar: 'Un programa que no hace lo que se quería tiene un error que se puede encontrar.', companero: 'El que ya sabe ayuda al que todavía no.',
+  legoMit: 'Lo que se construye con ladrillos, motores y sensores, se programa.', cdrom: 'Desde ahora, pulir los saberes de la sala cuesta y tarda mucho menos, y cada etapa pulida sigue sola con la siguiente si alcanza el saber: buscar en vez de construir.' };
+const CREA_AN = { cartillaAn: 'La misma lección para todo el país, a la luz de un quinqué.', escucharAn: 'Los estudiantes anotan cómo habla la gente: de ahí saldrán las palabras.',
+  fichasAn: 'Antes de la primera palabra, el círculo descubre que ya hace cultura.', palabraAn: 'Cada noche, cada círculo recibe su palabra generadora.',
+  pasosAn: 'Pasos chicos y la respuesta al momento: lo ejercitado no se olvida.', hora40: 'Cada uno escribe su nombre delante del pueblo.' };
+const CREA_CW = { radioCw: 'La lección llega por el aire a muchas aulas a la vez.', evacuacion: 'Desde mañana llegan trenes de Liverpool: hay que hacer sitio.',
+  turnodoble: 'De mañana los del pueblo, de tarde los de la ciudad.', dicenninos: 'Por primera vez se les pregunta a ellos.',
+  entrenar: 'Las tareas, partidas en pasos; en las granjas hay brazos para un niño más.', derechoCw: 'Toda persona tiene derecho a la educación.' };
+const CREA_SN = { chhatim: 'Bajo los dos chhatim empiezan a caer semillas.', bajoarboles: 'Cinco alumnos y un maestro, sentados en corro: la khoai espera que se plante.',
+  tallerSn: 'La cosecha de los bancales se vuelve tela, cerámica y cestos para la feria de invierno, y lo que hacen los corros bajo los árboles también se vende.', fiestas: 'El año del áshram se canta, estación por estación.',
+  visva: 'Llegan maestros y libros de otros países.', sriniketan: 'La khoai se agranda con cuatro hoyos en la aldea de Surul, y la escuela y la aldea trabajan a la par: desde ahora, pulir los saberes de Santiniketan cuesta y tarda un tercio menos, y cada etapa sigue sola con la siguiente si alcanza el 📖.' };
+const CREA_EX = { prusia: 'Los primeros cuadernos de sus alumnos ya vienen en camino a la Exposición.', normalEx: 'Aquí se forman los maestros que van a enseñar donde falten.',
+  kinderEx: 'Los más chicos dejan de esperar en la calle.', leyEx: 'La escuela pasa a ser obra del Estado.',
+  lecturaEx: 'El mismo libro en todas las manos.', congresoEx: 'Los países llegan con sus vitrinas, y el año llega a 1889.' };
+const CREA_NL = { hilanderia: 'El río mueve las ruedas, y la campana llama a los niños de la aldea.', monitor: 'Junto a cada puesto del molino, un taco de cuatro colores.',
+  parvulos: 'Los más chicos ya no se quedan solos en la casa.', institute: 'De día, la escuela de los niños; de noche, la de los que trabajan.',
+  lancasterNl: 'Los mayores enseñan a los menores: caben más, y se entiende menos.', leyfabricas: 'Lo que era la decisión de un patrón pasa a ser ley.' };
+const CREA_YV = { emilio: 'Los maestros que lleguen al castillo lo traerán leído.', castillo: 'La ciudad se lo ofrece a Pestalozzi para su instituto.',
+  paseo: 'Cada luz de la orilla y de la colina trae una cosa más.', abc: 'Ejercicios para aprender a mirar las medidas de las formas.',
+  ninas: 'El mismo método, en una casa aparte.', seminario: 'Prusia manda a sus maestros jóvenes a aprender.' };
 function formarTec(i) {
   const T = BALANCE.tecnologias[i], t = S.tecs[i];
   if (t.fase !== 'valle' || S.apr < T.formCosto) return;
   S.apr -= T.formCosto;
-  debito('r-apr', `−${fmt(T.formCosto)} 📖`);
+  debito('r-apr', `−${fmtS(T.formCosto)} 📖`);
   // lo que se canta se aprende antes: el tambor acorta la espera. La duración REAL se guarda en t.dur para
   // que la barra de progreso siga siendo honesta (empezar en 0 y llenarse, no arrancar ya "adelantada").
   // C8: en Egipto, con Ptahhotep adoptado, quien sabe escuchar enseña antes: instruir a los maestros toma un 25 % menos
   const escucha = S.era === 3 && S.ptahhotep === 2;
   t.fase = 'formando'; t.dur = T.formDur * (1 - tamborRitmo()) * (escucha ? 0.75 : 1) * manualEuclides() * papelAbarata(); t.t = t.dur;   // ALEJANDRÍA: con los Elementos se enseña con manual; BAGDAD: con papel, lo escrito abarata enseñar
   if (escucha && !S.vioInstruyeEscucha) { S.vioInstruyeEscucha = true; setTimeout(() => toast('🪷 <b>Quien sabe escuchar enseña antes.</b> Con el arte de Ptahhotep, instruir a los maestros toma un cuarto menos: la corrección ya es diálogo.', 12000), 2800); }
-  toast(LEX().formarToast(T.nombre) + (tamborRitmo() > 0 ? (S.era === 1 ? ' <i>El tambor le lleva el pulso: se aprende más rápido.</i>' : ' <i>El ritmo que se aprendió junto al fuego le lleva el pulso: se aprende más rápido.</i>') : ''));
+  toast(LEX().formarToast(T.nombre) + (tamborRitmo() > 0 ? (S.era === 1 ? ' <i>El tambor le lleva el pulso: se aprende más rápido.</i>' : !S.vioRitmoFuego && (S.era === 2 || S.era === 3) ? (S.vioRitmoFuego = true, ' <i>El ritmo que se aprendió junto al fuego le lleva el pulso: se aprende más rápido.</i>') : '') : ''));   // fuera del fogón se dice una vez (se repetía en cada formación)
 }
 const SUBHIST = {}; // DERIVADA de la ficha única (T.subhist en 01-balance): las tres etapas de perfección
 BALANCE.tecnologias.forEach((T, i) => { if (T.subhist) SUBHIST[i] = T.subhist; });
@@ -80,16 +128,16 @@ const HITOS_FOGON = [
   'El oficio heredado: los jóvenes aprenden mirando a los mayores trabajar.',
   'El saber que viaja: lo aprendido cruza el valle con quien se marcha.'
 ];
-function profCosto(i) { const t = S.tecs[i], T = BALANCE.tecnologias[i]; return Math.round(T.formCosto * (1.6 + (t.nivel || 0) * 1.4)); }
+function profCosto(i) { const t = S.tecs[i], T = BALANCE.tecnologias[i]; return Math.round(T.formCosto * (1.6 + (t.nivel || 0) * 1.4) * (i === 70 && S.era === 10 ? PULIR_NORMAL_EX : 1) * (S.era === 10 && T.era === 10 && typeof congresoExCreado === 'function' && congresoExCreado() ? PULIR_CONGRESO_EX : 1) * (T.era === 11 ? pulirSnX() : T.era === 20 ? pulirMvdX() : T.era === 19 ? pulirMitX() : T.era === 12 ? pulirCwX() : 1)); }   // LA EXPOSICIÓN: pulir la Escuela Normal (las maestras) es barato: la consejera lo pide temprano
 function profundizarTec(i) {
   const t = S.tecs[i], T = BALANCE.tecnologias[i];
   if (t.fase !== 'meseta' || (t.nivel || 0) >= 3 || (t.prof || 0) > 0 || S.apr < profCosto(i)) return;
-  debito('r-apr', `−${fmt(profCosto(i))} 📖`);
+  debito('r-apr', `−${fmtS(profCosto(i))} 📖`);
   S.apr -= profCosto(i);
-  t.profDur = Math.round(T.formDur * 0.7 * (1 - tamborRitmo())); t.prof = t.profDur; // el ritmo también acorta el pulido
+  t.profDur = Math.round(T.formDur * 0.7 * (1 - tamborRitmo()) * (T.era === 10 ? PULIR_DUR_EX * (congresoExCreado() ? PULIR_CONGRESO_EX : 1) : 1) * (T.era === 11 ? pulirSnX() : T.era === 20 ? pulirMvdX() : T.era === 19 ? pulirMitX() : T.era === 12 ? pulirCwX() : 1)); t.prof = t.profDur; // el ritmo también acorta el pulido (LA EXPOSICIÓN: pulir tarda la mitad, para que el cierre no sea una fila de pulidos)
   sfx.campana();
   const casa = LEX().casa, quien = T.nombre.toLowerCase() === casa.toLowerCase() ? 'se' : casa;   // «La edubba: la edubba pule» no
-  toast(`🔎 <b>${T.nombre}</b>: ${quien} pule la etapa ${(t.nivel || 0) + 1} de 3…`); // cada época pule con su voz (era «el clan» hasta en la Casa de la Vida)
+  toast(`🔎 <b>${T.nombre}</b>: ${quien} ${quien === 'se' ? 'pule' : casaPl('pulen', 'pule')} la etapa ${(t.nivel || 0) + 1} de 3…`); // cada época pule con su voz (era «el clan» hasta en la Casa de la Vida)
 }
 function contratar() {
   const c = costoDocente();
@@ -116,10 +164,11 @@ function rindeModoGuia(k, modo) {
   S.guiasModo[k] = antes; return u;
 }
 function tomarTe() {
-  if (S.teCd > 0 || S.apr < BALANCE.te.costo || campanaAbierta()) return;   // PARÍS: con la campana, se descansa a su hora
-  if (S.animo >= animoMax()) return; // al tope no sube nada: cobrar 50 📖 por cero era un timo
-  S.apr -= BALANCE.te.costo;
-  debito('r-apr', `−${BALANCE.te.costo} 📖`);
+  if (S.teCd > 0 || S.apr < teCosto() || campanaAbierta()) return;   // PARÍS: con la campana, se descansa a su hora
+  if (S.animo >= animoMax()) return; // al tope no sube nada: cobrar por cero era un timo
+  const costoTe = teCosto();
+  S.apr -= costoTe;
+  debito('r-apr', `−${fmtS(costoTe)} 📖`);
   const animoAntes = S.animo;
   S.animo = Math.min(animoMax(), S.animo + BALANCE.te.bono);
   const sube = Math.round(S.animo - animoAntes); // el delta REAL tras el tope: lo que compras se ve entrar
@@ -148,14 +197,42 @@ function fundarGeneracion() { // el prestigio: volver al fogón sabiendo lo que 
 /* LAS LLEGADAS QUE SE DICEN IGUAL en el cruce y en el laboratorio (20-main): China entra entre Bagdad y París (era15-plan).
    El camino de verdad es la Ruta de la Seda, por tierra y por mar: el papel la recorrió de China a Samarcanda y a Bagdad, y
    ahora se recorre al revés; y París queda en los mismos años, al otro extremo. */
-const TXT_LLEGA_CHINA = '🏮 <b>Pasan dos siglos por la Ruta de la Seda: Kaifeng.</b> El camino por el que el papel llegó a Bagdad se recorre al revés, por tierra y por mar, hasta la capital de los Song: una de las ciudades más grandes del mundo, con su Pagoda de Hierro y su Puente Arcoíris. Ahí se llega a gobernar estudiando: los Song abren <b>el examen</b> como nadie antes.';
+const TXT_LLEGA_CHINA = '🏮 <b>Pasan dos siglos por la Ruta de la Seda: Kaifeng.</b> El camino por el que el papel llegó a Bagdad se recorre al revés, por tierra y por mar, hasta la capital de los Song: una de las ciudades más grandes del mundo, con su Pagoda de Hierro y su Puente Arcoíris. Ahí se llega a gobernar estudiando: los Song abren <b>el examen</b> a más candidatos que nunca, con el nombre tapado.';
 const TXT_LLEGA_PARIS = '🔔 <b>En los mismos años, al otro extremo de la Ruta de la Seda: París.</b> Lo que Bagdad tradujo al árabe empieza a pasar al latín en Toledo y sube hacia el norte. Junto al Sena, una abadía toca sus campanas a horas fijas, y de la escuela de la catedral nace la universidad. El día de la escuela tiene horario.';
 /* EL FUTURO (era21-plan): entre Ámsterdam y hoy pasan casi cuatro siglos que todavía no están construidos (la Ilustración, la
    Revolución Industrial, la escuela pública, el siglo XX): el cruce lo dice, y se llega al valle del principio */
+/* FLORENCIA (era16-plan) entra entre París y Tenochtitlan: se cruzan los Alpes, y dos siglos; y Tenochtitlan queda en los
+   mismos años, del otro lado del océano */
+const TXT_LLEGA_FLORENCIA = '🎨 <b>Pasan dos siglos, y los Alpes: Florencia.</b> Una ciudad de mercaderes, banqueros y tejedores de lana, con una cúpula que nadie sabía cómo cerrar y que Brunelleschi cerró sin cimbra. Ahí los clientes empiezan a pagar por la mano del maestro, y si lo que vale es la destreza, enseñarla vale: <b>la bottega</b>.';
+const TXT_LLEGA_TENOCHTITLAN = '🌋 <b>En los mismos años, del otro lado del océano: Tenochtitlan.</b> En un mundo que Europa todavía no conoce, los mexicas tienen una ciudad sobre el agua, en un lago entre volcanes. Ahí todos los niños van a la escuela.';
 const TXT_LLEGA_FUTURO = '🔥 <b>Pasan casi cuatro siglos: hoy.</b> Y el viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+/* YVERDON (era17-plan) entra entre Ámsterdam y el futuro: pasa el siglo y medio (del Orbis Pictus de 1658 al castillo de
+   hacia 1810); y del castillo a hoy, dos siglos (la Revolución Industrial, la escuela pública, el siglo XX) */
+const TXT_LLEGA_YVERDON = '🌰 <b>Pasa el siglo y medio: Yverdon.</b> La Ilustración descubre la infancia: «No se conoce la infancia», escribe Rousseau en 1762, y el niño deja de ser un adulto chico. En un castillo de los Saboya, a orillas del lago de Neuchâtel, Pestalozzi abre un instituto donde la lección empieza por la cosa misma: después del libro con imágenes de Comenio, se mira la cosa.';
+const TXT_LLEGA_FUTURO_YV = '🔥 <b>Pasan dos siglos: hoy.</b> La fábrica, la escuela pública para todos y el siglo XX quedan en el camino, y el viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+/* NEW LANARK (era18-plan) entra entre Yverdon y el futuro: pasan unos años y otro país (del castillo de hacia 1810 a la aldea
+   fábrica de hacia 1816); y de la aldea a hoy, dos siglos (la escuela pública, el siglo XX) */
+const TXT_LLEGA_NEWLANARK = '🏭 <b>Unos años después, en Escocia: New Lanark.</b> Junto a las cascadas del Clyde, los molinos de algodón de varios pisos se mueven con el agua del río, y la fábrica junta por primera vez a cientos de niños en un mismo lugar y a una misma hora. ¿Qué se hace con todos esos niños? Cada mañana suena la campana: <b>¿a la hilandería o a la escuela?</b>';
+const TXT_LLEGA_FUTURO_NL = '🔥 <b>Pasan dos siglos: hoy.</b> La escuela pública para todos y el siglo XX quedan en el camino, y el viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+/* LA EXPOSICIÓN DE PARÍS (era10-plan) entra entre New Lanark y el futuro: de la aldea de hacia 1816 a París en 1889 pasan siete
+   décadas (la escuela se vuelve obra del Estado); y de 1889 a hoy, el siglo XX */
+const TXT_LLEGA_EXPO = '🗼 <b>Pasan setenta años: París, 1889.</b> La Exposición Universal celebra el centenario de la Revolución en el Campo de Marte, con una torre de hierro de 300 metros. En el Palacio de las Artes Liberales cada país muestra sus aulas, sus mapas y los cuadernos de sus alumnos: la escuela ya no es obra de una ciudad, una iglesia o un patrón, sino <b>del Estado</b>, en todas partes a la vez. Pero la ley sola no llena una escuela: <b>hacen falta maestros</b>.';
+const TXT_LLEGA_SANTI = '🌳 <b>Pasan unos años: Bengala, hacia 1922.</b> En la tierra roja de Santiniketan, «la morada de la paz», el poeta Rabindranath Tagore abrió en 1901 una escuela con cinco alumnos, al aire libre, bajo los árboles. La escuela del Estado llegó a todos, pero casi siempre igual: en filas, con el libro único. Ahora, en muchos países a la vez, nace la <b>Escuela Nueva</b>: el niño aprende haciendo. Aquí la khoai está casi pelada: hay un templo de vidrio, dos chhatim y una clase sentada bajo uno de ellos. <b>El aula no se compra: se planta.</b>';
+const TXT_LLEGA_MVD = '🌐 <b>Pasan unos años: Montevideo, junto al Río de la Plata.</b> La red llegó a los barrios por el cibercafé de la esquina, y después de la tortuga vino el gato. Desde el Palacio Salvo hasta la rambla, cada casa tiene algo distinto: una laptop, un celular, la tele, nada. <b>Compartir es fácil; que llegue a todos, no.</b>';
+const TXT_LLEGA_FUTURO_MVD = '🔥 <b>Pasan dos años: el 30 de noviembre de 2022, una máquina empezó a responder en palabras.</b> El viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+const TXT_LLEGA_MIT = '🐢 <b>Pasan unos años: el MIT, en Cambridge, a orillas del Charles.</b> Las máquinas entraron al aula para enseñar: la televisión emite, la máquina de enseñar pregunta y corrige. Aquí lo dan vuelta: el niño programa a la computadora. Logo nació en 1966, a pocas cuadras, y en el césped del patio una tortuga de piso dibuja lo que dos niños le ordenan. <b>El error es información, y lo que se aprende una vez se nombra y se vuelve a usar.</b>';
+const TXT_LLEGA_FUTURO_MIT = '🔥 <b>Pasa el resto del siglo XX: hoy.</b> Después de la tortuga vinieron la red y las pantallas en todas partes. El viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+const CRUCE_YA_MIT = '⏳ <i>Ya está el saber para el viaje: el reloj del dock cruza a Montevideo, junto al Río de la Plata.</i>';   // la tarjeta de cierre del MIT (y su relevo en vivo, en el bloque del MIT de tick)
+const TXT_LLEGA_ANGICOS = '🗣️ <b>Pasan unos años: Angicos, en el sertón de Brasil, verano de 1963.</b> Después de la guerra el mundo decide que todos tienen que leer, y rápido. Hay dos caminos: la lección partida en pasos chicos, para cada uno a su ritmo, y la palabra de la propia vida, discutida en círculo. Aquí, estudiantes de Natal y un profesor de Recife, Paulo Freire, van a enseñar a leer a unos trescientos adultos en cuarenta horas. Al atardecer se enciende la primera sala: en la pared, la palabra «belota». <b>La palabra que se enseña importa tanto como el método.</b>';
+const TXT_LLEGA_FUTURO_AN = '🔥 <b>Pasa el resto del siglo XX: hoy.</b> Un año después de Angicos, el golpe de 1964 cerró el programa y mandó a Freire al exilio, en Chile, donde escribió la Pedagogía del oprimido. El mundo siguió alfabetizando: Teherán en 1965, el Día Internacional de la Alfabetización en 1966. El viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte.';
+const AVISO_CONWY = '⚠️ <b>Para docentes:</b> esta época habla de la guerra y del Holocausto. No hay violencia en pantalla; lo más duro se cuenta en texto.';
+const TXT_LLEGA_CONWY = '🚂 <b>Pasan unos años: Gales, septiembre de 1939.</b> Empieza la guerra y las ciudades evacúan a sus niños: con una etiqueta con su nombre y la caja de la máscara, viajan en tren a pueblos que no los conocen. A Conwy, el pueblo amurallado del castillo de Eduardo I, llegan niños de Liverpool. La escuela se mueve: la radio lleva la lección por el aire, y en los países ocupados se esconde en las casas. <b>Recibir no es solo dar una cama.</b> En la escuela se puede leer, desde ya, la historia de Janusz Korczak.';
+const TXT_LLEGA_FUTURO_CW = '🔥 <b>Pasa el resto del siglo XX: hoy.</b> Después de la guerra el mundo escribió que toda persona tiene derecho a la educación, y la escuela llegó a casi todos los niños del mundo. El viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+const TXT_LLEGA_FUTURO_SN = '🔥 <b>Pasa el resto del siglo XX: hoy.</b> La escuela del Estado llegó a casi todos los niños del mundo, y la Escuela Nueva dejó su huella en muchas aulas. El viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, bajo el cielo, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
+const TXT_LLEGA_FUTURO_EX = '🔥 <b>Pasa el siglo XX: hoy.</b> La escuela del Estado llegó a casi todos los niños del mundo, y el viaje vuelve al principio: el mismo valle de la Época 1, con su cueva pintada, su laguna y el círculo de piedras del fogón. Hay escuela otra vez junto al fuego, y algo que no hubo en ninguna época: una inteligencia artificial que responde lo que se le pregunte. En los bordes del valle hay niebla: lo que todavía no sabemos.';
 const ULTIMA_EPOCA = LUMBRE.ultimaEpoca || 3; // EGIPTO PUBLICADO (2026-09-06): tras cinco tandas del ojo del jugador y la hoja de bocetos de la esfinge, el usuario dio el «dale» («si tú ya probaste todo lo demás, estaríamos ok, y dale con la siguiente época»). Sumer lo fue el 2026-08-05. La frontera avanza solo así.
 function investigar() {
-  const aprAntes = S.apr; // para el débito del gran gasto
+  const aprAntes = S.apr, eraAntes = S.era; // para el débito del gran gasto (a la medida de la época que se deja)
   if (S.era === ULTIMA_EPOCA) return;   // en la frontera no hay salto: el juego termina aquí
   if (S.era === 1 && S.ganadoF && S.abuelaCap >= 3 && S.signo && memoriaLlena()) { // los milenios empiezan con el SIGNO (multCuenta, 14) y la memoria llena (C3)
     S.apr -= Math.min(S.apr, costoMilenios());
@@ -197,7 +274,7 @@ function investigar() {
     sfx.logro();
     toast('🌙 <b>Pasan siete siglos…</b> el imperio se parte, el papel llega de China por Samarcanda, y un califa funda junto al Tigris una ciudad redonda: <b>Bagdad</b>. Abre la Casa de la Sabiduría.', 14000);
     if (perdido) toast(`🐪 <b>La caravana no carga las escuelas de Roma enteras.</b> Roma ahorró más de lo que cabe en las alforjas: Bagdad empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
-    if (S.famaRoma) toast(`⭐ <b>La fama de los oradores se queda en Roma.</b> Siete siglos después, en Bagdad nadie nombra a los que ganaron sus casos en la basílica Julia: la escuela llega con el renombre que traía de Alejandría (${S.rep}). Lo que Bagdad hereda son los libros griegos.`, 13000);
+    if (S.famaRoma) toast(`⭐ <b>La fama de los oradores es de Roma.</b> Queda allí, con los casos ganados en la basílica Julia, que siete siglos después en Bagdad nadie nombra. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>, y hereda los libros griegos.`, 13000);
     resize();
   } else if (S.era === 6 && S.ganadoBa && S.hunayn === 2 && S.apr >= BALANCE.investigacionChina) {   // BAGDAD → CHINA (era15-plan: la Edad Media en tres mundos, ORDEN_EPOCAS)
     S.apr -= BALANCE.investigacionChina;
@@ -212,15 +289,23 @@ function investigar() {
     sfx.logro();
     toast(TXT_LLEGA_PARIS, 15000);
     if (perdido) toast(`🐪 <b>No todo cabe en el viaje.</b> Kaifeng ahorró más de lo que se puede llevar: París empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
-    if (S.famaChina) toast(`⭐ <b>La fama de Kaifeng se queda en China.</b> En París nadie conoce a los que aprobaron el examen de palacio: la escuela llega con el renombre que traía de Bagdad (${S.rep}). Lo que París hereda es lo que Bagdad tradujo.`, 13000);
+    if (S.famaChina) toast(`⭐ <b>La fama de Kaifeng es de China.</b> Queda allí, con los que aprobaron el examen de palacio, desconocidos en París. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>, y hereda lo que Bagdad tradujo.`, 13000);
     resize();
-  } else if (S.era === 8 && S.ganadoPa && S.abelardo === 2 && S.apr >= BALANCE.investigacionTenochtitlan) {   // PARÍS → TENOCHTITLAN
+  } else if (S.era === 8 && S.ganadoPa && S.abelardo === 2 && S.apr >= BALANCE.investigacionFlorencia) {   // PARÍS → FLORENCIA (era16-plan: el taller después de la universidad, ORDEN_EPOCAS)
+    S.apr -= BALANCE.investigacionFlorencia;
+    const perdido = entrarEpoca(16);
+    sfx.logro();
+    toast(TXT_LLEGA_FLORENCIA, 15000);
+    if (perdido) toast(`🐴 <b>La mula no carga la universidad entera.</b> París ahorró más de lo que cabe en las alforjas: Florencia empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaParis) toast(`⭐ <b>La fama de la universidad es de París.</b> Queda allí con los maestros de la Montaña, y volverá cuando la imprenta lleve sus libros por Europa, en Ámsterdam. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 16 && S.ganadoFl && S.vittorino === 2 && S.apr >= BALANCE.investigacionTenochtitlan) {   // FLORENCIA → TENOCHTITLAN: los mismos años, del otro lado del océano
     S.apr -= BALANCE.investigacionTenochtitlan;
     const perdido = entrarEpoca(7);
     sfx.logro();
-    toast('🌋 <b>Pasan tres siglos y un océano: Tenochtitlan.</b> Del otro lado del mar, en un mundo que Europa todavía no conoce, los mexicas fundan una ciudad sobre el agua, en un lago entre volcanes. Ahí todos los niños van a la escuela.', 15000);
-    if (perdido) toast(`🛶 <b>La canoa no carga la universidad entera.</b> París ahorró más de lo que cabe: Tenochtitlan empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
-    if (S.famaParis) toast(`⭐ <b>La fama de París no cruza el océano.</b> En Tenochtitlan nadie ha oído hablar de los maestros de la Montaña: la escuela llega con el renombre que traía de Bagdad (${S.rep}). El de la universidad te espera en Europa.`, 13000);
+    toast(TXT_LLEGA_TENOCHTITLAN, 15000);
+    if (perdido) toast(`🛶 <b>La canoa no carga los talleres enteros.</b> Florencia ahorró más de lo que cabe: Tenochtitlan empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaFlorencia) toast(`⭐ <b>La fama de Florencia es del Arno.</b> Los talleres no la cargan al otro lado del océano, donde nadie los conoce. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
     resize();
   } else if (S.era === 7 && S.ganadoTe && S.neza === 2 && S.apr >= BALANCE.investigacionAmsterdam) {   // TENOCHTITLAN → ÁMSTERDAM
     S.apr -= BALANCE.investigacionAmsterdam;
@@ -230,44 +315,159 @@ function investigar() {
     if (perdido) toast(`🐑 <b>No todo cabe en el viaje.</b> Tenochtitlan ahorró más de lo que se puede llevar: Ámsterdam empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
     if (S.famaVuelve) toast(`⭐ <b>La fama de París vuelve.</b> En Europa se siguen leyendo los libros de sus maestros: la escuela recupera el renombre que ganó en la universidad (+${S.famaVuelve}).`, 12000);
     resize();
-  } else if (S.era === 9 && S.ganadoAm && S.comenio === 2 && S.apr >= BALANCE.investigacionFuturo) {   // ÁMSTERDAM → EL FUTURO (era21-plan): la última del viaje, en el valle del principio
+  } else if (S.era === 9 && S.ganadoAm && S.comenio === 2 && S.apr >= BALANCE.investigacionYverdon && enViaje(17)) {   // ÁMSTERDAM → YVERDON (era17-plan): pasa el siglo y medio, y del libro con imágenes se vuelve a la cosa
+    S.apr -= BALANCE.investigacionYverdon;
+    const perdido = entrarEpoca(17);
+    sfx.logro();
+    toast(TXT_LLEGA_YVERDON, 16000);
+    if (perdido) toast(`⛵ <b>No todo cabe en el viaje.</b> Ámsterdam ahorró más de lo que se puede llevar: Yverdon empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    resize();
+  } else if (S.era === 17 && S.ganadoYv && S.rousseau === 2 && S.apr >= BALANCE.investigacionNewLanark && enViaje(18)) {   // YVERDON → NEW LANARK (era18-plan): del castillo a la aldea fábrica
+    S.apr -= BALANCE.investigacionNewLanark;
+    const perdido = entrarEpoca(18);
+    sfx.logro();
+    toast(TXT_LLEGA_NEWLANARK, 16000);
+    if (perdido) toast(`🎒 <b>No todo cabe en el viaje.</b> Yverdon ahorró más de lo que se puede llevar: New Lanark empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaYverdon) toast(`⭐ <b>La fama del castillo es de Yverdon.</b> Queda con los visitantes que llegaban a mirar sus lecciones. La aldea empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 18 && S.ganadoNl && S.owen === 2 && S.apr >= BALANCE.investigacionExpo && enViaje(10)) {   // NEW LANARK → LA EXPOSICIÓN DE PARÍS (era10-plan): de la aldea fábrica a la escuela del Estado
+    S.apr -= BALANCE.investigacionExpo;
+    const perdido = entrarEpoca(10);
+    sfx.logro();
+    toast(TXT_LLEGA_EXPO, 16000);
+    if (perdido || S.aprCortadoEx) toast(`🗼 <b>No todo cabe en el viaje.</b> New Lanark ahorró más de lo que se puede llevar: París empieza con ${fmt(S.pre)} ${monIco()} y ${fmtS(S.apr)} 📖. Lo demás se queda en la aldea.`, 12000);
+    if (S.famaNewLanark) toast(`⭐ <b>La fama de la aldea es de New Lanark.</b> Queda con los visitantes que llegaban a mirar su escuela. En París se empieza con el renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 10 && S.ganadoEx && S.sarmiento === 2 && S.apr >= BALANCE.investigacionSanti && enViaje(11)) {   // LA EXPOSICIÓN → SANTINIKETAN (era11-santiniketan-plan): de la escuela del Estado a la Escuela Nueva
+    S.apr -= BALANCE.investigacionSanti;
+    const perdido = entrarEpoca(11);
+    sfx.logro();
+    toast(TXT_LLEGA_SANTI, 16000);
+    if (perdido || S.aprCortadoSn) toast(`🌳 <b>No todo cabe en el viaje.</b> París ahorró más de lo que se puede llevar: Santiniketan empieza con ${fmt(S.pre)} ${monIco()} y ${fmtS(S.apr)} 📖. Lo demás se queda en París.`, 12000);
+    if (S.famaExpo) toast(`⭐ <b>La fama de la Exposición es de París.</b> Queda con los delegados que vinieron a mirar sus vitrinas. En Santiniketan se empieza con el renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 11 && S.ganadoSn && S.tagore === 2 && S.apr >= BALANCE.investigacionConwy && enViaje(12)) {   // SANTINIKETAN → CONWY (era12-plan): de la escuela bajo los árboles a la escuela que se mueve
+    S.apr -= BALANCE.investigacionConwy;
+    const perdido = entrarEpoca(12);
+    sfx.logro();
+    toast(AVISO_CONWY, 9000);
+    toast(TXT_LLEGA_CONWY, 16000);
+    if (perdido || S.aprCortadoCw) toast(`🚂 <b>No todo cabe en el viaje.</b> Santiniketan ahorró más de lo que se puede llevar: Conwy empieza con ${fmt(S.pre)} ${monIco()} y ${fmtS(S.apr)} 📖. Lo demás se queda en Bengala.`, 12000);
+    if (S.famaSanti) toast(`⭐ <b>La fama de la escuela bajo los árboles es de Santiniketan.</b> En Conwy se empieza con el renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 12 && S.ganadoCw && S.isaacs === 2 && S.apr >= BALANCE.investigacionAngicos && enViaje(13)) {   // CONWY → ANGICOS (era13-plan): de la escuela que se mueve a la palabra del pueblo
+    S.apr -= BALANCE.investigacionAngicos;
+    const perdido = entrarEpoca(13);
+    sfx.logro();
+    toast(TXT_LLEGA_ANGICOS, 16000);
+    if (perdido || S.aprCortadoAn) toast(`🗣️ <b>No todo cabe en el viaje.</b> Conwy ahorró más de lo que se puede llevar: Angicos empieza con ${fmt(S.pre)} ${monIco()} y ${fmtS(S.apr)} 📖. Lo demás se queda en Gales.`, 12000);
+    if (S.famaConwy) toast(`⭐ <b>La fama del pueblo es de Conwy.</b> En Angicos se empieza con el renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 13 && S.ganadoAn && S.freireAn === 2 && S.apr >= BALANCE.investigacionMit && enViaje(19)) {   // ANGICOS → EL MIT (era19-plan): de la palabra del pueblo a la tortuga
+    S.apr -= BALANCE.investigacionMit;
+    const perdido = entrarEpoca(19);
+    sfx.logro();
+    toast(TXT_LLEGA_MIT, 16000);
+    if (perdido || S.aprCortadoMit) toast(`🐢 <b>No todo cabe en el viaje.</b> Angicos ahorró más de lo que se puede llevar: el MIT empieza con ${fmt(S.pre)} ${monIco()} y ${fmtS(S.apr)} 📖. Lo demás se queda en el sertón.`, 12000);
+    if (S.famaAngicos) toast(`⭐ <b>La fama de las 40 horas es de Angicos.</b> En el MIT se empieza con el renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 19 && S.ganadoMit && S.papert === 2 && S.apr >= BALANCE.investigacionMvd && enViaje(20)) {   // EL MIT → MONTEVIDEO (era20-plan): de la tortuga a la red
+    S.apr -= BALANCE.investigacionMvd;
+    const perdido = entrarEpoca(20);
+    sfx.logro();
+    toast(TXT_LLEGA_MVD, 16000);
+    if (perdido || S.aprCortadoMvd) toast(`🌐 <b>No todo cabe en el viaje.</b> El MIT ahorró más de lo que se puede llevar: Montevideo empieza con ${fmt(S.pre)} ${monIco()} y ${fmtS(S.apr)} 📖. Lo demás se queda en Cambridge.`, 12000);
+    if (S.famaMit) toast(`⭐ <b>La fama de la sala es del MIT.</b> En Montevideo se empieza con el renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 20 && S.ganadoMvd && S.resnick === 2 && S.apr >= BALANCE.investigacionFuturoMvd) {   // MONTEVIDEO → EL FUTURO: la última época histórica entrega al futuro
+    S.apr -= BALANCE.investigacionFuturoMvd;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_MVD, 16000);
+    if (perdido) toast(`🌐 <b>No todo cabe en el viaje.</b> Montevideo ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaMvd) toast(`⭐ <b>La fama del barrio es de Montevideo.</b> La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 19 && S.ganadoMit && S.papert === 2 && S.apr >= BALANCE.investigacionFuturoMit && !enViaje(20)) {   // (si el viaje salta Montevideo)   // EL MIT → EL FUTURO
+    S.apr -= BALANCE.investigacionFuturoMit;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_MIT, 16000);
+    if (perdido) toast(`🐢 <b>No todo cabe en el viaje.</b> El MIT ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaMit) toast(`⭐ <b>La fama de la sala es del MIT.</b> La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 13 && S.ganadoAn && S.freireAn === 2 && S.apr >= BALANCE.investigacionFuturoAn && !enViaje(19)) {   // (si el viaje salta el MIT)   // ANGICOS → EL FUTURO
+    S.apr -= BALANCE.investigacionFuturoAn;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_AN, 16000);
+    if (perdido) toast(`🗣️ <b>No todo cabe en el viaje.</b> Angicos ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaAngicos) toast(`⭐ <b>La fama de las 40 horas es de Angicos.</b> La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 12 && S.ganadoCw && S.isaacs === 2 && S.apr >= BALANCE.investigacionFuturoCw && !enViaje(13)) {   // (si el viaje salta Angicos)   // CONWY → EL FUTURO: el resto del siglo XX, hasta hoy
+    S.apr -= BALANCE.investigacionFuturoCw;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_CW, 16000);
+    if (perdido) toast(`🚂 <b>No todo cabe en el viaje.</b> Conwy ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaConwy) toast(`⭐ <b>La fama del pueblo es de Conwy.</b> Queda con las madres que sabían dónde estaban sus hijos. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 11 && S.ganadoSn && S.tagore === 2 && S.apr >= BALANCE.investigacionFuturoSn && !enViaje(12)) {   // (si el viaje salta Conwy, LUMBRE.saltar: el 3D todavía sin su mundo)   // SANTINIKETAN → EL FUTURO: el resto del siglo XX, hasta hoy
+    S.apr -= BALANCE.investigacionFuturoSn;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_SN, 16000);
+    if (perdido) toast(`🌳 <b>No todo cabe en el viaje.</b> Santiniketan ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaSanti) toast(`⭐ <b>La fama de la escuela bajo los árboles es de Santiniketan.</b> Queda con las visitas que llegaban por el camino de Bolpur. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 10 && S.ganadoEx && S.sarmiento === 2 && S.apr >= BALANCE.investigacionFuturoEx && !enViaje(11)) {   // (si el viaje salta Santiniketan, LUMBRE.saltar: el 3D todavía sin su mundo)   // LA EXPOSICIÓN → EL FUTURO: el siglo XX, hasta hoy
+    S.apr -= BALANCE.investigacionFuturoEx;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_EX, 16000);
+    if (perdido) toast(`🗼 <b>No todo cabe en el viaje.</b> París ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaExpo) toast(`⭐ <b>La fama de la Exposición es de París.</b> Queda con los delegados que vinieron a mirar sus vitrinas. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 18 && S.ganadoNl && S.owen === 2 && S.apr >= BALANCE.investigacionFuturoNl) {   // NEW LANARK → EL FUTURO (si el viaje salta París, LUMBRE.saltar: el 3D todavía sin su mundo): dos siglos, hasta hoy
+    S.apr -= BALANCE.investigacionFuturoNl;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_NL, 16000);
+    if (perdido) toast(`🎒 <b>No todo cabe en el viaje.</b> New Lanark ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaNewLanark) toast(`⭐ <b>La fama de la aldea es de New Lanark.</b> Queda con los visitantes que llegaban de toda Europa a mirar su escuela. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 17 && S.ganadoYv && S.rousseau === 2 && S.apr >= BALANCE.investigacionFuturo) {   // YVERDON → EL FUTURO: dos siglos, hasta hoy (si el viaje salta New Lanark, LUMBRE.saltar: el 3D todavía sin su mundo)
     S.apr -= BALANCE.investigacionFuturo;
+    const perdido = entrarEpoca(21);
+    sfx.logro();
+    toast(TXT_LLEGA_FUTURO_YV, 16000);
+    if (perdido) toast(`🎒 <b>No todo cabe en el viaje.</b> Yverdon ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
+    if (S.famaYverdon) toast(`⭐ <b>La fama del castillo es de Yverdon.</b> Queda con los visitantes que llegaban a mirar sus lecciones, que hoy pocos recuerdan. La escuela nueva empieza con su renombre de siempre, <b>${S.rep}</b>.`, 13000);
+    resize();
+  } else if (S.era === 9 && S.ganadoAm && S.comenio === 2 && S.apr >= BALANCE.investigacionYverdon) {   // ÁMSTERDAM → EL FUTURO (era21-plan), si el viaje salta Yverdon (LUMBRE.saltar: el 3D todavía sin su mundo): la última del viaje, en el valle del principio, por lo mismo que costaba antes
+    S.apr -= BALANCE.investigacionYverdon;
     const perdido = entrarEpoca(21);
     sfx.logro();
     toast(TXT_LLEGA_FUTURO, 16000);
     if (perdido) toast(`🎒 <b>No todo cabe en el viaje.</b> Ámsterdam ahorró más de lo que se puede llevar: el valle empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
     resize();
-  } else if (S.era === 9 && S.ganadoAm && S.comenio === 2 && S.apr >= BALANCE.investigacionSantiago && false) {   // ÁMSTERDAM → SANTIAGO: salió del viaje (2026-10-05); queda como base de la escuela pública en la Exposición de 1889
-    S.apr -= BALANCE.investigacionSantiago;
-    const perdido = entrarEpoca(10);
-    sfx.logro();
-    toast('🎒 <b>Pasan casi dos siglos y un océano: Santiago de Chile.</b> Al pie de la cordillera, una república nueva quiere una escuela en cada pueblo. Pero no hay maestros: hay que formarlos, y mandarlos lejos.', 15000);
-    if (perdido) toast(`🐑 <b>No todo cabe en el viaje.</b> Ámsterdam ahorró más de lo que se puede llevar: Santiago empieza con ${fmt(S.pre)} ${monIco()}.`, 12000);
-    resize();
-  } else if (S.era === 10 && S.ganadoSa && S.sarmiento === 2 && S.apr >= BALANCE.investigacionImperios) {
-    S.apr -= BALANCE.investigacionImperios;
-    entrarEpoca(11);
-    sfx.logro();
-    toast('⏳ <b>Pasan los imperios…</b> la retórica romana, los monasterios, la imprenta (épocas en construcción)… y la historia llega a <b>1920</b>: la era de la tiza.', 14000);
-    resize();
-  } else if (S.era === 11 && S.ganado && S.dewey === 2 && S.apr >= BALANCE.investigacionEra2) {
+  } else if (S.era === 11 && false) {   // el andamio de 1920 (la Época 11 vieja) cruzaba a 1935; Santiniketan cruza al futuro, arriba
     S.apr -= BALANCE.investigacionEra2;
     entrarEpoca(12);
     sfx.logro();
     toast('📻 <b>¡1935!</b> El aula levanta su antena: empieza la época de las ondas y los proyectores. Hay aparatos nuevos en el dock, y la <b>kermesse</b> para financiarlos.', 12000);
-  } else if (S.era === 12 && S.ganado2 && S.apr >= BALANCE.investigacionEra3) {
+  } else if (S.era === 12 && false) {   // el andamio de 1935 (la Época 12 vieja) cruzaba a 1955; Conwy cruza al futuro, arriba
     S.apr -= BALANCE.investigacionEra3;
     entrarEpoca(13);
     sfx.logro();
     toast('📺 <b>¡1955!</b> El aula crece: tierra nueva, un aula anexa de ladrillo, un patio de juegos y la caja mágica de la TV. La época de los aparatos que prometían reemplazarlo todo.', 14000);
     resize(); // el mundo se expande: nuevas parcelas y paleta de época
   }
-  if (S.apr < aprAntes) debito('r-apr', `−${fmt(aprAntes - S.apr)} 📖`); // el gran gasto también se ve
+  if (S.apr < aprAntes) debito('r-apr', `−${fmtS(aprAntes - S.apr, eraAntes)} 📖`); // el gran gasto también se ve
 }
 function kermesse() {
   if (ordEra(S.era) < 12 || S.kermCd > 0 || S.apr < kermesseCosto()) return;
   S.apr -= kermesseCosto();
-  debito('r-apr', `−${fmt(kermesseCosto())} 📖`);
+  debito('r-apr', `−${fmtS(kermesseCosto())} 📖`);
   const rinde = kermesseRinde();
   S.pre += rinde; S.kermCd = BALANCE.kermesse.cooldown;
   sfx.moneda();
@@ -292,8 +492,8 @@ const ARCO_EPOCAS = [
   { era: 1, construida: true, flag: 'ganadoF', saberes: saberesEpoca(1), edadMin: 2,
     titulo: `🏆 Época ${numEpoca(1)} dominada`,
     texto: () =>
-      `Del fuego a la aldea: el círculo, el tambor, las pinturas, el conteo, la cacería y la orilla… y luego la siembra, el corral, la cerámica y el telar. <b>La educación ya estaba completa antes de la primera escuela.</b><br><br>` +
-      `Aprendiste a enseñar de las dos maneras que existen: la cacería, que es coordinar a muchos, y la orilla, que es hacerle sitio a uno.<br><br>` +
+      `Del fuego a la aldea: el círculo, el tambor, las pinturas, el conteo, la cacería y la orilla… y luego la siembra, el corral, la cerámica y el telar. <b>Lo esencial de enseñar ya existía antes de la primera escuela.</b><br><br>` +
+      `Aprendiste dos de las maneras más antiguas de enseñar: la cacería, que es coordinar a muchos, y la orilla, que es hacerle sitio a uno.<br><br>` +
       `El clan que aprendió a sobrevivir aprendió a quedarse: excedente, memoria y oficios.<br><br>` +
       (ULTIMA_EPOCA === 1
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: acabas de recorrer la primera de sus épocas, un viaje por los grandes hitos de cómo la humanidad aprendió a enseñar. Las que siguen se están construyendo con este mismo cuidado.<br><br>` +
@@ -326,7 +526,7 @@ const ARCO_EPOCAS = [
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a la casa de las tablillas, acabas de recorrer los ${NUM_PALABRA[numEpoca(2)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se están construyendo con este mismo cuidado.<br><br>` +
           `Lumbre no será solo un juego para jugar. Será también un <b>taller</b>: un motor con el que, conversando con Claude Code en lenguaje natural y sin escribir una línea de código, podrás construir <b>tu propia época y tu propio escenario</b>, el de tu asignatura, tu obra o tu aula.<br><br>` +
           `<i>Porque la mejor manera de aprender algo es tener que enseñárselo a alguien. Aunque ese alguien sea un mundo que construyes tú.</i>`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionSiglos)} 📖 y deja que los siglos te lleven al Nilo, a <b>Egipto</b>.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionSiglos)} 📖 y deja que los siglos te lleven al Nilo, a <b>Egipto</b>.</i>`) },
   { era: 3, construida: true, flag: 'ganadoEg', saberes: saberesEpoca(3),
     // LA ESCALERA DE LA ÉPOCA (c07, medida el 2026-08-24): umbrales de saber RELATIVOS a la llegada
     // (entrarEpoca estampa eraAprBase), repartidos sobre la curva real del bot (~15 G en ~17 min):
@@ -352,12 +552,13 @@ const ARCO_EPOCAS = [
       `El error se volvió barato, y por eso se volvió maestro: cada papiro limpio se pagó con lascas llenas de intentos.<br><br>` +
       (ULTIMA_EPOCA === 3
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Del fogón del clan a la Casa de la Vida, acabas de recorrer los ${NUM_PALABRA[numEpoca(3)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionAgora)} 📖 y sigue el mar hacia <b>Atenas</b>.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionAgora)} 📖 y sigue el mar hacia <b>Atenas</b>.</i>`) },
   { era: 4, construida: true, flag: 'ganadoAg', saberes: saberesEpoca(4),
     // LA ESCALERA DEL ÁGORA: umbrales RELATIVOS a la llegada; se afinan con la curva del bot (balance-epoca4.md)
     hitos: [1e10, 2.5e10, 4e10, 5.5e10, 7e10], // la producción real de la época ronda 6e10 (bot 2026-09-06)
     manos: () => {
       if ((S.dudaPend || 0) >= 2 && (S.mats.cera || 0) > 0) return { t: 'Hay dudas esperando en el ágora. Dilas en el banco, que es rápido; o llévalas al claro y pregunta, que es lento y se queda.', g: { x: AGORA_PREGUNTAR.x, y: AGORA_PREGUNTAR.y } };
+      if ((S.dudaPend || 0) >= 2 && !(S.mats.cera || 0)) return { t: 'Hay dudas esperando en el ágora, pero se acabó la cera: cada duda resuelta gasta una tablilla. La dan las colmenas al pie del olivar; ve a juntar más.', g: { x: 4.6, y: 10.1 } };
       if (puedeContratarSofista() && S.alumnos > alumnosBien()) return { t: 'Hay más muchachos que maestros y un sofista ofrece enseñar desde hoy… cobrando cada estación. Tócalo en su tarima si te conviene; o forma un maestro propio, lento y gratis.', g: { x: TARIMA_SOFISTA.x, y: TARIMA_SOFISTA.y } };
       return null;
     },
@@ -376,7 +577,7 @@ const ARCO_EPOCAS = [
       `El maestro dejó de dar la respuesta, y por eso el que aprende empezó a producirla: cada «!» de esta plaza pasó antes por un «no sé».<br><br>` +
       (ULTIMA_EPOCA === 4
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan al olivar de Academo, acabas de recorrer los ${NUM_PALABRA[numEpoca(4)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionAlejandria)} 📖 y embarca los rollos hacia <b>Alejandría</b>.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionAlejandria)} 📖 y embarca los rollos hacia <b>Alejandría</b>.</i>`) },
   { era: 5, construida: true, flag: 'ganadoAl', saberes: saberesEpoca(5),
     // LA ESCALERA DE ALEJANDRÍA: umbrales RELATIVOS a la llegada, sobre la curva real del bot (~1,4e14 en ~15,6 min):
     // caen hacia los minutos 3, 6, 9, 12 y 14 (balance-epoca5.md)
@@ -384,7 +585,7 @@ const ARCO_EPOCAS = [
     manos: () => {
       if (rollosAbierto() && !S.originales && S.vioBarco) return { t: 'Los barcos traen libros y hay que decidir qué hacemos con los originales. Toca la barca del puerto: ¿nos los quedamos, o los devolvemos y guardamos la copia?', g: { x: BARCA_AL.x, y: BARCA_AL.y } };
       if (puedeCatalogar() && rollosPend() >= 2) return { t: 'Hay rollos esperando en el muelle. Tócalos y ponlos en su estante: cada autor trae su pista. Lo que no se cataloga no lo encuentra nadie.', g: { x: MUELLE_AL.x, y: MUELLE_AL.y } };
-      if (rollosAbierto() && (S.mats.papiro || 0) < 1 && !marCerrado()) return { t: 'Sin papiro no hay copia, y sin copia los barcos se van con sus libros. El juncal del Mareotis lo da: recoge sus luces.', g: { x: LAGO_AL.x, y: LAGO_AL.y } };
+      if (rollosAbierto() && (S.mats.papiro || 0) < 1 && !marCerrado() && !hayQuePulirYa()) return { t: 'Sin papiro no hay copia, y sin copia los barcos se van con sus libros. El juncal del Mareotis lo da: recoge sus luces.', g: { x: LAGO_AL.x, y: LAGO_AL.y } };
       return null;
     },
     pensador: () => S.hipatia === 2,
@@ -402,7 +603,7 @@ const ARCO_EPOCAS = [
       `El saber dejó de ser lo que uno recuerda y pasó a ser lo que cualquiera puede encontrar: cada rollo bien puesto es una respuesta que espera a quien la busque.<br><br>` +
       (ULTIMA_EPOCA === 5
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a la Biblioteca de Alejandría, acabas de recorrer los ${NUM_PALABRA[numEpoca(5)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionRoma)} 📖 y cruza el mar, hasta Roma.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionRoma)} 📖 y cruza el mar, hasta Roma.</i>`) },
   /* ROMA (era14-plan): en el viaje va entre Alejandría y Bagdad (ORDEN_EPOCAS); su id es 14 porque nació después */
   { era: 14, construida: true, flag: 'ganadoRo', saberes: saberesEpoca(14), alumnosPorHito: 0,   // en Roma los niños los trae el pedagogo a las escuelas: los hitos dan renombre (que se queda en Roma) y no aprendices que cruzarían a Bagdad (balance-epoca14.md)
     // LA ESCALERA DE ROMA: umbrales RELATIVOS a la llegada, sobre la curva medida del bot (docs/balance-epoca14.md):
@@ -430,7 +631,7 @@ const ARCO_EPOCAS = [
       `En Roma nacieron la primaria, la secundaria y la superior, y también una pregunta que todavía nos hacemos: si se aprende con la férula o jugando. Quintiliano escribió que pegar es cosa de esclavos, y que a cada niño hay que mirarlo como distinto.<br><br>` +
       (ULTIMA_EPOCA === 14
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a las escuelas de Roma, acabas de recorrer los ${NUM_PALABRA[numEpoca(14)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionBagdad)} 📖 y deja pasar siete siglos, hasta Bagdad.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionBagdad)} 📖 y deja pasar siete siglos, hasta Bagdad.</i>`) },
   { era: 6, construida: true, flag: 'ganadoBa', saberes: saberesEpoca(6),
     // LA ESCALERA DE BAGDAD: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca6.md)
     hitos: [1.4e14, 3.4e14, 2.3e15, 1.1e16, 2.6e16],   // caen hacia los minutos 3, 6, 9, 12 y 14 de la curva medida (~6e16 en ~18 min)
@@ -457,7 +658,7 @@ const ARCO_EPOCAS = [
       `Lo que se escribió en griego, en persa y en sánscrito se leyó en árabe, y siglos después, desde el árabe, en Europa: cada traducción decidió entre la letra y el sentido, y así viajó el saber.<br><br>` +
       (ULTIMA_EPOCA === 6
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a la Casa de la Sabiduría de Bagdad, acabas de recorrer los ${NUM_PALABRA[numEpoca(6)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionChina)} 📖 y recorre la Ruta de la Seda, hasta <b>Kaifeng</b>.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionChina)} 📖 y recorre la Ruta de la Seda, hasta <b>Kaifeng</b>.</i>`) },
   /* CHINA SONG (era15-plan): en el viaje va entre Bagdad y París (ORDEN_EPOCAS); su id es 15 porque nació después. Lo que
      China gana se queda en China (`bonoVive`, el renombre en entrarEpoca, sin aprendices en sus hitos), como en Roma */
   { era: 15, construida: true, flag: 'ganadoCh', saberes: saberesEpoca(15), alumnosPorHito: 0,
@@ -466,7 +667,7 @@ const ARCO_EPOCAS = [
     hitos: [1.5e16, 3.5e16, 7e16, 1.6e17, 3e17],
     manos: () => {
       const E = candidatosEsperan();   // EL GESTO: los candidatos que esperan que elijas cómo se preparan (el modal #examen)
-      if (E > 0) return { t: `${E === 1 ? 'Un candidato espera' : E + ' candidatos esperan'} que elijas cómo se prepara${E === 1 ? '' : 'n'} para el examen (en ${relojCh(examenEn())}). Toca la escuela de la prefectura: de memoria se prepara rápido y aprueba más${modoAbierto('asuntos') ? '; los asuntos traen recursos' : ''}${modoAbierto('entender') ? '; el que estudia para entender gobierna mejor' : ''}.`, g: { x: PREFECTURA_CH.x, y: PREFECTURA_CH.y, abre: () => abrirExamen() } };
+      if (E > 0) return { t: `${E === 1 ? 'Un candidato espera' : E + ' candidatos esperan'} que elijas cómo se prepara${E === 1 ? '' : 'n'} para el examen (en ${relojCh(examenEn())}). Toca la escuela de la prefectura: ${S.zhuxi === 2 && modoAbierto('entender') ? 'de memoria se prepara rápido, y con Zhu Xi estudiar para entender aprueba igual' : 'de memoria se prepara rápido y aprueba más'}${modoAbierto('asuntos') ? '; los asuntos traen recursos' : ''}${modoAbierto('entender') ? '; el que estudia para entender gobierna mejor' : ''}.`, g: { x: PREFECTURA_CH.x, y: PREFECTURA_CH.y, abre: () => abrirExamen() } };
       if (S.tecs[82] && S.tecs[82].fase === 'sin' && (S.mats.tinta || 0) < MAT_COSTO && S.tecs[81] && S.tecs[81].fase !== 'sin') return { t: 'La imprenta de los clásicos pide tinta, y no queda. El horno de hollín, junto a los pinos al pie de la muralla, la da: recoge sus luces.', g: { x: HORNO_TINTA_CH.x, y: HORNO_TINTA_CH.y } };
       return null;
     },
@@ -485,7 +686,7 @@ const ARCO_EPOCAS = [
       `Confucio lo había dicho mil quinientos años antes: «en la enseñanza no hay clases» (Analectas XV, 39). En Kaifeng se intentó con un examen, y el examen trajo también su precio: memorizar por años, la ansiedad, una escuela que se vuelve preparación para la prueba. ⚖️ Y las mujeres no podían rendirlo. Pero muchos de los que reprobaban se volvieron maestros de aldea, y prepararon a la generación siguiente.<br><br>` +
       (ULTIMA_EPOCA === 15
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan al examen de Kaifeng, acabas de recorrer los ${NUM_PALABRA[numEpoca(15)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionParis)} 📖 y cruza al otro extremo de la Ruta de la Seda, hasta el París de las escuelas.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionParis)} 📖 y cruza al otro extremo de la Ruta de la Seda, hasta el París de las escuelas.</i>`) },
   { era: 7, construida: true, flag: 'ganadoTe', saberes: saberesEpoca(7),
     // LA ESCALERA DE TENOCHTITLAN: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca7.md). Con
     // Tenochtitlan después de París, ×77 los de cuando venía de Bagdad (lo que le dan los saberes de París; el orden, 2026-10-05)
@@ -494,7 +695,7 @@ const ARCO_EPOCAS = [
       if (nacidosPend() >= 2 && telpoAbierto()) return { t: 'Hay recién nacidos esperando en la casa de la partera. Tócalos y promételos a una escuela: al telpochcalli del barrio, que es de todos, o al calmécac del templo, que tiene pocos lugares.', g: { x: PARTERA_TE.x, y: PARTERA_TE.y } };
       if (cantoDisponible()) return { t: 'Cae la tarde y la casa del canto espera a los jóvenes. Tócala: lo que se canta no se olvida, y esta noche se aprende más.', g: { x: CUICACALLI_TE.x, y: CUICACALLI_TE.y } };
       if (palabraDisponible()) return { t: 'El anciano tiene la palabra lista para los jóvenes, ante el recinto. Tócalo y escucha.', g: { x: PALABRA_TE.x, y: PALABRA_TE.y } };
-      if (nacidosPend() && telpoAbierto()) return { t: 'Nació un niño en un barrio. Tócalo en la casa de la partera y elige su escuela.', g: { x: PARTERA_TE.x, y: PARTERA_TE.y } };
+      if (nacidosPend() && telpoAbierto()) return { t: `Nació ${(S.nacidos[0] || {}).g === 'a' ? 'una niña' : 'un niño'} en un barrio. Tócal${(S.nacidos[0] || {}).g === 'a' ? 'a' : 'o'} en la casa de la partera y elige su escuela.`, g: { x: PARTERA_TE.x, y: PARTERA_TE.y } };
       if (calmecacAbierto() && calmecacLibre() && (S.mats.amate || 0) < 1 && nacidosPend()) return { t: 'El calmécac tiene lugar, pero cada estudiante pide un pliego de amate. Lo traen las canoas del tributo al embarcadero: recoge sus luces.', g: { x: EMBARCADERO_TE.x, y: EMBARCADERO_TE.y } };
       return null;
     },
@@ -511,9 +712,17 @@ const ARCO_EPOCAS = [
     texto: () =>
       `El amate, el telpochcalli, el calmécac, la cuicacalli, la cuenta de los días y la palabra antigua: <b>la educación ya es de todos: una escuela en cada barrio, el libro pintado, el canto que no se olvida y la palabra de los viejos</b>.<br><br>` +
       `En Tenochtitlan ningún niño se quedaba sin escuela, siglos antes de que Europa lo intentara. No era la misma escuela para todos ⚖️, pero todos iban: y lo que sabemos de ella lo copiaron, de boca de los ancianos, unos frailes que llegaron después.<br><br>` +
+      (() => {   // lo que hizo el jugador (el patrón de Yverdon): solo las partes con número
+        const t = S.promTelpo || 0, c = S.promCalme || 0, b = S.signoBien || 0, ca = S.cantos || 0, pa = S.palabras || 0, ps = [];
+        if (t || c) ps.push(`Prometiste ${[t ? `${t} ${t === 1 ? 'niño' : 'niños'} al telpochcalli` : '', c ? `${c} ${c === 1 ? 'niño' : 'niños'} al calmécac` : ''].filter(Boolean).join(' y ')}`);
+        if (b) ps.push(`${b} ${b === 1 ? 'promesa cayó' : 'promesas cayeron'} en buen signo`);
+        if (ca) ps.push(`cantaste ${ca === 1 ? 'una vez' : ca + ' veces'}`);
+        if (pa) ps.push(`dijiste la palabra antigua ${pa === 1 ? 'una vez' : pa + ' veces'}`);
+        return ps.length ? ps.join('; ') + '.<br><br>' : '';
+      })() +
       (ULTIMA_EPOCA === 7
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a las escuelas de Tenochtitlan, acabas de recorrer los ${NUM_PALABRA[numEpoca(7)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionAmsterdam)} 📖 y deja pasar dos siglos, hasta la imprenta.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionAmsterdam)} 📖 y deja pasar dos siglos, hasta la imprenta.</i>`) },
   { era: 8, construida: true, flag: 'ganadoPa', saberes: saberesEpoca(8),
     // LA ESCALERA DE PARÍS: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca8.md). Con París antes
     // de Tenochtitlan, 1/79 de los de cuando venía de ella (lo que le daban sus saberes; el orden, 2026-10-05)
@@ -531,18 +740,47 @@ const ARCO_EPOCAS = [
     nudge: '⚖️ Los seis saberes están aprendidos… pero el maestro de la Montaña sigue esperando al pie del Petit Pont. París no cierra esta época sin aprender a dudar.',
     voz: () => S.abelardo === 2 ? { f: 'Pedro Abelardo', cara: 'abelardo' } : { f: 'Hugo de San Víctor', cara: 'hugo' },
     pensadorTema: 'el sic et non de Abelardo',
-    inv: BALANCE.investigacionTenochtitlan,
-    invLista: 'Las escuelas de París ya dieron todo su saber. Pasan tres siglos, y del otro lado del océano, en un lago entre volcanes, se funda una ciudad sobre el agua: el reloj espera en el dock.',
-    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para cruzar el océano hasta Tenochtitlan.',
+    inv: BALANCE.investigacionFlorencia,
+    invLista: 'Las escuelas de París ya dieron todo su saber. Pasan dos siglos, y al otro lado de los Alpes una ciudad de mercaderes empieza a pagar por la mano del maestro: el reloj espera en el dock.',
+    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para cruzar los Alpes hasta Florencia.',
     idle: 'París sigue su horario solo: la campana toca y cada uno va a su tarea. Vuelve cuando un bachiller espere su licencia o algo junte polvo.',
     frontera: 'La campana sigue tocando las horas y el Sena sigue corriendo. Quédate el rato que quieras: escucha prima y completas, mira a los copistas en sus atriles, deja que alguien dispute una cuestión en la Montaña.',
     titulo: `🏆 Época ${numEpoca(8)} dominada`,
     texto: () =>
       `El pergamino, la campana, el scriptorium, la disputatio, la universidad y la Sorbona: <b>la educación ya tiene horario, libros copiados, método para dudar, licencia para enseñar y colegio con biblioteca</b>.<br><br>` +
-      `En París el día de la escuela empezó a tener horas, y de la escuela de la catedral salió la universidad: un gremio de maestros y estudiantes que todavía existe.<br><br>` +
+      `En París el día de la escuela empezó a tener horas, y de la escuela de la catedral salió la universidad: un gremio de maestros y estudiantes, el molde de las universidades que hoy existen.<br><br>` +
       (ULTIMA_EPOCA === 8
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a las escuelas de París, acabas de recorrer los ${NUM_PALABRA[numEpoca(8)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionTenochtitlan)} 📖 y cruza el océano, hasta Tenochtitlan.</i>`) },
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFlorencia)} 📖 y cruza los Alpes, hasta Florencia.</i>`) },
+  /* FLORENCIA (era16-plan): en el viaje va entre París y Tenochtitlan (ORDEN_EPOCAS); su id es 16 porque nació después. Lo
+     que Florencia gana se queda en Florencia (`bonoVive`, el renombre en entrarEpoca, sin aprendices en sus hitos), como en
+     Roma y en China */
+  { era: 16, construida: true, flag: 'ganadoFl', saberes: saberesEpoca(16), alumnosPorHito: 0,
+    // LA ESCALERA DE FLORENCIA: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca16.md): caen hacia
+    // los minutos 3, 6, 9, 12 y 14
+    hitos: [1.5e18, 4.1e18, 9.5e18, 2.2e19, 3.9e19],
+    manos: () => {
+      if (partesEsperan() > 0) return { t: `${partesEsperan() === 1 ? 'Una parte del retablo espera' : partesEsperan() + ' partes del retablo esperan'} que elijas quién la${partesEsperan() === 1 ? '' : 's'} pinta. Toca la bottega: a su nivel sale bien; un peldaño arriba, el aprendiz sube; la figura, el contrato la pide del maestro.`, g: { x: ANCLA_BOTTEGA_FL.x, y: ANCLA_BOTTEGA_FL.y, abre: () => abrirRetablo() } };
+      if (S.tecs[94] && S.tecs[94].fase === 'sin' && (S.mats.pigmento || 0) < MAT_COSTO && S.tecs[93] && S.tecs[93].fase !== 'sin') return { t: 'La bottega pide pigmento para abrirse, y no queda. La botica del speziale, en la ciudad, vende los colores: recoge sus luces.', g: { x: BOTICA_FL.x, y: BOTICA_FL.y } };
+      if (bottegaFl() && encargoFl() && (S.mats.pigmento || 0) < 1) return { t: 'El retablo del caballete va a necesitar azul de ultramar, y no queda pigmento: sin él se pinta con azurita, y el cliente paga menos. La botica del speziale lo vende: recoge sus luces.', g: { x: BOTICA_FL.x, y: BOTICA_FL.y } };
+      return null;
+    },
+    pensador: () => S.vittorino === 2,
+    nudge: '🏃 Los seis saberes están aprendidos… pero el maestro de Mantua sigue esperando en la cabeza del puente. Florencia no cierra esta época sin aprender que también se enseña jugando.',
+    voz: () => S.vittorino === 2 ? { f: 'Vittorino da Feltre', cara: 'vittorino' } : { f: 'Plautilla Nelli', cara: 'plautilla' },
+    pensadorTema: 'la casa alegre de Vittorino',
+    inv: BALANCE.investigacionTenochtitlan,
+    invLista: 'Los talleres de Florencia ya dieron todo su saber. En esos mismos años, del otro lado de un océano que Europa todavía no cruza, una ciudad sobre el agua manda a todos sus niños a la escuela: el reloj espera en el dock.',
+    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para cruzar el océano hasta Tenochtitlan.',
+    idle: 'Florencia pinta sola: el mortero en la puerta, las tablas al sol, el retablo en su caballete. Vuelve cuando llegue un encargo o algo junte polvo.',
+    frontera: 'El Arno sigue bajando bajo el Ponte Vecchio y la campana de Giotto sigue dando las horas. Quédate el rato que quieras: mira a los aprendices moler los colores, mira subir la bola a la linterna, cruza el puente hacia los talleres.',
+    titulo: `🏆 Época ${numEpoca(16)} dominada`,
+    texto: () =>
+      `El libro del arte, la bottega, la escuela de ábaco, la perspectiva, los studia humanitatis y la Academia del Dibujo: <b>se enseña en el borde de lo que el otro ya puede, y se suelta de a poco; el aprendiz que llega arriba abre su propio taller</b>.<br><br>` +
+      `En Florencia los clientes empezaron a pagar por la mano del maestro, y si lo que vale es la destreza, enseñarla vale. El taller le confió la obra a los que aprendían: una parte a la vez, cada una un poco más difícil. ⚖️ A las niñas no las recibía ninguna bottega, y Plautilla Nelli tuvo que aprender sola. Lo que empezó en el taller terminó en una academia: en 1563, el dibujo ya se enseñaba con reglas.<br><br>` +
+      (ULTIMA_EPOCA === 16
+        ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a los talleres de Florencia, acabas de recorrer los ${NUM_PALABRA[numEpoca(16)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionTenochtitlan)} 📖 y cruza el océano, hasta Tenochtitlan.</i>`) },
   { era: 9, construida: true, flag: 'ganadoAm', saberes: saberesEpoca(9),
     // LA ESCALERA DE ÁMSTERDAM: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca9.md)
     hitos: [9e19, 2.9e20, 8e20, 1.65e21, 2.7e21],   // sobre la curva medida (curvaprod9): minutos 3, 6, 9, 12 y 14
@@ -559,18 +797,117 @@ const ARCO_EPOCAS = [
     nudge: '🏫 Los seis saberes están aprendidos… pero el viejo del muelle sigue esperando junto a su baúl. Ámsterdam no cierra esta época sin enseñar todo a todos.',
     voz: () => S.comenio === 2 ? { f: 'Jan Amos Comenio', cara: 'comenio' } : { f: 'Joan Blaeu', cara: 'blaeu' },
     pensadorTema: 'el «todo a todos» de Comenio',
-    inv: BALANCE.investigacionFuturo,
-    invLista: 'Las imprentas de Ámsterdam ya dieron todo su saber. Deja pasar casi cuatro siglos, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
-    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar los siglos, hasta hoy.',
+    inv: BALANCE.investigacionYverdon,   // a Yverdon (era17-plan) o, si el viaje la salta, al futuro: cuesta lo mismo
+    invLista: enViaje(17) ? 'Las imprentas de Ámsterdam ya dieron todo su saber. Deja pasar el siglo y medio: en un castillo junto a un lago suizo, la lección deja el libro y vuelve a la cosa. El reloj espera en el dock.' : 'Las imprentas de Ámsterdam ya dieron todo su saber. Deja pasar casi cuatro siglos, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(17) ? 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el siglo y medio, hasta Yverdon.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar los siglos, hasta hoy.',
     idle: 'Ámsterdam imprime sola: la forma en la prensa, los pliegos colgados, los niños con su cartilla. Vuelve cuando el mercado se llene o algo junte polvo.',
     frontera: 'Las prensas siguen tirando y los barcos siguen entrando al IJ. Quédate el rato que quieras: mira al cajista con su componedor, a los niños con su cartilla, a los patinadores en los canales helados.',
     titulo: `🏆 Época ${numEpoca(9)} dominada`,
     texto: () =>
       `El tipo móvil, la prensa, la cartilla, el atlas, la Didáctica Magna y el Orbis Pictus: <b>el saber ya no depende del copista: se compone una vez y llega a todos, en un libro igual para cada uno, con dibujos para los niños</b>.<br><br>` +
       `En Ámsterdam la imprenta puso un libro barato en cada mano, y Comenio pidió lo que todavía pedimos: enseñar todo a todos, niños y niñas, ricos y pobres, en la misma escuela.<br><br>` +
+      (() => {   // lo que hizo el jugador: las tiradas por obra y la más impresa (el patrón de Yverdon)
+        const NOM = { almanaque: ['almanaque', 'almanaques', 'el almanaque'], cartilla: ['cartilla', 'cartillas', 'la cartilla'], mapa: ['mapa', 'mapas', 'el mapa'], orbis: ['Orbis Pictus', 'Orbis Pictus', 'el Orbis Pictus'] };
+        const td = S.tiradasDe || {}, ks = Object.keys(NOM).filter(k => (td[k] || 0) > 0);
+        const top = ks.reduce((m, k) => (td[k] > td[m] ? k : m), ks[0]), tot = ks.reduce((n, k) => n + td[k], 0);
+        return (ks.length ? `De tu prensa salieron ${tot} ${tot === 1 ? 'tirada' : 'tiradas'}: ${ks.map(k => `${td[k]} de ${NOM[k][td[k] === 1 ? 0 : 1]}`).join(', ')}${ks.length > 1 ? `; la más impresa fue ${NOM[top][2]}` : ''}. ` : '') +
+          `⚖️ Pero la imprenta no llevó el libro a todos por igual, ni todos los ejemplares eran iguales: Eisenstein la vio como un agente de cambio, y Johns recordó que la confianza en el libro impreso hubo que construirla.<br><br>`;
+      })() +
       (ULTIMA_EPOCA === 9
         ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a las imprentas de Ámsterdam, acabas de recorrer los ${NUM_PALABRA[numEpoca(9)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionFuturo)} 📖 y deja pasar casi cuatro siglos, hasta hoy: el viaje vuelve al valle donde empezó.</i>`) },
+        : enViaje(17) ? `⏳ <i>Junta ${fmtS(BALANCE.investigacionYverdon)} 📖 y deja pasar el siglo y medio, hasta el castillo de Yverdon.</i>`
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionYverdon)} 📖 y deja pasar casi cuatro siglos, hasta hoy: el viaje vuelve al valle donde empezó.</i>`) },
+  /* YVERDON (era17-plan): en el viaje va entre Ámsterdam y el futuro (ORDEN_EPOCAS); su id es 17 porque nació después. Lo que
+     Yverdon gana se queda en Yverdon (`bonoVive`, el renombre en entrarEpoca, sin aprendices en sus hitos), como Florencia */
+  { era: 17, construida: true, flag: 'ganadoYv', saberes: saberesEpoca(17), alumnosPorHito: 0,
+    // LA ESCALERA DE YVERDON: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca17.md): caen hacia
+    // los minutos 3, 6, 9, 12 y 14
+    hitos: [1.1e22, 4.8e22, 2e23, 5.4e23, 8.7e23],
+    manos: () => {
+      /* la consejera habla de las lecciones cuando hace falta (se juntan dos, o uno espera hace rato), no por cada niño que
+         llega: si no, nunca dice qué saber sigue (lo que se aprendió con el futuro) */
+      const listos = ninosYv().filter(n => !n.en && n.c);
+      /* EL CIERRE PIDE PERFECCIÓN (jugando como Luis, 2026-10-22: «18/18» no se anunciaba y quien lo buscaba tenía que adivinarlo): con
+         los seis saberes aprendidos, la consejera dice cuánto falta, salvo que se junten tres lecciones para armar */
+      const sab = saberesEpoca(17), perfY = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirY = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      if (!S.ganadoYv && sab.every(i => S.tecs[i].fase === 'meseta') && perfY < sab.length * 3 && pulirY !== undefined && listos.length < 3) {
+        const TY = BALANCE.tecnologias[pulirY];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));   // lo que ya se pule se dice: no se repite como pendiente (jugada «como Luis», 2026-10-22)
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para cerrar Yverdon hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfY}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirY) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TY.nombre)}${yaPule.length ? '' : ' desde su ficha'}.` : `Reúne 📖 para pulir ${minusNom(TY.nombre)}.`}`, g: { chip: 'chip-' + TY.id } };
+      }
+      if (listos.length >= 2 || listos.some(n => n.w >= 12)) return { t: `${listos.length === 1 ? 'Un niño espera' : listos.length + ' niños esperan'} su lección con su cosa. Toca el castillo y ármala: primero la cosa, después lo que la cosa enseña, al final la palabra.`, g: { x: ANCLA_CASTILLO_YV.x, y: ANCLA_CASTILLO_YV.y, abre: () => abrirLeccion() } };
+      if (S.tecs[100] && S.tecs[100].fase === 'sin' && (S.mats.cosas || 0) < MAT_COSTO && S.tecs[99] && S.tecs[99].fase !== 'sin') return { t: 'El castillo pide cosas del paseo para abrir sus lecciones, y la cesta está vacía. Se juntan en la orilla del lago y en el camino de la colina: recoge sus luces.', g: { x: COSAS_ORILLA_YV.x, y: COSAS_ORILLA_YV.y } };
+      if (castilloYv() && ninosYv().some(n => !n.en && !n.c)) { const luz = colectibles.find(n => n.mat && n.mat.k === 'cosas'); return { t: luz ? 'Hay niños esperando con las manos vacías: la cesta se quedó sin cosas. Hay una luz brillando donde te señalo: un toque y se recoge.' : 'Hay niños esperando con las manos vacías: no quedan cosas del paseo en la cesta, y sin cosa solo pueden recitar. Las luces del paseo vuelven pronto, en la orilla y en la colina.', g: luz ? { x: luz.x, y: luz.y } : { x: COSAS_COLINA_YV.x, y: COSAS_COLINA_YV.y } }; }
+      return null;
+    },
+    pensador: () => S.rousseau === 2,
+    nudge: '🌳 Los seis saberes están aprendidos… pero el hombre del gorro de piel sigue esperando en el camino de la colina. Yverdon no cierra esta época sin dejar que el niño descubra.',
+    voz: () => S.rousseau === 2 ? { f: 'Jean-Jacques Rousseau', cara: 'rousseau' } : { f: 'Rosette Kasthofer', cara: 'rosette' },
+    pensadorTema: 'la educación negativa de Rousseau',
+    inv: enViaje(18) ? BALANCE.investigacionNewLanark : BALANCE.investigacionFuturo,   // a New Lanark (era18-plan) o, si el viaje la salta, al futuro: cuesta lo mismo
+    invLista: enViaje(18) ? 'El castillo de Yverdon ya dio todo su saber. Unos años después, en Escocia, una aldea fábrica junta a todos sus niños a la misma hora: New Lanark. El reloj espera en el dock.' : 'El castillo de Yverdon ya dio todo su saber. Pasan dos siglos (la fábrica, la escuela pública, el siglo XX), hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(18) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar a Escocia, hasta New Lanark.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar los dos siglos, hasta hoy.',
+    idle: 'El castillo enseña solo: llegan los niños con su cosa del paseo, y si nadie arma su lección, un ayudante les hace recitar. Vuelve a armarlas, o cuando algo junte polvo.',
+    frontera: 'El lago sigue golpeando la orilla y los niños siguen saliendo de paseo. Quédate el rato que quieras: mira una lección en el patio, sube por el camino de la colina, mira el Jura del otro lado del lago.',
+    titulo: `🏆 Época ${numEpoca(17)} dominada`,
+    texto: () =>
+      `El Emilio, el castillo, el paseo, el ABC de la intuición, el instituto de niñas y el seminario de maestros: <b>todo conocimiento empieza por mirar la cosa, y de lo que se ve se pasa a lo que se entiende por el número, la forma y la palabra</b>.<br><br>` +
+      `La Ilustración descubrió que el niño no es un adulto chico, y en Yverdon eso se volvió método: ${S.enterasYv || 0} ${(S.enterasYv || 0) === 1 ? 'niño entendió' : 'niños entendieron'} su lección${S.mediasYv ? `, ${S.mediasYv} a medias` : ''}${S.repitenYv ? ` y ${S.repitenYv} ${S.repitenYv === 1 ? 'repitió' : 'repitieron'} la palabra sin la cosa` : ''} (las que armaste tú). ${S.ayMediasYv || S.ayRepitenYv ? `Cuando nadie armó la suya, un ayudante la tomó: ${[S.ayMediasYv ? `${S.ayMediasYv} ${S.ayMediasYv === 1 ? 'quedó' : 'quedaron'} a medias` : '', S.ayRepitenYv ? `${S.ayRepitenYv} ${S.ayRepitenYv === 1 ? 'repitió' : 'repitieron'} la palabra sin la cosa` : ''].filter(Boolean).join(' y ')}. ` : ''}${S.solosYv ? `${S.solosYv === 1 ? 'Uno de los que entendieron lo descubrió por su cuenta' : S.solosYv + ' de los que entendieron lo descubrieron por su cuenta'}, como quería Rousseau. ` : ''}${S.recetaYv ? `El atajo se saltó lo que la cosa enseña en ${S.recetaYv} ${S.recetaYv === 1 ? 'lección' : 'lecciones'}: armado de memoria, el método se vuelve receta. ` : ''}⚖️ Pestalozzi casi no daba clases él mismo, y sus maestros se pelearon por lo que el método quería decir: en 1817 había tres institutos rivales en la ciudad, y el castillo cerró en 1825. Pero el método ya había salido de ahí: a los seminarios de Prusia, al jardín de infancia de Fröbel, a la escuela de Owen.<br><br>` +
+      (ULTIMA_EPOCA === 17
+        ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan al castillo de Yverdon, acabas de recorrer los ${NUM_PALABRA[numEpoca(17)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
+        : enViaje(18) ? `⏳ <i>Junta ${fmtS(BALANCE.investigacionNewLanark)} 📖 y cruza a Escocia, a la aldea fábrica de New Lanark.</i>`
+        : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturo)} 📖 y deja pasar dos siglos, hasta hoy: el viaje vuelve al valle donde empezó.</i>`) },
+  /* NEW LANARK (era18-plan): en el viaje va entre Yverdon y el futuro (ORDEN_TODAS; el 3D la salta mientras no tenga mundo). Lo
+     que New Lanark gana se queda en New Lanark (`bonoVive`, el renombre en entrarEpoca, sin aprendices en sus hitos), como
+     Yverdon. La consejera es Anne Caroline Dale, la hija del fundador y la esposa de Owen: une las dos etapas de la aldea */
+  { era: 18, construida: true, flag: 'ganadoNl', saberes: saberesEpoca(18), alumnosPorHito: 0,
+    // LA ESCALERA DE NEW LANARK: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca18.md): caen hacia
+    // los minutos 3, 6, 9, 12 y 14
+    hitos: [8.5e21, 2.6e22, 6.5e22, 1.9e23, 4e23],
+    manos: () => {
+      /* la consejera habla de lo que pasa en la aldea, de a una cosa y sin que una tape a la otra: la campana solo mientras
+         suena (un minuto como mucho); durante el turno, lo que salió mal ayer (la escuela sin algodón, la aldea cansada, los
+         tacos negros, la escuela llena) o lo que pide el saber que sigue */
+      const sab = saberesEpoca(18), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const J = S.jornadaNl, N = ninosNl(), U = S.ultimaNl || {};
+      if (campanaNl() && (J.t >= 6 || (S.jornadasNl || 0) < 2)) {
+        const sinElegir = N.filter(n => !n.elegido).length;
+        return { t: `Sonó la campana: ${N.length === 1 ? 'un niño espera' : N.length + ' niños esperan'} destino${sinElegir < N.length ? ` (${sinElegir} sin decidir)` : ''}. Toca la campana: a la hilandería, algodón y recursos hoy; a la escuela, saber mañana. En ${Math.max(1, Math.ceil(ESPERA_NL - J.t))} s, cada uno sigue donde estuvo ayer.`, g: { x: CAMPANA_NL.x, y: CAMPANA_NL.y, abre: () => abrirJornada() } };
+      }
+      if (!S.ganadoNl && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para cerrar New Lanark hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}`, g: { chip: 'chip-' + TN.id } };
+      }
+      if (turnoNl() && N.some(n => n.hoy !== 'hil' && n.pago === false)) return { t: N.some(n => n.hoy === 'hil') ? 'Hoy no alcanzó el algodón para todos los de la escuela, y los que fueron sin él aprenden poco. Lo traen los del molino y los mayores, que hilan igual: con uno más en la hilandería, mañana alcanza.' : 'Toda la aldea está en la escuela. Los mayores hilan igual y entra un poco de algodón, pero no alcanza para todos: los que van sin él aprenden poco. Así también se avanza, más despacio; si alguno va al molino, la escuela alcanza para más.', g: { x: HILANDERIA_NL.x, y: HILANDERIA_NL.y } };
+      if (turnoNl() && cansancioNl() >= 10) return { t: `La aldea está cansada: hay muchos niños en el molino y el ánimo no sube de ${Math.round(animoMax())}. Mañana, manda a algunos a la escuela.`, g: { x: CAMPANA_NL.x, y: CAMPANA_NL.y } };
+      if (turnoNl() && monitorNl() && U.negros) return { t: `Mira los tacos: ${U.negros === 1 ? 'uno lleva' : U.negros + ' llevan'} el negro, días seguidos en el molino, y rinde${U.negros === 1 ? '' : 'n'} menos. Un día de escuela los descansa; mañana, cuando suene la campana.`, g: { x: MONITOR_NL.x, y: MONITOR_NL.y } };
+      if (turnoNl() && lancasterNl() && !S.monitoresNl && enEscuelaNl() > cupoEscNl()) return { t: `La escuela está llena: ${enEscuelaNl()} niños para ${cupoEscNl()} lugares, y apretados entienden menos. Con los monitores de Lancaster caben el doble y gastan la mitad de algodón, aunque cada uno entiende menos: se elige en la campana.`, g: { x: LANCASTER_NL.x, y: LANCASTER_NL.y } };
+      if (S.tecs[108] && S.tecs[108].fase === 'sin' && (S.mats.algodon || 0) < MAT_COSTO && S.tecs[107] && S.tecs[107].fase === 'meseta') return { t: 'El Institute pide algodón para abrirse. Lo trae la hilandería al final de cada turno, y algunas balas llegan al patio de los molinos: recoge sus luces.', g: { x: ALGODON_NL[0].x, y: ALGODON_NL[0].y } };
+      return null;
+    },
+    pensador: () => S.owen === 2,
+    nudge: '🏭 Los seis saberes están aprendidos… pero el hombre de levita sigue esperando delante de su casa. New Lanark no cierra esta época sin que los más chicos dejen el molino.',
+    voz: () => ({ f: 'Anne Caroline Dale', cara: 'annedale' }),
+    pensadorTema: 'el carácter que se forma, de Owen',
+    inv: enViaje(10) ? BALANCE.investigacionExpo : BALANCE.investigacionFuturoNl,   // a la Exposición de París (era10-plan) o, si el viaje la salta, al futuro: cuesta lo mismo
+    invLista: enViaje(10) ? 'La aldea de New Lanark ya dio todo su saber. Pasan setenta años, hasta París en 1889: la Exposición Universal, donde los países muestran sus escuelas. El reloj espera en el dock.' : 'La aldea de New Lanark ya dio todo su saber. Pasan dos siglos (la escuela pública para todos, el siglo XX), hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(10) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar a París, a la Exposición de 1889.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar los dos siglos, hasta hoy.',
+    idle: 'La aldea sigue sola: suena la campana, y si nadie decide, cada niño va donde estuvo ayer. Vuelve cuando quieras decidir otra mañana, o cuando algo junte polvo.',
+    frontera: 'El río sigue moviendo las ruedas y la campana sigue llamando cada mañana. Quédate el rato que quieras: mira los molinos, el patio de la escuela, las hileras de piedra con sus huertos.',
+    titulo: `🏆 Época ${numEpoca(18)} dominada`,
+    texto: () => {
+      const H = S.diasHilNl || 0, E = S.diasEscNl || 0, P = S.diasParNl || 0, M = S.mananasNl || 0, A = S.atajoNl || 0, D = S.porDefectoNl || 0;
+      const dias = n => `${n} ${n === 1 ? 'día' : 'días'}`;
+      return `La hilandería de Dale, el monitor silencioso, la escuela de párvulos, el Institute, los monitores de Lancaster y la Ley de Fábricas: <b>la fábrica juntó a todos los niños de una aldea a la misma hora, y con eso nació la pregunta de la escuela de masas: qué se hace con todos ellos</b>.<br><br>` +
+        `En New Lanark, cada mañana, la campana: sumando lo de cada niño, ${dias(H)} de hilandería y ${dias(E)} de escuela${P ? `, y los más chicos, ${dias(P)} de sala de párvulos` : ''}. ${M ? `Decidiste tú ${M} ${M === 1 ? 'mañana' : 'mañanas'}` : 'No decidiste ninguna mañana'}${A ? `; en ${A} repartió el capataz, por edad y sin mirar el taco` : ''}${D ? `; en ${D} nadie decidió y cada uno siguió donde estuvo ayer` : ''}. ${S.sinAlgodonNl ? `${S.sinAlgodonNl === 1 ? 'Una vez un niño fue' : S.sinAlgodonNl + ' veces un niño fue'} a la escuela sin algodón para pagarla. ` : ''}⚖️ Owen lo presentó como humanidad y como buen negocio, y era el dueño: decidía por todos. En 1833 la Ley de Fábricas hizo de esa decisión una obligación, y la escuela de párvulos que salió de la aldea se copió en toda Gran Bretaña.<br><br>` +
+        (ULTIMA_EPOCA === 18
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a la aldea de New Lanark, acabas de recorrer los ${NUM_PALABRA[numEpoca(18)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
+          : enViaje(10) ? `⏳ <i>Junta ${fmtS(BALANCE.investigacionExpo)} 📖 y cruza a París, a la Exposición Universal de 1889.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoNl)} 📖 y deja pasar dos siglos, hasta hoy: el viaje vuelve al valle donde empezó.</i>`);
+    } },
   /* EL FUTURO (era21-plan): la última del viaje (id 21), en el valle del principio. Su cierre no es «Época dominada»: es la
      pregunta abierta, y la Abuela vuelve al fogón. Lo que gana se queda en ella: es la última */
   { era: 21, construida: true, flag: 'ganadoFu', saberes: saberesEpoca(21), alumnosPorHito: 0,
@@ -598,68 +935,308 @@ const ARCO_EPOCAS = [
       `La escuela del valle, el tutor que pregunta, la traducción al instante, la biblioteca que responde, el examen que cambia y la pregunta abierta: <b>una máquina que responde casi todo, y una escuela que tiene que decidir cuándo dejarla responder y cuándo hacer la pregunta</b>.<br><br>` +
       `${Math.round(S.entendidosFu || 0)} ${Math.round(S.entendidosFu || 0) === 1 ? 'estudiante entendió' : 'estudiantes entendieron'} y ${S.respondidosFu || 0} ${(S.respondidosFu || 0) === 1 ? 'entregó' : 'entregaron'} la tarea; ${!S.inventadasFu ? 'ninguna respuesta vino inventada' : S.inventadasFu === 1 ? 'una respuesta vino inventada' : S.inventadasFu + ' respuestas vinieron inventadas'}. Del fogón hasta aquí, cada época enseñó con lo que tenía. Esta es la primera en que la respuesta no cuesta nada, y no sabemos todavía qué vamos a enseñar ahora.<br><br>` +
       (ULTIMA_EPOCA === 21
-        ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a una era de aprendizaje que todavía no conocemos, acabas de recorrer ${NUM_PALABRA[numEpoca(21)]} hitos de cómo la humanidad aprendió a enseñar. Las épocas que faltan en el medio se construyen con este mismo cuidado.`
+        ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a una era de aprendizaje que todavía no conocemos, acabas de recorrer ${numEpoca(21) === 21 ? 'los veintiún' : (NUM_PALABRA[numEpoca(21)] || numEpoca(21))} hitos de cómo la humanidad aprendió a enseñar.${numEpoca(21) < 21 ? ' Las épocas que faltan en el medio se construyen con este mismo cuidado.' : ''}`
         : '') },
-  { era: 10, construida: true, flag: 'ganadoSa', saberes: saberesEpoca(10),
-    // LA ESCALERA DE SANTIAGO: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca10.md)
-    hitos: [5.8e21, 1.8e22, 4.4e22, 1e23, 1.7e23],   // sobre la curva medida (curvaprod10): minutos 3, 6, 9, 12 y 14
+  /* LA EXPOSICIÓN DE PARÍS (era10-plan): en el viaje va entre New Lanark y el futuro (ORDEN_TODAS; el 3D la salta mientras no
+     tenga mundo). Lo que París gana se queda en París (`bonoVive`, el renombre en entrarEpoca, sin aprendices en sus hitos),
+     como New Lanark. La consejera es Pauline Kergomard, la voz del niño chico en la época del Estado */
+  { era: 10, construida: true, flag: 'ganadoEx', saberes: saberesEpoca(10), alumnosPorHito: 0,
+    // LA ESCALERA DE PARÍS: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca10.md): caen hacia los
+    // minutos 3, 6, 9, 12 y 15
+    hitos: [1e22, 3.4e22, 8e22, 2.2e23, 5.5e23],
     manos: () => {
-      if (normalAbierta() && (S.normalistas || 0) > 0 && (S.mats.pizarra || 0) < 1) return { t: 'Hay un normalista listo, pero no tiene pizarras para llevar. La diligencia de Valparaíso las trae: recoge sus luces en el patio de la estación.', g: { x: DILIGENCIA_SA.x + 0.2, y: DILIGENCIA_SA.y - 0.5 } };
-      if (normalAbierta() && (S.normalistas || 0) > 0) return { t: `${S.normalistas === 1 ? 'Un normalista espera' : S.normalistas + ' normalistas esperan'} su pueblo. Toca la Escuela Normal y elige en el mapa adónde va: cerca abre rápido; grande y lejos rinde más.`, g: { x: NORMAL_SA.x, y: NORMAL_SA.y } };
+      const sab = saberesEpoca(10), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const N = esperanEx(), N0 = primeroEx();
+      if (normalExAbierta() && N) {
+        const prox = PAISES_EX.filter(P => proximaLeyEx(P) && cabeEx(P, N0.par ? 2 : 1)).sort((a, b) => proximaLeyEx(a)[0] - proximaLeyEx(b)[0])[0];
+        return { t: `${N === 1 ? (N0.par ? 'Una pareja de maestros espera' : 'Un normalista espera') : N + ' normalistas esperan'} destino. Toca la Escuela Normal y elige en el mapa${prox ? `: la próxima ley es la de ${prox.n}, en ${proximaLeyEx(prox)[0]}` : ''}. Si nadie decide, en ${Math.max(1, Math.ceil(AUTO_EX - N0.t))} s va solo adonde faltan más maestros.`, g: { x: NORMAL_EX.x, y: NORMAL_EX.y } };   // sin `abre`: el mapa se abre solo con un toque en la Normal, su rótulo o los normalistas
+      }
+      // pulir temprano (lo que hace rendir más lo que viene): la Escuela Normal primero (las maestras), y después lo que ya alcanza,
+      // salvo que lo urgente sea crear el saber que sigue
+      const sig = ORDEN_EXPO.find(i => S.tecs[i].fase === 'sin'), puedeCrear = sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo && (!MAT_DE_TEC[sig] || (S.mats[MAT_DE_TEC[sig]] || 0) >= MAT_COSTO);
+      const tn = S.tecs[70], reserva = sab.filter(i => S.tecs[i].fase === 'novedad' || S.tecs[i].fase === 'valle').reduce((a, i) => a + BALANCE.tecnologias[i].formCosto, 0) + (sig !== undefined ? BALANCE.tecnologias[sig].formCosto : 0);   // lo que piden los saberes que todavía hay que formar (y el que sigue): pulir no se lo come
+      if (!S.ganadoEx && tn && tn.fase === 'meseta' && (tn.nivel || 0) < 2 && !(tn.prof > 0)) {   // las maestras van primero: antes que crear el kindergarten (es barato); si el 📖 no alcanza, se dice cuánto falta
+        const et = (tn.nivel || 0) + 1, por = et === 2 ? ': con las maestras egresan de a dos, y la escuela enseña también a las niñas' : ': egresan más seguido, y la etapa que sigue es la de las maestras';
+        return S.apr >= profCosto(70) ? { t: `Pule la Escuela Normal (etapa ${et}/3)${por}. Desde su ficha.`, g: { chip: 'chip-normalEx' } }
+          : { t: `Para pulir la Escuela Normal (etapa ${et}/3) faltan ${fmtS(profCosto(70) - S.apr)} 📖${por}. Lo demás puede esperar.`, g: { chip: 'chip-normalEx' } };
+      }
+      const pulirYa = ORDEN_EXPO.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) * 1.5 + reserva);
+      if (!S.ganadoEx && !puedeCrear && pulirYa !== undefined && !sab.every(i => S.tecs[i].fase === 'meseta')) {
+        const TP = BALANCE.tecnologias[pulirYa];
+        return { t: `Ya alcanza para pulir ${minusNom(TP.nombre)} (etapa ${(S.tecs[pulirYa].nivel || 0) + 1}/3): lo que se pule temprano rinde más todo el resto de la época. Desde su ficha.`, g: { chip: 'chip-' + TP.id } };
+      }
+      if (!S.ganadoEx && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para cerrar la Exposición hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}`, g: { chip: 'chip-' + TN.id } };
+      }
+      if (S.tecs[74] && S.tecs[74].fase === 'sin' && S.tecs[73] && S.tecs[73].fase === 'meseta' && (S.mats.cuadernos || 0) < MAT_COSTO) return { t: 'El Congreso pide cuadernos para llenar sus vitrinas. Llegan en cajas desde las escuelas del mapa: recoge sus luces en el muelle del Sena y en la puerta del Palacio.', g: { x: CAJAS_EX[0].x, y: CAJAS_EX[0].y } };
       return null;
     },
     pensador: () => S.sarmiento === 2,
-    nudge: '🎒 Los seis saberes están aprendidos… pero el hombre que bajó de la cordillera sigue esperando en el camino de Mendoza. Chile no cierra esta época sin educar al soberano.',
-    voz: () => S.sarmiento === 2 ? { f: 'Domingo F. Sarmiento', cara: 'sarmiento' } : { f: 'Andrés Bello', cara: 'bello' },
-    pensadorTema: 'el «educar al soberano» de Sarmiento',
-    inv: BALANCE.investigacionImperios,
-    invLista: 'Las escuelas de Chile ya dieron todo su saber. Deja pasar el siglo hasta 1920: el reloj espera en el dock.',
-    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el siglo.',
-    idle: 'Chile enseña solo: los monitores con sus grupos, los normalistas en los caminos, las escuelas de los pueblos. Vuelve cuando egrese un normalista o algo junte polvo.',
-    frontera: 'La cordillera sigue blanca y el Mapocho sigue bajando. Quédate el rato que quieras: mira a los monitores con su vara, a los normalistas que salen con su maleta, a los niños del kindergarten en su ronda.',
+    nudge: '🗼 Los seis saberes están aprendidos… pero el baúl de Sarmiento sigue esperando en la puerta del pabellón argentino. París no cierra esta época sin que los maestros viajen en las dos direcciones.',
+    voz: () => ({ f: 'Pauline Kergomard', cara: 'kergomard' }),
+    pensadorTema: 'la red de Sarmiento',
+    inv: enViaje(11) ? BALANCE.investigacionSanti : BALANCE.investigacionFuturoEx,   // a Santiniketan (era11-santiniketan-plan) o, si el viaje la salta, al futuro
+    invLista: enViaje(11) ? 'Las escuelas de la Exposición ya dieron todo su saber. En Bengala, un poeta abre una escuela bajo los árboles: el reloj espera en el dock.' : 'Las escuelas de la Exposición ya dieron todo su saber. Pasa el siglo XX, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(11) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar a Santiniketan.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el siglo XX, hasta hoy.',
+    idle: 'El mapa sigue solo: los normalistas egresan, y si nadie decide, cada uno va adonde faltan más maestros. Vuelve cuando quieras mirar adónde llega la próxima ley, o cuando algo junte polvo.',
+    frontera: 'La torre sigue en pie y el Sena sigue bajando hacia el puente de Iéna. Quédate el rato que quieras: mira los pabellones de los países, las vitrinas del Palacio, a Notre-Dame a lo lejos, río arriba.',
     titulo: `🏆 Época ${numEpoca(10)} dominada`,
-    texto: () =>
-      `Los monitores, la Escuela Normal, el silabario, las preceptoras, la ley de instrucción primaria y el kindergarten: <b>la escuela ya es de todos y está en todas partes: maestros formados para enseñar, una escuela de niños y una de niñas en cada pueblo, gratuita, y un jardín para los más chicos</b>.<br><br>` +
-      `En Chile la escuela salió de la capital y llegó a los pueblos, de Copiapó a Chiloé, de la mano de los normalistas. Sarmiento la llamó educar al soberano: si el pueblo manda, el pueblo tiene que saber leer.<br><br>` +
-      (ULTIMA_EPOCA === 10
-        ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a las escuelas de Chile, acabas de recorrer los ${NUM_PALABRA[numEpoca(10)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
-        : `⏳ <i>Junta ${fmt(BALANCE.investigacionImperios)} 📖 y deja pasar el siglo hasta 1920.</i>`) },
-  { era: 11, desde: true, flag: 'ganado', saberes: saberesEpoca(11),
-    pensador: () => S.dewey === 2,
-    nudge: '🎩 Los aparatos rinden… pero el profesor <b>Dewey</b> sigue esperando en la puerta. La educación no cierra esta época sin escuchar su idea.',
-    voz: () => ({ f: 'La Sra. Rosa', cara: 'rosa' }), // los pensadores visitan; el aula es de ella
-    pensadorTema: 'la idea de Dewey',
-    inv: BALANCE.investigacionEra2,
-    invLista: 'Los aparatos ya dieron todo su saber. La radio chisporrotea a lo lejos: el reloj espera en el dock.',
-    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para alcanzar las ondas de 1935.',
-    idle: 'El aula marcha sola y el patio suena. Vuelve cuando algo pida atención.',
+    texto: () => {
+      const M = S.enviadosEx || 0, A = S.autoEx || 0, P = S.parejoEx || 0, So = S.sobrabanEx || 0, E = S.encuentraEx || 0, Pa = S.papelEx || 0, R = S.redEx || 0;
+      const maes = n => `${n} ${n === 1 ? 'maestro' : 'maestros'}`;
+      return `La escuela de Prusia, la Escuela Normal, el kindergarten, la ley, el libro de lectura y el Congreso de 1889: <b>la escuela pasó a ser obra del Estado, en todas partes a la vez, y los países se miraron unos a otros</b>.<br><br>` +
+        `Por el mapa salieron ${maes(M)} de la Escuela Normal${A ? `; ${A === 1 ? 'uno se fue solo' : A + ' se fueron solos'}, porque nadie decidió en un minuto` : ''}${P ? `; ${P} ${P === 1 ? 'salió' : 'salieron'} con «Repartir parejo», ${So ? `y ${So === 1 ? 'uno fue' : So + ' fueron'} adonde ya sobraban` : 'y ninguno fue adonde ya sobraban'}` : ''}. ` +
+        `La ley encontró maestros ${E === 1 ? 'una vez' : `${E} veces`}${Pa ? ` y quedó en el papel ${Pa === 1 ? 'una' : Pa} hasta que llegaron` : ''}.${R ? ` Con Sarmiento, las escuelas llenas formaron ${maes(R)} propios y los mandaron a otros países.` : ' La red de Sarmiento no llegó a formarse: ninguna escuela completó sus maestros.'}<br><br>` +
+        `En la misma Exposición, en la Explanada de los Inválidos, se exhibieron personas traídas de las colonias, en aldeas armadas para el público. Este juego no las muestra, pero estuvieron ahí. <small>(Blanchard y otros, dirs., Zoos humains, La Découverte, 2002.)</small><br><br>` +
+        (ULTIMA_EPOCA === 10
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a la Exposición de París, acabas de recorrer los ${NUM_PALABRA[numEpoca(10)]} primeros hitos de cómo la humanidad aprendió a enseñar. Las épocas que siguen se construyen con este mismo cuidado.`
+          : enViaje(11) ? (S.apr >= BALANCE.investigacionSanti ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock cruza a Bengala, a la escuela bajo los árboles de Santiniketan.</i>` : `⏳ <i>Junta ${fmtS(BALANCE.investigacionSanti)} 📖 y cruza a Bengala, a la escuela bajo los árboles de Santiniketan.</i>`)
+          : S.apr >= BALANCE.investigacionFuturoEx ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock deja pasar el siglo XX, hasta hoy, y vuelve al valle donde empezó.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoEx)} 📖 y deja pasar el siglo XX, hasta hoy: el viaje vuelve al valle donde empezó.</i>`);
+    } },
+  { era: 11, construida: true, flag: 'ganadoSn', saberes: saberesEpoca(11), alumnosPorHito: 0,
+    // LA ESCALERA DE SANTINIKETAN: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca11.md): caen hacia
+    // los minutos 3, 6, 9, 12 y 15
+    hitos: [1e22, 6e22, 2e23, 5e23, 1.1e24],
+    manos: () => {
+      const sab = saberesEpoca(11), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const sig = ORDEN_SANTI.find(i => S.tecs[i].fase === 'sin'), puedeCrear = sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo && (!MAT_DE_TEC[sig] || (S.mats[MAT_DE_TEC[sig]] || 0) >= MAT_COSTO);
+      if (!S.ganadoSn && puedeCrear) return null;   // crear el saber que sigue va antes que plantar (partida a mano: el taller esperó minutos detrás de «planta un árbol» y «guarda semillas»; la khoai espera un toque)
+      const cs = !S.ganadoSn && consejoSiembraSn(); if (cs && !cs.espera) return { t: cs.t, g: cs.g };   // el gesto: plantar
+      const reserva = sab.filter(i => S.tecs[i].fase === 'novedad' || S.tecs[i].fase === 'valle').reduce((a, i) => a + BALANCE.tecnologias[i].formCosto, 0) + (sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo * 0.7 ? BALANCE.tecnologias[sig].formCosto : 0);   // lo que piden los saberes que todavía hay que formar (y el que sigue, si ya casi alcanzan los 🏺 para crearlo: mientras faltan, el 📖 vuelve antes que ellos): pulir no se lo come
+      const pulirYa = ORDEN_SANTI.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) * 1.5 + reserva);
+      if (!S.ganadoSn && !puedeCrear && pulirYa !== undefined && !sab.every(i => S.tecs[i].fase === 'meseta')) {
+        const TP = BALANCE.tecnologias[pulirYa];
+        return { t: `Ya alcanza para pulir ${minusNom(TP.nombre)} (etapa ${(S.tecs[pulirYa].nivel || 0) + 1}/3): lo que se pule temprano rinde más todo el resto de la época. Desde su ficha.`, g: { chip: 'chip-' + TP.id } };
+      }
+      if (cs) return { t: cs.t, g: cs.g };   // guardar semillas para las lluvias: solo cuando no hay otra cosa que hacer
+      if (!S.ganadoSn && sig !== undefined && tallerSnListo() && S.pre < BALANCE.tecnologias[sig].costo) {   // FALTAN 🏺 (tercera ronda: la partida a mano esperó 3,3 min oyendo «faltan N 🏺»): qué hacer mientras llegan
+        const T = BALANCE.tecnologias[sig], falta = `${fmt(BALANCE.tecnologias[sig].costo - S.pre)} ${monIco()}`, u = estacionCruda(), feria = Math.ceil((((RITU_FERIA_SN - (Math.floor(u) % 6) + 6) % 6 || 6) - (u - Math.floor(u))) * DUR_ESTACION_SANTI);
+        const enF = feria > 90 ? `${Math.round(feria / 60)} min` : `${feria} s`;
+        const pul = ORDEN_SANTI.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) + sab.filter(j => S.tecs[j].fase === 'novedad' || S.tecs[j].fase === 'valle').reduce((x, j) => x + BALANCE.tecnologias[j].formCosto, 0));   // sin comerse el 📖 de formar lo que espera
+        if (pul !== undefined) { const TP = BALANCE.tecnologias[pul]; return { t: `Para ${minusNom(T.nombre)} faltan ${falta}: llegan solos, con cada estación. Mientras, pule ${minusNom(TP.nombre)} (etapa ${(S.tecs[pul].nivel || 0) + 1}/3) desde su ficha: lo pulido rinde todo el resto de la época.`, g: { chip: 'chip-' + TP.id } }; }
+        return { t: `Para ${minusNom(T.nombre)} faltan ${falta}. Llegan solos: cada estación el taller vende la cosecha de los bancales y lo que hacen los corros, y la feria de invierno paga el triple (llega en ${enF}). Más bancales, más paga.`, g: { x: TALLER_SN.x, y: TALLER_SN.y } };
+      }
+      if (!S.ganadoSn && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 && !/p$/.test(BALANCE.tecnologias[sab.find(i => S.tecs[i].prof > 0)].genero || '') ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';   // «se pulen las fiestas»: concuerda con el plural
+        return { t: `Para cerrar Santiniketan hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue con' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}${pulirAldeaSn() ? ' Con Sriniketan, cada etapa sigue sola con la siguiente si alcanza el 📖.' : ''}`, g: { chip: 'chip-' + TN.id } };
+      }
+      if (!S.ganadoSn && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3) return { t: `Van ${perfN}/${sab.length * 3} etapas: las que faltan ya se están puliendo${pulirAldeaSn() ? ', y cada una sigue sola con la siguiente si alcanza el 📖' : ''}.`, g: null };   // el último pulido en marcha: no «la khoai sigue sola»
+      if (S.tecs[116] && S.tecs[116].fase === 'sin' && S.tecs[115] && S.tecs[115].fase === 'meseta' && (S.mats.semillas || 0) < MAT_COSTO) return { t: 'Sriniketan pide semillas para los campos de prueba de la aldea. Caen bajo los árboles grandes: recógelas como luces.', g: { x: CHHATIM_SN[0].x, y: CHHATIM_SN[0].y } };
+      return null;
+    },
+    pensador: () => S.tagore === 2,
+    nudge: '🌳 Los seis saberes están aprendidos… pero Tagore sigue esperando al final del camino de Bolpur. Santiniketan no cierra esta época sin recibir al que la fundó.',
+    voz: () => ({ f: 'Pratima Devi', cara: 'pratima' }),
+    pensadorTema: 'el bosquecillo que canta',
+    inv: enViaje(12) ? BALANCE.investigacionConwy : BALANCE.investigacionFuturoSn,   // a Conwy (era12-plan) o, si el viaje la salta, al futuro
+    invLista: enViaje(12) ? 'La escuela bajo los árboles ya dio todo su saber. En Gales empieza la guerra y un pueblo recibe a los niños de la ciudad: el reloj espera en el dock.' : 'La escuela bajo los árboles ya dio todo su saber. Pasa el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(12) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar a Conwy, en 1939.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el resto del siglo XX, hasta hoy.',
+    idle: 'La khoai sigue sola: los árboles crecen, los bancales se cosechan cada estación, y si nadie siembra en un rato, los niños plantan un bancal al sol. Vuelve cuando quieras plantar con las lluvias, o cuando algo junte polvo.',
+    frontera: 'El templo de vidrio sigue encendido al sol y la clase sigue sentada bajo el chhatim. Quédate el rato que quieras: mira crecer lo que plantaste, el estanque, el camino de Bolpur con su carro de bueyes.',
     titulo: `🏆 Época ${numEpoca(11)} dominada`,
-    texto: () =>
-      `Los cuatro aparatos rinden en meseta, con <b>${S.alumnos} alumnos</b> y <b>${S.docentes} docentes</b>, en ${Math.floor(S.tiempoJuego / 60)} minutos de clases.<br><br>` +
-      `Ningún aparato reemplazó a la Sra. Rosa: <b>la amplificaron, una formación a la vez</b>.<br><br>` +
-      `📻 <i>Se escucha estática a lo lejos… Cuando juntes ${fmt(BALANCE.investigacionEra2)} 📖, investiga la <b>Época ${numEpoca(12)}</b>.</i>` },
-  { era: 12, flag: 'ganado2', saberes: saberesEpoca(12),
-    voz: () => ({ f: 'La Sra. Rosa', cara: 'rosa' }),
-    inv: BALANCE.investigacionEra3,
-    invLista: 'Las ondas ya dieron todo su saber. Algo se enciende a lo lejos: el reloj espera en el dock.',
-    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para encender la caja mágica.',
-    idle: 'El aula marcha sola entre ondas y proyectores. Vuelve cuando algo pida atención.',
-    titulo: `🏆 Época ${numEpoca(12)} dominada`,
-    texto: () =>
-      `Radio, filminas y cine rinden en meseta, con <b>${S.alumnos} alumnos</b> y <b>${S.docentes} docentes</b>, en ${Math.floor(S.tiempoJuego / 60)} minutos de clases.<br><br>` +
-      `Edison prometió en 1913 que el cine volvería obsoletos los libros. Enseñó muchísimo. Y los libros siguen aquí: ` +
-      `<b>cada aparato amplificó a la educación que ya sabía enseñar</b>.<br><br>` +
-      `📺 <i>Se enciende algo a lo lejos… Cuando juntes ${fmt(BALANCE.investigacionEra3)} 📖, investiga la <b>Época ${numEpoca(13)}</b>: la caja mágica.</i>` },
-  { era: 13, flag: 'ganado3', saberes: saberesEpoca(13),
-    voz: () => ({ f: 'La Sra. Rosa', cara: 'rosa' }),
-    invLista: 'No hay época más allá de la caja mágica, todavía. Pero sí una siguiente generación: volver al fogón sabiendo lo que ahora saben. El chip 🧬 espera.',
-    idle: 'El aula marcha sola, la tele encendida y el patio en recreo. Vuelve cuando algo pida atención.',
+    texto: () => {
+      const H = hoyosSn(), arb = H.filter(h => h && h.p === 'arbol').length, ban = H.filter(h => h && h.p === 'bancal').length, som = bancalesSombraSn(), A = S.autoSn || 0, Hi = S.hilerasSn || 0, K = S.cantosSn || 0, F = S.ferias || 0;
+      return `El áshram del chhatim, la escuela bajo los árboles, el taller y la feria, las fiestas de las estaciones, Visva-Bharati y Sriniketan: <b>la escuela salió del edificio, y el aula se plantó</b>.<br><br>` +
+        `En la khoai quedaron ${arb} ${arb === 1 ? 'árbol' : 'árboles'} y ${ban} ${ban === 1 ? 'bancal' : 'bancales'}${som ? `; ${som === 1 ? 'uno quedó' : som + ' quedaron'} a la sombra, rindiendo la mitad` : ', todos al sol'}.${A ? ` ${A === 1 ? 'Un bancal lo plantaron' : A + ' bancales los plantaron'} los niños solos, porque nadie sembró en un rato.` : ''}${Hi ? ` ${Hi} ${Hi === 1 ? 'hoyo se plantó' : 'hoyos se plantaron'} en hileras, como una plantación.` : ''}` +
+        `${K ? ` El kunja estrenó ${K === 1 ? 'una canción' : K + ' canciones'} de estación.` : ' Ningún bosquecillo llegó a cantar: hacían falta tres árboles grandes que se tocaran.'}${F ? ` La feria de invierno vendió lo del taller ${F === 1 ? 'una vez' : F + ' veces'}.` : ''}<br><br>` +
+        `Al principio en Santiniketan estudiaban unos pocos varones (cinco el primer año) de familias hindúes de casta alta, con reglas de casta: los brahmanes comían aparte, hasta 1915; la escuela para los niños de la aldea, Siksha-Satra, es de 1924. La escuela vivió de la fortuna, del premio y de las giras de Tagore, y Sriniketan trató a la aldea con buena voluntad y desde arriba. <small>(O'Connell, 2002; Sahapedia, «Tagore and Caste», 1901-07.)</small><br><br>` +
+        (ULTIMA_EPOCA === 11
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero: del fogón del clan a la escuela bajo los árboles, acabas de recorrer los ${NUM_PALABRA[numEpoca(11)]} primeros hitos de cómo la humanidad aprendió a enseñar.`
+          : enViaje(12) ? (S.apr >= BALANCE.investigacionConwy ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock cruza a Gales, a Conwy, en septiembre de 1939.</i>` : `⏳ <i>Junta ${fmtS(BALANCE.investigacionConwy)} 📖 y cruza a Gales, a Conwy, en septiembre de 1939.</i>`)
+          : S.apr >= BALANCE.investigacionFuturoSn ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock deja pasar el resto del siglo XX, hasta hoy, y vuelve al valle donde empezó.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoSn)} 📖 y deja pasar el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó.</i>`);
+    } },
+  { era: 12, construida: true, flag: 'ganadoCw', saberes: saberesEpoca(12), alumnosPorHito: 0,
+    // LA ESCALERA DE CONWY: umbrales RELATIVOS a la llegada, sobre la curva real del bot (balance-epoca12.md)
+    hitos: [1e22, 6e22, 2e23, 5e23, 1.1e24],
+    manos: () => {
+      const sab = saberesEpoca(12), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const ca = !S.ganadoCw && consejoAlojarCw(); if (ca) return ca;   // el gesto primero: los que esperan en la sala, y el que extraña
+      const sig = ORDEN_CONWY.find(i => S.tecs[i].fase === 'sin'), puedeCrear = sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo && (!MAT_DE_TEC[sig] || (S.mats[MAT_DE_TEC[sig]] || 0) >= MAT_COSTO);
+      const reserva = sab.filter(i => S.tecs[i].fase === 'novedad' || S.tecs[i].fase === 'valle').reduce((a, i) => a + BALANCE.tecnologias[i].formCosto, 0) + (sig !== undefined ? BALANCE.tecnologias[sig].formCosto : 0);
+      const pulirYa = ORDEN_CONWY.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) * 1.5 + reserva);
+      if (!S.ganadoCw && !puedeCrear && pulirYa !== undefined && !sab.every(i => S.tecs[i].fase === 'meseta')) {
+        const TP = BALANCE.tecnologias[pulirYa];
+        return { t: `Ya alcanza para pulir ${minusNom(TP.nombre)} (etapa ${(S.tecs[pulirYa].nivel || 0) + 1}/3): lo que se pule temprano rinde más todo el resto de la época. Desde su ficha.`, g: { chip: 'chip-' + TP.id } };
+      }
+      if (!S.ganadoCw && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para cerrar la época hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}`, g: { chip: 'chip-' + TN.id } };
+      }
+      if (S.tecs[122] && S.tecs[122].fase === 'sin' && S.tecs[121] && S.tecs[121].fase === 'meseta' && (S.mats.cartas || 0) < MAT_COSTO) return { t: 'La secundaria para todos pide cartas: lo que los niños escribieron es lo que convenció. Se juntan en el buzón rojo: recógelas como luces.', g: { x: BUZON_CW.x, y: BUZON_CW.y } };
+      return null;
+    },
+    pensador: () => S.isaacs === 2,
+    nudge: '📋 Los seis saberes están aprendidos… pero Susan Isaacs sigue esperando en la calle mayor con su carpeta. Conwy no cierra esta época sin preguntarles a los niños.',
+    voz: () => ({ f: 'Lady Reading', cara: 'reading' }),
+    pensadorTema: 'preguntarle al niño',
+    inv: enViaje(13) ? BALANCE.investigacionAngicos : BALANCE.investigacionFuturoCw,   // a Angicos (era13-plan) o, si el viaje la salta, al futuro
+    invLista: enViaje(13) ? 'El pueblo ya dio todo su saber. En el sertón de Brasil, un pueblo entero va a aprender a leer en cuarenta horas: el reloj espera en el dock.' : 'El pueblo ya dio todo su saber. Pasa el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(13) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar a Angicos, en 1963.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el resto del siglo XX, hasta hoy.',
+    get idle() { return S.trenesCw >= TRENES_CW.length ? 'El pueblo sigue solo: ya no vienen más trenes. Vuelve cuando quieras mirar a cada niño: el que extraña se puede mudar, y los hermanos separados, juntar.' : this.idleTrenes; },
+    idleTrenes: 'El pueblo sigue solo: llegan los trenes, y si nadie decide en un minuto, el oficial de alojamiento pone a los que esperan en la cama libre más cercana. Vuelve cuando quieras mirar a cada niño, o cuando alguien extrañe su casa.',
+    frontera: 'El castillo sigue sobre su roca y el tren sigue saliendo del puente tubular. Quédate el rato que quieras: mira las casas, el estuario, el buzón rojo.',
+    titulo: 'Conwy, 1945: el tren de vuelta', sobrio: true, boton: 'Volver al pueblo',   // el botón bajo Korczak y Treblinka no dice «Seguir contemplando» (trío, 2026-12-01, pregunta 3)   // ni trofeo ni «dominada», ni el sonido de la victoria: en esta tarjeta se cuenta lo de Korczak
+    texto: () => {
+      const A = alojadosCuentaCw(), B = bienRecibidosCw(), V = S.volvieronNomCw ? S.volvieronNomCw.length : S.volvieronCw || 0, Se = S.separadosCw || 0, Es = S.esperaronCw || 0, F = S.familiasCw || 0, O = S.autoCw || 0, C = S.cartasDadasCw || 0, J = S.juntadosCw || 0, R = S.regresaronCw || 0;
+      const bloque = 'margin:12px 0 0;padding:10px 0 0;border-top:1px solid rgba(60,50,40,.22)';
+      // EL RECUENTO, COMO RELATO (trío, 2026-12-01, pregunta 4c): sin tono de calificación y sin afirmar destinos que el juego no siguió
+      return `En 1945, con el regreso oficial, los evacuados vuelven a su ciudad en el tren; algunos se quedan en el pueblo para siempre. La escuela se movió con los niños, y el mundo escribió que <b>la educación es un derecho de toda persona</b>.` +
+        `<div style="${bloque};font-size:.93em">Al final de la guerra viven en las casas del pueblo ${A} ${A === 1 ? 'niño' : 'niños'}, y ${B ? `${B} ya ${B === 1 ? 'se siente' : 'se sienten'} en casa` : 'ninguno se siente todavía en casa'}. ` +
+        `${V ? `Antes, ${V === 1 ? 'uno volvió' : V + ' volvieron'} a su ciudad, como tantos evacuados en esos años${R ? `; ${R === 1 ? 'uno regresó' : 'algunos regresaron'} después al pueblo` : ''}. ` : ''}` +
+        `${C ? `Las cartas de casa llegaron ${C} ${C === 1 ? 'vez' : 'veces'} a los que extrañaban. ` : ''}` +
+        `${Se ? `${Se === 1 ? 'Un par de hermanos vivió' : Se + ' pares de hermanos vivieron'} en casas distintas${J ? (Se === 1 ? ', hasta que volvieron a juntarse' : `; ${J === 1 ? 'uno se volvió' : J + ' se volvieron'} a juntar`) : ''}. ` : ''}` +
+        `${Es ? `En la sala, ${Es === 1 ? 'un niño esperó' : Es + ' niños esperaron'} un buen rato. ` : ''}` +
+        `${F || O ? `${F ? `A ${F} ${F === 1 ? 'lo eligió una familia' : 'los eligieron las familias'}` : ''}${F && O ? '; a ' : O ? 'A ' : ''}${O ? `${O} ${O === 1 ? 'lo ubicó' : 'los ubicó'} el oficial de alojamiento` : ''}.` : ''}</div>` +
+        `<div style="${bloque};margin-top:16px;padding-top:14px;font-style:italic">En agosto de 1942, en Varsovia, Janusz Korczak fue deportado a Treblinka con casi doscientos niños de su orfanato y sus maestros, que no los dejaron. Casi con certeza todos fueron asesinados el día de su llegada.<br><br>Seis años después, el artículo 26 de la Declaración Universal dijo: «Toda persona tiene derecho a la educación». <small style="font-style:normal">(USHMM, «Janusz Korczak»; Naciones Unidas, 1948.)</small></div><br>` +
+        (ULTIMA_EPOCA === 12
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero.`
+          : enViaje(13) ? (S.apr >= BALANCE.investigacionAngicos ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock cruza al sertón de Brasil, a Angicos, en 1963.</i>` : `⏳ <i>Junta ${fmtS(BALANCE.investigacionAngicos)} 📖 y cruza al sertón de Brasil, a Angicos, en 1963.</i>`)
+          : S.apr >= BALANCE.investigacionFuturoCw ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock deja pasar el resto del siglo XX, hasta hoy, y vuelve al valle donde empezó.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoCw)} 📖 y deja pasar el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó.</i>`);
+    } },
+  { era: 20, construida: true, flag: 'ganadoMvd', saberes: saberesEpoca(20), alumnosPorHito: 0,
+    // LA ESCALERA DE MONTEVIDEO: umbrales RELATIVOS a la llegada (balance-epoca20.md)
+    hitos: [1e22, 6e22, 2e23, 5e23, 8e23],
+    manos: () => {   // primero crear, después el gesto, después pulir (como la partida a mano de Santiniketan)
+      const sab = saberesEpoca(20), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const sig = ORDEN_MVD.find(i => S.tecs[i].fase === 'sin'), puedeCrear = sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo && (!MAT_DE_TEC[sig] || (S.mats[MAT_DE_TEC[sig]] || 0) >= MAT_COSTO);
+      const ce = !S.ganadoMvd && S.envioMvd && !S.autoModoMvd && (S.decideMvdT || 0) >= 40 && consejoRedMvd(); if (ce) return ce;   // un envío que ya espera 40 s va primero: tiene un plazo de 60 s, y crear puede esperar (antes de eso, crear: si no, quien sigue a la consejera manda y manda y nunca crea)
+      if (!S.ganadoMvd && puedeCrear) return null;   // crear lo dice la consejera de siempre
+      const ct = !S.ganadoMvd && !vueltaMvd() && consejoRedMvd(); if (ct) return ct;
+      const reserva = sab.filter(i => S.tecs[i].fase === 'novedad' || S.tecs[i].fase === 'valle').reduce((a, i) => a + BALANCE.tecnologias[i].formCosto, 0) + (sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo * 0.7 ? BALANCE.tecnologias[sig].formCosto : 0);
+      const pulirYa = ORDEN_MVD.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) * 1.5 + reserva);
+      if (!S.ganadoMvd && pulirYa !== undefined && !sab.every(i => S.tecs[i].fase === 'meseta')) {
+        const TP = BALANCE.tecnologias[pulirYa];
+        return { t: `Ya alcanza para pulir ${minusNom(TP.nombre)} (etapa ${(S.tecs[pulirYa].nivel || 0) + 1}/3): lo que se pule temprano rinde más todo el resto de la época. Desde su ficha.`, g: { chip: 'chip-' + TP.id } };
+      }
+      if (!S.ganadoMvd && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para cerrar la época hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}${vueltaMvd() ? ': con la vuelta, cada etapa sigue sola con la siguiente' : ''}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}`, g: { chip: 'chip-' + TN.id } };
+      }
+      const ct2 = !S.ganadoMvd && vueltaMvd() && consejoRedMvd(); if (ct2) return ct2;
+      if (S.tecs[140] && S.tecs[140].fase === 'sin' && S.tecs[139] && S.tecs[139].fase === 'meseta' && (S.mats.datos || 0) < MAT_COSTO) return { t: 'La vuelta pide datos. Nacen donde hay señal: la vereda de la escuela, el cibercafé y la plaza con wifi. Recógelos.', g: { x: MATERIAL_MVD.x, y: MATERIAL_MVD.y } };
+      return null;
+    },
+    pensador: () => S.resnick === 2,
+    nudge: '🐱 Los seis saberes están aprendidos… pero Resnick sigue esperando junto a la plaza con wifi. El barrio no cierra esta época sin recibirlo.',
+    voz: () => cierreMvd() ? { f: 'Inés, la maestra del barrio', cara: 'ines' } : { f: 'Miguel Brechner', cara: 'brechner' },   // el relevo de consejero: Brechner hasta el cierre de las escuelas (precedente: Yverdon)
+    pensadorTema: 'el remix',
+    inv: BALANCE.investigacionFuturoMvd,
+    invLista: 'La red quedó, y la pregunta también. Pasan dos años: el reloj espera en el dock.',
+    invFalta: 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar dos años más.',
+    idle: 'El barrio sigue solo: si nadie elige en un minuto, la maestra manda lo suyo al grupo de la clase. Vuelve cuando quieras mirar la red y elegir por dónde entra, o cuando una ventana se apague.',
+    frontera: 'El Salvo sigue mirando la rambla, y de noche las ventanas del barrio se encienden en azul. Quédate el rato que quieras.',
+    titulo: 'Montevideo, 2020: la escuela volvió', sobrio: true,   // ni trofeo ni «dominada», ni el sonido de la victoria: habla de 2020
+    texto: () => {
+      const C = casasMvd(), oscuras = BARRIO_MVD.casas.filter(c => C[c.id].apagada || C[c.id].luz < 0.1).length, V = S.visitasMvd || 0, P = S.papelesMvd || 0, Pl = S.plataformaMvd || 0, A = S.autoEnvMvd || 0, E = S.enviosMvd || 0;
+      return `La web en el barrio, el Plan Ceibal, Wikipedia, Scratch, la escuela en casa y la vuelta: <b>compartir fue fácil; que llegara a todos, no.</b> La red llevó rápido lo que se mandaba a los que ya estaban conectados, y a los demás hubo que ir a buscarlos.<br><br>` +
+        `La maestra mandó ${E} ${E === 1 ? 'cosa' : 'cosas'}; caminó ${V} ${V === 1 ? 'vez' : 'veces'} hasta una puerta y dejó ${P} ${P === 1 ? 'cuadernillo' : 'cuadernillos'} de papel.${Pl ? ` ${Pl} ${Pl === 1 ? 'vez lo subió' : 'veces lo subió'} a la plataforma.` : ''}${A ? ` ${A} ${A === 1 ? 'envío salió' : 'envíos salieron'} sin que nadie eligiera.` : ''} Al volver, ${oscuras ? `${oscuras} de las 12 casas tenían la ventana a oscuras` : 'las 12 casas tenían la ventana encendida'}.<br><br>` +
+        `En la realidad, en América Latina las escuelas estuvieron cerradas más tiempo que en casi todo el mundo, y muchos niños no volvieron. En el mundo murieron millones de personas en la pandemia (la OMS estimó unos 14,9 millones de muertes de más en 2020 y 2021). ⚖️ Las laptops no subieron solas los aprendizajes, y el efecto de Ceibal sigue en discusión. <small>(de Melo, Machado y Miranda, 2014; Cristia y otros, 2012; UNICEF Uruguay, 2020; OMS, 2022, y Msemburi y otros, Nature, 2023, doi 10.1038/s41586-022-05522-2.)</small><br><br>` +
+        `De noche, un niño sentado en la vereda de la escuela escribe una pregunta en la barra de búsqueda de su XO: <i>«¿Por qué se mueve el mar?»</i> El cursor queda parpadeando, sin respuesta.<br><br>` +
+        (ULTIMA_EPOCA === 20
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero.`
+          : S.apr >= BALANCE.investigacionFuturoMvd ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock deja pasar dos años.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoMvd)} 📖 y deja pasar dos años.</i>`);
+    } },
+  { era: 19, construida: true, flag: 'ganadoMit', saberes: saberesEpoca(19), alumnosPorHito: 0,
+    // LA ESCALERA DEL MIT: umbrales RELATIVOS a la llegada (balance-epoca19.md)
+    hitos: [1e22, 6e22, 2e23, 5e23, 8e23],
+    manos: () => {   // el orden que pidió la partida a mano de Santiniketan: primero crear, después el gesto, después pulir
+      const sab = saberesEpoca(19), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const sig = ORDEN_MIT.find(i => S.tecs[i].fase === 'sin'), puedeCrear = sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo && (!MAT_DE_TEC[sig] || (S.mats[MAT_DE_TEC[sig]] || 0) >= MAT_COSTO);
+      if (!S.ganadoMit && puedeCrear) return null;   // crear lo dice la consejera de siempre («Ya podemos crear…»)
+      const ct = !S.ganadoMit && !cdromMit() && consejoTortugaMit(); if (ct) return ct;   // el gesto antes que pulir, hasta el CD-ROM; después, el cierre primero (la sala sigue sola)
+      const reserva = sab.filter(i => S.tecs[i].fase === 'novedad' || S.tecs[i].fase === 'valle').reduce((a, i) => a + BALANCE.tecnologias[i].formCosto, 0) + (sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo * 0.7 ? BALANCE.tecnologias[sig].formCosto : 0);   // se guarda para el que sigue solo si ya casi alcanza para crearlo; si no, pulir ahora rinde
+      const pulirYa = ORDEN_MIT.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) * 1.5 + reserva);
+      if (!S.ganadoMit && pulirYa !== undefined && !sab.every(i => S.tecs[i].fase === 'meseta')) {
+        const TP = BALANCE.tecnologias[pulirYa];
+        return { t: `Ya alcanza para pulir ${minusNom(TP.nombre)} (etapa ${(S.tecs[pulirYa].nivel || 0) + 1}/3): lo que se pule temprano rinde más todo el resto de la época. Desde su ficha.`, g: { chip: 'chip-' + TP.id } };
+      }
+      if (!S.ganadoMit && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para cerrar la época hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}${cdromMit() ? ': con el CD-ROM, cada etapa sigue sola con la siguiente' : ''}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}`, g: { chip: 'chip-' + TN.id } };
+      }
+      const ct2 = !S.ganadoMit && cdromMit() && consejoTortugaMit(); if (ct2) return ct2;
+      if (S.tecs[134] && S.tecs[134].fase === 'sin' && S.tecs[133] && S.tecs[133].fase === 'meseta' && (S.mats.disquetes || 0) < MAT_COSTO) return { t: 'El CD-ROM pide disquetes. Nacen junto a las máquinas, y cada procedimiento que se define deja uno: recógelos.', g: { x: MATERIAL_MIT.x, y: MATERIAL_MIT.y } };
+      return null;
+    },
+    pensador: () => S.papert === 2,
+    nudge: '🐢 Los seis saberes están aprendidos… pero Papert sigue esperando en la avenida con su libro. La sala no cierra esta época sin recibirlo.',
+    voz: () => ({ f: 'Cynthia Solomon', cara: 'solomon' }),
+    pensadorTema: 'depurar, no borrar',
+    inv: enViaje(20) ? BALANCE.investigacionMvd : BALANCE.investigacionFuturoMit,   // a Montevideo (era20-plan) o, si el viaje lo salta, al futuro
+    invLista: enViaje(20) ? 'La sala ya dio todo su saber. En Montevideo, la red llegó a los barrios: el reloj espera en el dock.' : 'La sala ya dio todo su saber. Pasa el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(20) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar a Montevideo.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el resto del siglo XX, hasta hoy.',
+    idle: 'La sala sigue sola: los niños toman sus proyectos, y si nadie decide en un minuto, corren como vienen. Vuelve cuando quieras mirar la fila y nombrar lo que se repite, o cuando un dibujo salga torcido.',
+    frontera: 'El Domo sigue mirando al río y los veleros cruzan el Charles. Quédate el rato que quieras: mira la pared de los dibujos y la paleta de la clase.',
+    titulo: `🏆 Época ${numEpoca(19)} dominada`,
+    texto: () => {
+      const T = S.terminadosMit || 0, P = (S.procsMit || []).length, M = S.muescasMit || 0, Ma = S.maestroMit || 0, A = S.autoMit || 0;
+      return `La tortuga de piso, la sala de computación, los procedimientos y la depuración, el compañero que sabe, la tortuga que se construye y el CD-ROM: <b>el niño programó a la máquina, el error fue información y lo aprendido se nombró y se volvió a usar</b>.<br><br>` +
+        `En la pared quedaron ${T} dibujos; en la paleta, ${P} ${P === 1 ? 'procedimiento' : 'procedimientos'} de la clase; los errores encontrados dejaron ${M} ${M === 1 ? 'muesca' : 'muescas'}.${Ma ? ` ${Ma} ${Ma === 1 ? 'programa lo escribió' : 'programas los escribió'} otro: el maestro.` : ''}${A ? ` ${A} ${A === 1 ? 'proyecto corrió' : 'proyectos corrieron'} sin que nadie decidiera.` : ''}<br><br>` +
+        `En 1988 la tortuga llegó a las escuelas de Costa Rica, con el programa de informática educativa del Ministerio y la Fundación Omar Dengo. Cynthia Solomon programó desde el principio; las mujeres llegaron al 37 % de los títulos de computación en Estados Unidos en 1984, y después bajaron. ⚖️ Logo prometió mucho y la transferencia medida a otras materias fue poca, y muchas salas terminaron en clases de computación aparte. <small>(Pea y Kurland, 1984; Cuban, 2001; Margolis y Fisher, 2002.)</small><br><br>` +
+        (ULTIMA_EPOCA === 19
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero.`
+          : enViaje(20) ? `<span id="v-cruce-mit">${S.apr >= BALANCE.investigacionMvd ? CRUCE_YA_MIT : `⏳ <i>Junta ${fmtS(BALANCE.investigacionMvd)} 📖 y cruza a Montevideo.</i>`}</span>`
+          : S.apr >= BALANCE.investigacionFuturoMit ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock deja pasar el resto del siglo XX, hasta hoy, y vuelve al valle donde empezó.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoMit)} 📖 y deja pasar el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó.</i>`);
+    } },
+  { era: 13, construida: true, flag: 'ganadoAn', saberes: saberesEpoca(13), alumnosPorHito: 0,
+    // LA ESCALERA DE ANGICOS: umbrales RELATIVOS a la llegada (balance-epoca13.md)
+    hitos: [1e22, 6e22, 2e23, 5e23, 1.1e24],
+    manos: () => {
+      const sab = saberesEpoca(13), perfN = sab.reduce((a, i) => a + Math.min(3, (S.tecs[i].nivel || 0)), 0), pulirN = sab.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0));
+      const cp = !S.ganadoAn && consejoPalabraAn(); if (cp) return cp;   // el gesto primero: los círculos que esperan su palabra
+      const sig = ORDEN_ANGICOS.find(i => S.tecs[i].fase === 'sin'), puedeCrear = sig !== undefined && S.pre >= BALANCE.tecnologias[sig].costo && (!MAT_DE_TEC[sig] || (S.mats[MAT_DE_TEC[sig]] || 0) >= MAT_COSTO);
+      const reserva = sab.filter(i => S.tecs[i].fase === 'novedad' || S.tecs[i].fase === 'valle').reduce((a, i) => a + BALANCE.tecnologias[i].formCosto, 0) + (sig !== undefined ? BALANCE.tecnologias[sig].formCosto : 0);
+      const pulirYa = ORDEN_ANGICOS.find(i => S.tecs[i].fase === 'meseta' && (S.tecs[i].nivel || 0) < 3 && !(S.tecs[i].prof > 0) && S.apr >= profCosto(i) * 1.5 + reserva);
+      if (!S.ganadoAn && !puedeCrear && pulirYa !== undefined && !sab.every(i => S.tecs[i].fase === 'meseta')) {
+        const TP = BALANCE.tecnologias[pulirYa];
+        return { t: `Ya alcanza para pulir ${minusNom(TP.nombre)} (etapa ${(S.tecs[pulirYa].nivel || 0) + 1}/3): lo que se pule temprano rinde más todo el resto de la época. Desde su ficha.`, g: { chip: 'chip-' + TP.id } };
+      }
+      if (!S.ganadoAn && sab.every(i => S.tecs[i].fase === 'meseta') && perfN < sab.length * 3 && pulirN !== undefined) {
+        const TN = BALANCE.tecnologias[pulirN];
+        const yaPule = sab.filter(i => S.tecs[i].prof > 0).map(i => minusNom(BALANCE.tecnologias[i].nombre));
+        const pule = yaPule.length ? `${yaPule.length === 1 ? 'Ya se pule' : 'Ya se pulen'} ${yaPule.join(' y ')}. ` : '';
+        return { t: `Para llegar a la hora 40 hay que perfeccionar los seis saberes a su etapa 3/3: van ${perfN}/${sab.length * 3}. ${pule}${S.apr >= profCosto(pulirN) ? `${yaPule.length ? 'Sigue' : 'Perfecciona'} ${minusNom(TN.nombre)}${yaPule.length ? '' : ' desde su ficha'}.` : `Reúne 📖 para pulir ${minusNom(TN.nombre)}.`}`, g: { chip: 'chip-' + TN.id } };
+      }
+      if (S.tecs[128] && S.tecs[128].fase === 'sin' && S.tecs[127] && S.tecs[127].fase === 'meseta' && (S.mats.palabras || 0) < MAT_COSTO) return { t: 'La hora 40 pide palabras: las que cada uno va a escribir delante del pueblo. Nacen donde la gente trabaja y conversa: recógelas.', g: { x: MATERIAL_AN.x, y: MATERIAL_AN.y } };
+      return null;
+    },
+    pensador: () => S.freireAn === 2,
+    nudge: '🗣️ Los seis saberes están aprendidos… pero Paulo Freire sigue esperando en el camino de Natal. Angicos no llega a la hora 40 sin recibirlo.',
+    voz: () => ({ f: 'Marcos Guerra', cara: 'guerra' }),
+    pensadorTema: 'leer el mundo antes que la palabra',
+    inv: enViaje(19) ? BALANCE.investigacionMit : BALANCE.investigacionFuturoAn,   // al MIT (era19-plan) o, si el viaje lo salta, al futuro
+    invLista: enViaje(19) ? 'Las 40 horas ya dieron todo su saber. En Cambridge, unos niños le enseñan a dibujar a una tortuga: el reloj espera en el dock.' : 'Las 40 horas ya dieron todo su saber. Pasa el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó. El reloj espera en el dock.',
+    invFalta: enViaje(19) ? 'Todo lo aprendido madura solo. Acumulamos saber para cruzar al MIT.' : 'Todo lo aprendido madura solo. Acumulamos saber para dejar pasar el resto del siglo XX, hasta hoy.',
+    idle: 'Los círculos siguen solos: cada noche, si nadie elige la palabra, el coordinador usa la cartilla. Vuelve cuando quieras elegir las palabras, o cuando una familia se apague en el mural.',
+    frontera: 'La Matriz sigue blanca en su plaza y el Cabugi se recorta contra el cielo. Quédate el rato que quieras: mira las ventanas de los círculos encendidas de noche.',
     titulo: `🏆 Época ${numEpoca(13)} dominada`,
-    texto: () =>
-      `La caja mágica rinde en meseta, con <b>${S.alumnos} alumnos</b> y <b>${S.docentes} docentes</b>, en ${Math.floor(S.tiempoJuego / 60)} minutos de clases.<br><br>` +
-      `La TV prometía profesores infinitos; la máquina de Skinner, un tutor por niño. Y enseñaron, <b>donde había un aula formada esperándolos</b>.<br><br>` +
-      `💾 <i>Fin del contenido de esta versión. La Era 4 (la tortuga de Logo) viene en camino.</i><br><br>` +
-      `🧬 <i>O funda la <b>siguiente generación</b> desde el dock: volver al fogón, sabiendo lo que ahora saben.</i>` }
+    texto: () => {
+      const M = muralAn(), enc = FAMILIAS_AN.filter(f => M[f].v >= 1).length, fij = FAMILIAS_AN.filter(f => M[f].fija).length, Me = S.mediasAn || 0, Ca = S.cartillasAn || 0, Pi = S.pidanAn || 0, Co = S.compuestasAn || 0;
+      return `La campaña y la cartilla, escuchar al pueblo, las fichas de cultura, el círculo de la palabra, los pasos chicos y la hora 40: <b>la palabra la puso el pueblo, y el paso, la práctica</b>.<br><br>` +
+        `En el mural quedaron ${enc} de ${FAMILIAS_AN.length} familias encendidas${fij ? `, ${fij} fijas` : ''}. ${Me ? `${Me === 1 ? 'Una palabra se aprendió' : Me + ' palabras se aprendieron'} a medias${Pi ? ': lo que falló fue el orden, no el diálogo; las palabras que pesaban llegaron antes que sus familias simples' : ''}. ` : ''}${Ca ? `${Ca === 1 ? 'Una noche se usó' : Ca + ' noches se usó'} la cartilla. ` : ''}${Co ? `Los círculos compusieron palabras propias ${Co === 1 ? 'una vez' : Co + ' veces'}.` : ''}<br><br>` +
+        `El 2 de abril de 1963, en la hora 40, cada uno escribió su nombre delante del pueblo. Trece días después del golpe de 1964, el Programa Nacional de Alfabetización fue extinguido; Freire estuvo preso, se asiló en Bolivia y pasó a Chile, donde escribió la Pedagogía del oprimido. En la hora 40 estaba también, de uniforme, el general Castelo Branco. ⚖️ A Freire se le criticó que la politización la llevara una élite; a Skinner, que redujera el aprendizaje a conducta. <small>(Germano, 1997; Comisión de Amnistía del Ministerio de Justicia de Brasil; Chomsky, 1959.)</small><br><br>` +
+        (ULTIMA_EPOCA === 13
+          ? `<b>Y hasta aquí llega Lumbre, por hoy.</b> Gracias por jugarlo entero.`
+          : enViaje(19) ? (S.apr >= BALANCE.investigacionMit ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock cruza a Cambridge, al MIT.</i>` : `⏳ <i>Junta ${fmtS(BALANCE.investigacionMit)} 📖 y cruza a Cambridge, al MIT.</i>`)
+          : S.apr >= BALANCE.investigacionFuturoAn ? `⏳ <i>Ya está el saber para el viaje: el reloj del dock deja pasar el resto del siglo XX, hasta hoy, y vuelve al valle donde empezó.</i>`
+          : `⏳ <i>Junta ${fmtS(BALANCE.investigacionFuturoAn)} 📖 y deja pasar el resto del siglo XX, hasta hoy: el viaje vuelve al valle donde empezó.</i>`);
+    } },
 ];
 const arcoDe = era => ARCO_EPOCAS.find(a => a.era === era);
 const EPOCAS_CONSTRUIDAS = new Set(ARCO_EPOCAS.filter(a => a.construida).map(a => a.era));
@@ -673,6 +1250,10 @@ function entrarEpoca(n) { // TODO cruce de época pasa por aquí: estampa la bas
   // ROMA NO SE ARRASTRA (docs/balance-epoca14.md): el renombre que ganan sus oradores y sus hitos se queda en Roma. Bagdad
   // es tan sensible al renombre (sus rentas lo multiplican: +3 ⭐ le quitaban 1,2 min) que cada estrella de Roma aceleraba
   // las cuatro épocas que siguen; se vuelve al renombre con que se llegó a Roma. Sus saberes, igual: `bonoVive`.
+  if (typeof panelActivo !== 'undefined') panelActivo = null;
+  const desde = S.era;   // de dónde se llega (el tope del futuro depende de eso)
+  // LA MEDIDA DE LA ÉPOCA (16-interfaz, escalaSaber): al cruzar, el número del saber baja de golpe; se explica una vez
+  if (!S.vioEscala && typeof escalaSaber === 'function' && n !== S.era && escalaSaber(n) !== escalaSaber(S.era)) { S.vioEscala = true; if (typeof toast === 'function') setTimeout(() => toast('📖 <b>Cada época cuenta su saber a su medida.</b> Lo que traías no se pierde: es la base de lo que viene. Aquí se cuenta en una medida más grande, y por eso el número se ve más chico.', 13000), 15000); } // la ficha del cruce no sigue abierta en la época nueva (juego de los agentes: llegaban a Atenas con «Embarcar los rollos» abierto)
   if (n === 14 && S.era !== 14) S.repAntesRo = S.rep;
   S.famaRoma = 0;
   if (S.era === 14 && n !== 14 && S.repAntesRo != null && S.rep > S.repAntesRo) { S.famaRoma = S.rep - S.repAntesRo; S.rep = S.repAntesRo; }
@@ -685,17 +1266,78 @@ function entrarEpoca(n) { // TODO cruce de época pasa por aquí: estampa la bas
   S.famaChina = 0;
   if (S.era === 15 && n !== 15 && S.repAntesCh != null && S.rep > S.repAntesCh) { S.famaChina = S.rep - S.repAntesCh; S.rep = S.repAntesCh; }
   if (n === 8 && S.era !== 8) S.repAntesPa = S.rep;
-  if (S.era === 8 && n === 7 && S.repAntesPa != null && S.rep > S.repAntesPa) { S.famaParis = S.rep - S.repAntesPa; S.rep = S.repAntesPa; }
+  if (S.era === 8 && n !== 8 && S.repAntesPa != null && S.rep > S.repAntesPa) { S.famaParis = S.rep - S.repAntesPa; S.rep = S.repAntesPa; }   // con Florencia en medio (era16-plan), la fama de París se guarda al salir de París
+  // FLORENCIA, COMO CHINA (era16-plan): Tenochtitlan se calibró llegando desde París; el renombre que ganan los talleres de
+  // Florencia se queda en Florencia, y Tenochtitlan llega con el de antes
+  // YVERDON, COMO FLORENCIA (era17-plan): el futuro se calibró llegando desde Ámsterdam; el renombre que gana el castillo (sus
+  // visitantes, las tres lenguas, sus hitos) se queda en Yverdon, y el futuro llega con el de antes
+  if (n === 17 && S.era !== 17) S.repAntesYv = S.rep;
+  S.famaYverdon = 0;
+  if (S.era === 17 && n !== 17 && S.repAntesYv != null && S.rep > S.repAntesYv) { S.famaYverdon = S.rep - S.repAntesYv; S.rep = S.repAntesYv; }
+  // NEW LANARK, COMO YVERDON (era18-plan; va después de la de Yverdon, que ya devolvió su fama): el futuro se calibró llegando desde Yverdon; el renombre que gana la aldea (sus
+  // hitos) se queda en New Lanark, y el futuro llega con el de antes
+  if (n === 18 && S.era !== 18) S.repAntesNl = S.rep;
+  S.famaNewLanark = 0;
+  if (S.era === 18 && n !== 18 && S.repAntesNl != null && S.rep > S.repAntesNl) { S.famaNewLanark = S.rep - S.repAntesNl; S.rep = S.repAntesNl; }
+  // LA EXPOSICIÓN DE PARÍS, COMO NEW LANARK (era10-plan; va después de la de New Lanark, que ya devolvió su fama): el futuro se
+  // calibró llegando desde New Lanark; el renombre que gana París (sus hitos, las leyes que encuentran maestros) se queda en París
+  if (n === 10 && S.era !== 10) S.repAntesEx = S.rep;
+  S.famaExpo = 0;
+  if (S.era === 10 && n !== 10 && S.repAntesEx != null && S.rep > S.repAntesEx) { S.famaExpo = S.rep - S.repAntesEx; S.rep = S.repAntesEx; }
+  // SANTINIKETAN, COMO PARÍS (era11-santiniketan-plan; va después de la de París, que ya devolvió su fama): el futuro se
+  // calibró llegando desde París; el renombre que gana Santiniketan (sus hitos, los cantos del kunja) se queda en Santiniketan
+  if (n === 11 && S.era !== 11) S.repAntesSn = S.rep;
+  S.famaSanti = 0;
+  if (S.era === 11 && n !== 11 && S.repAntesSn != null && S.rep > S.repAntesSn) { S.famaSanti = S.rep - S.repAntesSn; S.rep = S.repAntesSn; }
+  // CONWY, COMO SANTINIKETAN (era12-plan; va después de la de Santiniketan, que ya devolvió su fama): el renombre que gana el pueblo se queda en Conwy
+  if (n === 12 && S.era !== 12) S.repAntesCw = S.rep;
+  S.famaConwy = 0;
+  if (S.era === 12 && n !== 12 && S.repAntesCw != null && S.rep > S.repAntesCw) { S.famaConwy = S.rep - S.repAntesCw; S.rep = S.repAntesCw; }
+  // ANGICOS, COMO CONWY (era13-plan; va después de la de Conwy, que ya devolvió su fama)
+  if (n === 13 && S.era !== 13) S.repAntesAn = S.rep;
+  S.famaAngicos = 0;
+  if (S.era === 13 && n !== 13 && S.repAntesAn != null && S.rep > S.repAntesAn) { S.famaAngicos = S.rep - S.repAntesAn; S.rep = S.repAntesAn; }
+  // EL MIT, COMO ANGICOS (era19-plan; va después de la de Angicos, que ya devolvió su fama)
+  if (n === 19 && S.era !== 19) S.repAntesMit = S.rep;
+  S.famaMit = 0;
+  if (S.era === 19 && n !== 19 && S.repAntesMit != null && S.rep > S.repAntesMit) { S.famaMit = S.rep - S.repAntesMit; S.rep = S.repAntesMit; }
+  // MONTEVIDEO, COMO EL MIT (era20-plan; va después de la del MIT, que ya devolvió su fama)
+  if (n === 20 && S.era !== 20) S.repAntesMvd = S.rep;
+  S.famaMvd = 0;
+  if (S.era === 20 && n !== 20 && S.repAntesMvd != null && S.rep > S.repAntesMvd) { S.famaMvd = S.rep - S.repAntesMvd; S.rep = S.repAntesMvd; }
+  if (n === 16 && S.era !== 16) S.repAntesFl = S.rep;
+  S.famaFlorencia = 0;
+  if (S.era === 16 && n !== 16 && S.repAntesFl != null && S.rep > S.repAntesFl) { S.famaFlorencia = S.rep - S.repAntesFl; S.rep = S.repAntesFl; }
   S.famaVuelve = 0;
   if (S.era === 7 && n !== 7 && S.famaParis) { S.famaVuelve = S.famaParis; S.rep += S.famaParis; S.famaParis = 0; }
-  S.era = n; S.eraAprBase = S.aprTotal; S.hitosEra = 0;
+  S.era = n; S.eraAprBase = S.aprTotal; S.hitosEra = 0; S.eraT0 = S.tiempoJuego;   // cuándo se llegó (la pista de los secretos espera 90 s)
   if (n !== 4 && S.sofista) S.sofista = 0;   // el sofista se queda en Atenas: contratado allí, seguía como maestro gratis y padres que pagan más en las épocas siguientes, sin cobrar ni verse (QA entero, 2026-10-03)
-  const tope = BALANCE.topeLlegada && BALANCE.topeLlegada[n];   // lo que cruza de una época a otra (D2)
+  const tope = n === 21 && desde === 20 ? BALANCE.topeFuturoMvd : n === 21 && desde === 19 ? BALANCE.topeFuturoMit : n === 21 && desde === 13 ? BALANCE.topeFuturoAn : n === 21 && desde === 12 ? BALANCE.topeFuturoCw : n === 21 && desde === 11 ? BALANCE.topeFuturoSn : n === 21 && desde === 10 ? BALANCE.topeFuturoEx : n === 21 && desde === 18 ? BALANCE.topeFuturoNl : n === 21 && desde === 17 ? BALANCE.topeFuturoYv : BALANCE.topeLlegada && BALANCE.topeLlegada[n];   // lo que cruza de una época a otra (D2); al futuro, desde Yverdon, lo de su receta (si se salta Yverdon, como antes: sin tope)
+  // LA EXPOSICIÓN: el 📖 con que se entra también se normaliza (entre pisoAprExpo y topeAprExpo): lo que pasa del tope se queda
+  // en New Lanark (`S.aprCortadoEx`, para el aviso «no todo cabe en el viaje»)
+  S.aprCortadoEx = 0;
+  S.aprCortadoSn = 0;   // SANTINIKETAN, como París: se entra con un solo valor de 📖 (lo que sobra se queda en París)
+  S.aprCortadoMvd = 0;
+  if (n === 20 && desde !== 20 && BALANCE.topeAprMvd) { const a = S.apr; S.apr = Math.min(BALANCE.topeAprMvd, Math.max(BALANCE.pisoAprMvd, S.apr)); S.aprCortadoMvd = Math.max(0, a - S.apr); }   // MONTEVIDEO, como las anteriores
+  if (n === 21 && desde === 20 && BALANCE.topeAprFuturoMvd) S.apr = Math.min(BALANCE.topeAprFuturoMvd, Math.max(BALANCE.pisoAprFuturoMvd, S.apr));
+  S.aprCortadoMit = 0;
+  if (n === 19 && desde !== 19 && BALANCE.topeAprMit) { const a = S.apr; S.apr = Math.min(BALANCE.topeAprMit, Math.max(BALANCE.pisoAprMit, S.apr)); S.aprCortadoMit = Math.max(0, a - S.apr); }   // EL MIT, como las anteriores
+  if (n === 21 && desde === 19 && BALANCE.topeAprFuturoMit) S.apr = Math.min(BALANCE.topeAprFuturoMit, Math.max(BALANCE.pisoAprFuturoMit, S.apr));
+  S.aprCortadoAn = 0;
+  if (n === 13 && desde !== 13 && BALANCE.topeAprAngicos) { const a = S.apr; S.apr = Math.min(BALANCE.topeAprAngicos, Math.max(BALANCE.pisoAprAngicos, S.apr)); S.aprCortadoAn = Math.max(0, a - S.apr); }   // ANGICOS, como las anteriores: se entra con un solo valor de 📖
+  if (n === 21 && desde === 13 && BALANCE.topeAprFuturoAn) S.apr = Math.min(BALANCE.topeAprFuturoAn, Math.max(BALANCE.pisoAprFuturoAn, S.apr));
+  S.aprCortadoCw = 0;
+  if (n === 12 && desde !== 12 && BALANCE.topeAprConwy) { const a = S.apr; S.apr = Math.min(BALANCE.topeAprConwy, Math.max(BALANCE.pisoAprConwy, S.apr)); S.aprCortadoCw = Math.max(0, a - S.apr); }   // CONWY, como París y Santiniketan: se entra con un solo valor de 📖
+  if (n === 21 && desde === 12 && BALANCE.topeAprFuturoCw) S.apr = Math.min(BALANCE.topeAprFuturoCw, Math.max(BALANCE.pisoAprFuturoCw, S.apr));
+  if (n === 21 && desde === 11 && BALANCE.topeAprFuturoSn) S.apr = Math.min(BALANCE.topeAprFuturoSn, Math.max(BALANCE.pisoAprFuturoSn, S.apr));   // el futuro mide igual que llegando desde París
+  if (n === 11 && desde !== 11 && BALANCE.topeAprSanti) { const a = S.apr; S.apr = Math.min(BALANCE.topeAprSanti, Math.max(BALANCE.pisoAprSanti, S.apr)); S.aprCortadoSn = Math.max(0, a - S.apr); }
+  if (n === 10 && desde !== 10 && BALANCE.topeAprExpo) { const a = S.apr; S.apr = Math.min(BALANCE.topeAprExpo, Math.max(BALANCE.pisoAprExpo, S.apr)); S.aprCortadoEx = Math.max(0, a - S.apr); }
   if (tope && S.pre > tope) { const perdido = S.pre - tope; S.pre = tope; return perdido; }
   return 0;
 }
 
 function tick(dt, silencioso = false) {
+  if (!silencioso && typeof rumorSecreto === 'function') rumorSecreto();   // el rumor del secreto de la época, en un rato tranquilo (16-interfaz)
   if (S.era === 1 && S.apr > memoriaTope()) S.apr = memoriaTope(); // lo que no cabe en la memoria se olvida (C3)
   S.tiempoJuego += dt;
   if (S.fuegoCd > 0) {
@@ -836,7 +1478,7 @@ function tick(dt, silencioso = false) {
         else { S.sofista = 0; if (!silencioso) toast('💰 <b>El sofista se fue a Corinto.</b> No alcanzó para su bolsa esta estación y no enseña fiado. Cuando quieras, vuelve a su tarima: siempre hay otro.', 11000); }
       }
     }
-    if (liraAnimo() > 0 && !hayValle()) S.animo = Math.min(animoMax(), S.animo + BALANCE.animo.regen * 0.5 * dt); // la lira regenera el ánimo más rápido
+    if (liraAnimo() > 0 && !polvoViejo()) S.animo = Math.min(animoMax(), S.animo + BALANCE.animo.regen * 0.5 * dt); // la lira regenera el ánimo más rápido
   }
   if (S.era === 5) { // LOS RELOJES DE ALEJANDRÍA (era5-plan): los barcos amarran con libros; lo perdido vuelve; el fondo renta
     if (rollosAbierto()) {
@@ -871,6 +1513,19 @@ function tick(dt, silencioso = false) {
     avanzarDudasFu(dt, silencioso);
     if (tutorFu() && !S.vioAtencion && !silencioso) { S.vioAtencion = true; toast('🎯 <b>La atención.</b> Lo que escasea cuando todo lo demás sobra. Preguntar como un tutor la pide: el que piensa tiene que estar ahí. Se junta en los lugares tranquilos del valle, lejos de las pantallas: la orilla de la laguna, la sombra de los árboles grandes, la entrada de la cueva.', 14000); }
   }
+  if (S.era === 18) { // LOS RELOJES DE NEW LANARK (era18-plan): la campana de la fábrica (la mañana que espera destino, el turno)
+    if (S.tecs[105] && S.tecs[105].fase !== 'sin' && !S.vioAlgodon && !silencioso) { S.vioAlgodon = true; toast('🧵 <b>El algodón.</b> Llega en balas al patio de los molinos, y el río lo vuelve hilo. Es el material de la época: lo trae la hilandería, y sostiene la escuela, porque sin algodón no hay con qué pagarla.', 13000); }
+    avanzarJornadaNl(dt, silencioso);
+  }
+  if (S.era === 17) { // LOS RELOJES DE YVERDON (era17-plan): la lección de cosas (los niños con su cosa, las lecciones, los visitantes)
+    if (S.tecs[99] && S.tecs[99].fase !== 'sin' && !S.cestaYv) { S.cestaYv = true; S.mats.cosas = Math.max(S.mats.cosas || 0, CESTA_INICIAL_YV); }   // la cesta no empieza vacía: el primer paseo ya trajo unas cosas (pulido 2026-10-22: sola, una persona se quedaba con los niños de manos vacías)
+    if (S.tecs[99] && S.tecs[99].fase !== 'sin' && !S.vioCosas && !silencioso) { S.vioCosas = true; toast('🌰 <b>Las cosas del paseo.</b> «Damos demasiado poder a las palabras», escribe Rousseau en el Emilio: primero las cosas. Castañas, hojas, piedras del lago, caracoles, plumas: se juntan en la orilla y en el camino de la colina. El castillo va a pedirlas, y cada niño se lleva una a su lección.', 13000); }
+    avanzarLeccionesYv(dt, silencioso);
+  }
+  if (S.era === 16) { // LOS RELOJES DE FLORENCIA (era16-plan): el retablo (los aprendices, el encargo en el caballete, los que abren taller)
+    if (S.tecs[93] && S.tecs[93].fase !== 'sin' && !S.vioPigmento && !silencioso) { S.vioPigmento = true; toast('🎨 <b>El pigmento.</b> Cennini enseña cómo se muele cada color, y los colores se compran en la botica del speziale, en la ciudad: el bermellón, el ocre, la azurita y el azul de ultramar, de lapislázuli, el más caro. La bottega va a pedirlos, y cada retablo gasta uno.', 13000); }
+    avanzarRetabloFl(dt, silencioso);
+  }
   if (S.era === 15) { // LOS RELOJES DE KAIFENG (era15-plan): el gesto (preparar a los candidatos, el examen cada tanto, los que reprueban enseñan)
     avanzarCandidatosCh(dt, silencioso);
     if (S.tecs[81] && S.tecs[81].fase !== 'sin' && !S.vioTinta && !silencioso) { S.vioTinta = true; toast('🖌️ <b>La tinta.</b> Con la escuela de la prefectura, cada estudiante muele su barra de tinta en la piedra: hollín de pino amasado con cola. Sale del horno, junto a los pinos al pie de la muralla. La imprenta de los clásicos va a pedirla.', 12000); }
@@ -879,11 +1534,38 @@ function tick(dt, silencioso = false) {
     avanzarEscuelasRo(dt, silencioso);
     if (rhetorAbierto() && !S.vioRhetor && !silencioso) { S.vioRhetor = true; toast('🗣️ <b>La escuela del rétor.</b> La tercera escuela: los muchachos declaman suasorias y controversias, y el que termina ya es orador. Pásalo a tiempo y defenderá su primer caso en la basílica Julia: renombre, y lo que pagan sus clientes.', 14000); }
   }
-  if (S.era === 10) { // LOS RELOJES DE SANTIAGO (era10-plan): los normalistas que egresan, los viajes, las escuelas de los pueblos
-    avanzarNormal(dt, silencioso);
-    if (lancasterAbierta() && !S.vioMonitor && !silencioso) { S.vioMonitor = true; toast('🧑‍🏫 <b>Los monitores.</b> Un solo maestro para cien niños: el maestro enseña temprano a los más adelantados, y cada uno de ellos enseña a su grupo de diez, de pie frente a su semicírculo. Cada monitor atiende a diez que aprendían a medias. Barato y masivo; y se aprende de memoria, sin entender mucho.', 15000); }
-    if (leyLista() && !S.vioLey && !silencioso) { S.vioLey = true; toast('📜 <b>La ley de 1860.</b> La escuela primaria es gratuita y la paga el Estado: las escuelas de los pueblos pagan la mitad más y sus niños aprenden más rápido. Todavía no es obligatoria: eso llega en 1920.', 14000); }
-    if (kinderListo() && !S.vioKinder && !silencioso) { S.vioKinder = true; toast('🧸 <b>El kindergarten.</b> La escuela de los más chicos, donde se aprende jugando: con los dones, la ronda y el jardín. La infancia como una edad propia. Se aprende con más ánimo, y los lectores rinden más.', 14000); }
+  if (S.era === 20) { // LOS RELOJES DE MONTEVIDEO (era20-plan): las luces de las casas, el envío que espera, el automático
+    if (webMvd() && !S.vioDatosMvd && !silencioso) { S.vioDatosMvd = true; toast('📶 <b>Los datos.</b> Nacen donde hay señal: la vereda de la escuela, el cibercafé, la plaza con wifi. Recógelos como luces: pagan los saberes y las visitas de la maestra.', 13000); }
+    if (redMvdAbierta() && !S.vioRedMvd && !silencioso) { S.vioRedMvd = true; toast('💻 <b>La red del barrio.</b> Doce casas, cada una con lo que le llega: una laptop, un celular, la tele, nada. Cada tanto la maestra tiene algo para mandar: toca la escuela y elige <b>dos casas por donde entra</b>. Mira hasta dónde corre solo.', 16000); }
+    if (cierreMvd() && !S.vioRelevoMvd && !silencioso) { S.vioRelevoMvd = true; toast('🏠 <b>La escuela cierra, y Miguel Brechner se despide del barrio.</b> Ahora la escuela es cada casa, y quien sabe cómo llegar a cada una es su maestra: desde aquí aconseja <b>Inés, la maestra del barrio</b> (un nombre inventado: quien sostuvo 2020 fue una maestra con su celular).', 16000); }
+    avanzarRedMvd(dt, silencioso);
+    if (S.encadenaMvd && vueltaMvd() && !saberesEpoca(20).some(j => S.tecs[j].prof > 0)) { const j = saberesEpoca(20).find(j => S.tecs[j].fase === 'meseta' && (S.tecs[j].nivel || 0) < 3); if (j !== undefined) encadenarPulidoMvd(j); }   // la cadena de la vuelta sigue sola cuando vuelve a alcanzar el 📖
+  }
+  if (S.era === 19) { // LOS RELOJES DEL MIT (era19-plan): los cuatro puestos, la fila, los errores, el automático
+    if (tortugaPisoMit() && !S.vioDisquetesMit && !silencioso) { S.vioDisquetesMit = true; toast('💾 <b>Los disquetes.</b> Nacen junto a las máquinas: la repisa de la sala, la mesa de la impresora. Recógelos como luces: pagan los saberes, y cada procedimiento que se define se guarda en uno.', 13000); }
+    if (tortugaMitAbierta() && !S.vioTortugaMit && !silencioso) { S.vioTortugaMit = true; toast('🐢 <b>La sala de computación.</b> Cada niño llega con un proyecto que trae su secuencia propuesta: no hay que escribir nada. Toca la sala: mira la <b>fila de los que vienen</b> y decide cuándo conviene <b>definir</b> lo que se repite (cuesta una sesión ahora y abarata lo que viene).', 16000); }
+    avanzarTortugaMit(dt, silencioso);
+    { const vc = document.getElementById('v-cruce-mit'); if (vc && !vc.dataset.ya && S.apr >= BALANCE.investigacionMvd) { vc.dataset.ya = '1'; vc.innerHTML = CRUCE_YA_MIT; } }   // la tarjeta de cierre abierta: cuando el saber alcanza, dice que ya se cruza (no «Junta 499» con 499/499 arriba)
+    if (S.encadenaMit && cdromMit() && !saberesEpoca(19).some(j => S.tecs[j].prof > 0)) { const j = saberesEpoca(19).find(j => S.tecs[j].fase === 'meseta' && (S.tecs[j].nivel || 0) < 3); if (j !== undefined) encadenarPulidoMit(j); }   // la cadena del CD-ROM sigue sola cuando vuelve a alcanzar el 📖
+  }
+  if (S.era === 13) { // LOS RELOJES DE ANGICOS (era13-plan): las noches de los círculos, el mural que se enciende y se apaga
+    if (escucharAn() && !S.vioPalabras && !silencioso) { S.vioPalabras = true; toast('🗣️ <b>Las palabras.</b> Nacen donde la gente trabaja y conversa: la feria, la puerta de la cárcel, el camino de los círculos. Recógelas como luces: cada tarjeta de la noche gasta una.', 13000); }
+    if (palabraAnAbierta() && !S.vioCirculosAn && !silencioso) { S.vioCirculosAn = true; toast('🗣️ <b>Los círculos de cultura.</b> Cada noche cada círculo necesita su palabra: toca la sala del círculo y elige entre tres tarjetas. 🔤 cuántas familias nuevas abre, 🔥 cuánto pesa aquí, 🪜 si es difícil. Al tocar una, el mural muestra qué familias se encenderían.', 16000); }
+    avanzarPalabraAn(dt, silencioso);
+  }
+  if (S.era === 12) { // LOS RELOJES DE CONWY (era12-plan): los trenes, la sala, la nostalgia, el presupuesto del pueblo y la carta del año, el oficial de alojamiento
+    if (!S.vioKorczak && !silencioso && (S.tiempoJuego - (S.eraT0 || 0)) > 20) { S.vioKorczak = true; toast('📕 <b>Janusz Korczak</b>, médico y maestro de Varsovia: su historia se lee en la escuela, desde ya, sin costo. Toca la escuela.', 11000); }
+    if (alojarAbierto() && !S.vioAlojar && !silencioso) { S.vioAlojar = true; toast('🏡 <b>La sala del pueblo.</b> Ahí esperan los niños de cada tren. Tócala y elige dónde vivirá cada uno: <b>al tocar un niño se iluminan las casas que calzan</b> con lo que necesita. Faltan camas buenas: no a todos les toca la casa que calza.', 15000); }
+    avanzarAlojarCw(dt, silencioso);
+  }
+  if (S.era === 11) { // LOS RELOJES DE SANTINIKETAN (era11-santiniketan-plan): la khoai (crecer, cosechar, la feria, el kunja, el riego, el automático)
+    if (chhatimSn() && !S.vioSemillas && !silencioso) { S.vioSemillas = true; toast('🫘 <b>Las semillas.</b> Caen bajo los árboles grandes: por ahora, bajo los dos chhatim. Recógelas como luces: pagan lo que se planta en la khoai.', 13000); }
+    if (siembraAbierta() && !S.vioSiembra && !silencioso) { S.vioSiembra = true; toast('🌳 <b>La khoai.</b> Doce hoyos en la tierra roja. Tócala y elige qué plantar en cada uno: un <b>árbol</b> tarda y después es un aula; un <b>bancal</b> rinde ya, cada estación. Un árbol crecido da sombra a sus vecinos, y lo que se planta con las lluvias prende solo.', 16000); }
+    avanzarSiembraSn(dt, silencioso);
+  }
+  if (S.era === 10) { // LOS RELOJES DE LA EXPOSICIÓN (era10-plan): el mapa del mundo (los normalistas que egresan, los viajes, el reloj de las leyes, la red de Sarmiento, lo que pagan las escuelas)
+    if (prusiaEx() && !S.vioCuadernos && !silencioso) { S.vioCuadernos = true; toast('📓 <b>Los cuadernos.</b> Lo que las exposiciones mostraban de cada escuela: los cuadernos de sus alumnos. Llegan en cajas al muelle del Sena y a la puerta del Palacio, y se recogen como luces. Cada normalista que sale se lleva sus útiles, y el Congreso los pide para sus vitrinas.', 14000); }
+    avanzarMapaEx(dt, silencioso);
   }
   if (S.era === 9) { // LOS RELOJES DE ÁMSTERDAM (era9-plan): la prensa (componer, tirar, la demanda que vuelve) y los avisos del aula
     avanzarPrensa(dt, silencioso);
@@ -994,9 +1676,9 @@ function tick(dt, silencioso = false) {
       t.t -= dt;
       if (t.t <= 0) {
         t.fase = 'valle';
-        S.animo = Math.max(BALANCE.animo.min, S.animo - BALANCE.animo.golpeValle);
+        if (polvoReal(i)) S.animo = Math.max(BALANCE.animo.min, S.animo - BALANCE.animo.golpeValle);
         // el polvo se explica UNA vez (lista de cotejo A5): después lo dicen el aviso ámbar fijo y la consejera
-        if (!silencioso) { sfx.polvo(); if (!S.vioPolvo) { S.vioPolvo = true; toast(`🕸️ <b>${T.nombre}</b> ${/p$/.test(T.genero || '') ? 'juntan' : 'junta'} polvo: la novedad pasó y nadie sabe usar${pron(T.id)} bien. Le pasa a todo saber nuevo: enciende su saber en ${S.era === 1 ? 'las guías' : 'los maestros'} y rinde para siempre.`, 11000); } }
+        if (!silencioso && polvoReal(i)) { sfx.polvo(); if (!S.vioPolvo) { S.vioPolvo = true; toast(`🕸️ <b>${T.nombre}</b> ${/p$/.test(T.genero || '') ? 'juntan' : 'junta'} polvo: la novedad pasó y nadie sabe usar${pron(T.id)} bien. Le pasa a todo saber nuevo: enciende su saber en ${S.era === 1 ? 'las guías' : 'los maestros'} y rinde para siempre.`, 11000); } }
       }
     } else if (t.fase === 'formando') {
       t.t -= dt;
@@ -1008,8 +1690,9 @@ function tick(dt, silencioso = false) {
       }
     }
   });
-  S.tecs.forEach((t, i) => { if (t.prof > 0) { t.prof -= dt; if (t.prof <= 0) { t.nivel = (t.nivel || 0) + 1; if (!silencioso) { sfx.logro(); jubilo(); anillaEscena(i); const h = SUBHIST[i] && SUBHIST[i][t.nivel]; if (h) toast(h, 13000); } } } });
-  if (hayValle()) S.animo = Math.max(BALANCE.animo.min, S.animo - BALANCE.animo.drenaValle * dt);
+  S.tecs.forEach((t, i) => { if (t.prof > 0) { t.prof -= dt; if (t.prof <= 0) { t.nivel = (t.nivel || 0) + 1; if (!silencioso) { sfx.logro(); jubilo(); anillaEscena(i); const h = SUBHIST[i] && SUBHIST[i][t.nivel]; if (h) toast(h, 13000); } if (S.era === 11) encadenarPulidoSn(i); if (S.era === 12) encadenarPulidoCw(i); if (S.era === 19 && cdromMit()) { S.encadenaMit = true; encadenarPulidoMit(i); } if (S.era === 20 && vueltaMvd()) { S.encadenaMvd = true; encadenarPulidoMvd(i); } } } });   // SANTINIKETAN: con Sriniketan, la etapa siguiente sigue sola si alcanza el 📖
+  S.tecs.forEach((t, i) => { if (t.fase === 'valle' && polvoReal(i)) t.vt = (t.vt || 0) + dt; else if (t.vt) t.vt = 0; });   // cuánto lleva juntando polvo
+  if (polvoViejo()) S.animo = Math.max(BALANCE.animo.min, S.animo - BALANCE.animo.drenaValle * dt);
   else S.animo = Math.min(animoMax(), S.animo + BALANCE.animo.regen * dt);
   if (S.teCd > 0) S.teCd = Math.max(0, S.teCd - dt);
   if (S.truequeCd > 0) S.truequeCd = Math.max(0, S.truequeCd - dt); // el clan vecino vuelve cada tanto (C2)
@@ -1032,6 +1715,23 @@ function tick(dt, silencioso = false) {
     S.quintiliano = 1;
     if (!silencioso) { sfx.visita(); toast('📕 Por la Vía Sacra llega un hombre de toga gastada con un rollo bajo el brazo: <b>Marco Fabio Quintiliano</b>, el rétor de Calagurris, en Hispania, al que el Estado le paga por enseñar. Dice que los azotes no enseñan nada. Recíbelo en la Vía Sacra.', 14000); }
   }
+  // Owen llega cuando la escuela de párvulos se domina (era18-plan): el que la abrió, en persona (dirige la aldea desde 1800)
+  if (!S.owen && S.era === 18 && S.tecs[107] && S.tecs[107].fase === 'meseta') {
+    S.owen = 1;
+    if (!silencioso) { sfx.visita(); toast('🏭 Delante de su casa espera un hombre de levita que mira el patio de la escuela: <b>Robert Owen</b>, el yerno de Dale, que dirige la aldea desde 1800. Dice que el carácter se forma, no nace hecho, y que los más chicos no tienen que estar en el molino. Recíbelo delante de su casa.', 14000); }
+  }
+  // Rousseau llega cuando el Emilio se domina (era17-plan): COMO HERENCIA (murió en 1778; medio siglo después, su libro es lo
+  // que leían los maestros que llegaban a Yverdon; la tarjeta lo dice)
+  if (!S.rousseau && S.era === 17 && S.tecs[99] && S.tecs[99].fase === 'meseta') {
+    S.rousseau = 1;
+    if (!silencioso) { sfx.visita(); toast('🌳 Por el camino de la colina llega, como llega una herencia, un hombre de caftán y gorro de piel: <b>Jean-Jacques Rousseau</b>, el del Emilio. Murió en 1778, pero cada maestro que entra al castillo trae su libro bajo el brazo. Dice que hay que dejar que el niño descubra. Recíbelo en el camino de la colina.', 14000); }
+  }
+  // Vittorino llega cuando los studia humanitatis se dominan (era16-plan: hacia el minuto 8, para que su regla alcance a pesar): COMO
+  // HERENCIA (murió en 1446; sus alumnos enseñaban en toda Italia; la tarjeta lo dice)
+  if (!S.vittorino && S.era === 16 && S.tecs[97] && S.tecs[97].fase === 'meseta') {
+    S.vittorino = 1;
+    if (!silencioso) { sfx.visita(); toast('🏃 Por el camino del norte llega, como llega una herencia, un maestro bajito de túnica gastada: <b>Vittorino da Feltre</b>, el de la Casa Giocosa de Mantua, donde se lee, se juega y se corre, y donde los hijos del marqués estudiaban junto a niños pobres que no pagaban. Recíbelo en la cabeza del puente.', 14000); }
+  }
   // Zhu Xi llega cuando los clásicos impresos se dominan (sus comentarios a los Cuatro Libros se imprimieron en Jianyang, junto a su casa): COMO RECUERDO (nació en 1130, tres años después de que cayera Kaifeng; la tarjeta lo dice). Hacia el minuto 9: antes, con la academia, llegaba en el 13 y su regla no alcanzaba a pesar
   if (!S.zhuxi && S.era === 15 && S.tecs[82] && S.tecs[82].fase === 'meseta') {
     S.zhuxi = 1;
@@ -1042,10 +1742,49 @@ function tick(dt, silencioso = false) {
     S.bloom = 1;
     if (!silencioso) { sfx.visita(); toast('🎯 En la parada se baja un señor de anteojos con una carpeta llena de gráficos: <b>Benjamin Bloom</b>. Viene como recuerdo, de 1984, cuando midió cuánto más aprende el que tiene un tutor. Recíbelo en la parada.', 14000); }
   }
-  // Sarmiento llega cuando la ley se domina: baja de la cordillera en mula, por el camino de Mendoza
-  if (!S.sarmiento && S.era === 10 && S.tecs[73] && S.tecs[73].fase === 'meseta') {
+  // Sarmiento llega con la ley (era10-plan), COMO HERENCIA: murió en Asunción el 11 de septiembre de 1888; lo que espera es un
+  // baúl con su Educación popular en el pabellón argentino
+  // Seymour Papert llega con los procedimientos y la depuración (era19-plan), un rato después
+  // Mitchel Resnick llega con Scratch (era20-plan), como herencia, un rato después
+  if (!S.resnick && S.era === 20 && S.tecs[138] && S.tecs[138].fase === 'meseta') S.resnickViajeT = (S.resnickViajeT || 0) + dt;
+  if (!S.resnick && S.era === 20 && (S.resnickViajeT || 0) >= RESNICK_VIAJE_MVD) {
+    S.resnick = 1;
+    if (!silencioso) { sfx.visita(); toast('🐱 Por la avenida llega un hombre con una laptop abierta y un gato en la pantalla: <b>Mitchel Resnick</b>, con Scratch, como herencia desde el MIT. Recíbelo junto a la plaza con wifi.', 14000); }
+  }
+  if (!S.papert && S.era === 19 && S.tecs[131] && S.tecs[131].fase === 'meseta') S.papertViajeT = (S.papertViajeT || 0) + dt;
+  if (!S.papert && S.era === 19 && (S.papertViajeT || 0) >= PAPERT_VIAJE_MIT) {
+    S.papert = 1;
+    if (!silencioso) { sfx.visita(); toast('📕 Por el puente de Harvard llega un hombre de barba con un libro bajo el brazo: <b>Seymour Papert</b>, y su <i>Mindstorms</i>. Recíbelo en la avenida.', 14000); }
+  }
+  // Paulo Freire llega con las fichas de cultura (era13-plan), un rato después: viene de visita desde Recife
+  if (!S.freireAn && S.era === 13 && S.tecs[125] && S.tecs[125].fase === 'meseta') S.freireViajeT = (S.freireViajeT || 0) + dt;
+  if (!S.freireAn && S.era === 13 && (S.freireViajeT || 0) >= FREIRE_VIAJE_AN) {
+    S.freireAn = 1;
+    if (!silencioso) { sfx.visita(); toast('🚚 En un pau-de-arara, por el camino de Natal, llega de visita desde Recife un hombre de anteojos: <b>Paulo Freire</b>. Recíbelo.', 14000); }
+  }
+  // Susan Isaacs llega con «lo que dicen los niños» (era12-plan), un rato después: viene de Cambridge
+  if (!S.isaacs && S.era === 12 && S.tecs[120] && S.tecs[120].fase === 'meseta') S.isaacsViajeT = (S.isaacsViajeT || 0) + dt;
+  if (!S.isaacs && S.era === 12 && (S.isaacsViajeT || 0) >= ISAACS_VIAJE_CW) {
+    S.isaacs = 1;
+    if (!silencioso) { sfx.visita(); toast('📋 Por la calle mayor llega una mujer con una carpeta llena de hojas escritas por niños: <b>Susan Isaacs</b>, la de la encuesta de los evacuados de Cambridge. Recíbela.', 14000); }
+  }
+  // Tagore llega con las fiestas de las estaciones (era11-santiniketan-plan), de vuelta de un viaje, por el camino de Bolpur
+  if (!S.tagore && S.era === 11 && S.tecs[114] && S.tecs[114].fase !== 'sin') S.tagoreViajeT = (S.tagoreViajeT || 0) + dt;   // con las fiestas (desde que se crean: tercera ronda, a mano llegaba en el 12), Tagore emprende la vuelta: llega un rato después (el tren de Calcuta y el carro desde Bolpur)
+  if (!S.tagore && S.era === 11 && (S.tagoreViajeT || 0) >= TAGORE_VIAJE_SN) {
+    S.tagore = 1;
+    if (!silencioso) { sfx.visita(); toast('🚂 Por el camino de la estación de Bolpur llega un carro de bueyes: vuelve de viaje <b>Rabindranath Tagore</b>, el fundador. Recíbelo junto al camino.', 14000); }
+  }
+  if (S.tagore === 1 && S.era === 11) {   // si nadie sale a recibirlo en un rato, Tagore camina solo hasta la khoai (tercera ronda: a mano se lo recibió minutos después)
+    S.tagoreEsperaT = (S.tagoreEsperaT || 0) + dt;
+    const V = VISITAS.tagore, polvo = saberesEpoca(11).some(i => S.tecs[i].fase === 'valle');
+    if (S.tagoreEsperaT >= TAGORE_SOLO_SN && S.apr >= V.costo && !polvo && !(typeof visitaAbierta !== 'undefined' && visitaAbierta)) {
+      S.apr -= V.costo; setPensador('tagore', 2); S.deweyT = V.transicion; S.transicionDe = 'tagore';
+      if (!silencioso) { sfx.logro(); toast(`🚶 Nadie salió a buscarlo y <b>Tagore</b> caminó solo desde el camino de Bolpur hasta la khoai. ${V.brindis}`, 13000); }
+    }
+  }
+  if (!S.sarmiento && S.era === 10 && S.tecs[72] && S.tecs[72].fase === 'meseta') {
     S.sarmiento = 1;
-    if (!silencioso) { sfx.visita(); toast('🎒 Por el camino de la cordillera baja un hombre en mula, con un baúl de libros: <b>Domingo Faustino Sarmiento</b>. Recíbelo al pie del camino de Mendoza.', 14000); }
+    if (!silencioso) { sfx.visita(); toast('🧳 En la puerta del pabellón argentino, de hierro y vidrio, alguien dejó un baúl con un libro encima: <b>De la educación popular</b>, de <b>Domingo Faustino Sarmiento</b>, que murió en Asunción en septiembre de 1888. Recíbelo en el pabellón.', 14000); }
   }
   // Comenio llega cuando la Didáctica se domina: desembarca en el muelle del IJ, con su baúl de manuscritos
   if (!S.comenio && S.era === 9 && S.tecs[67] && S.tecs[67].fase === 'meseta') {
@@ -1055,7 +1794,7 @@ function tick(dt, silencioso = false) {
   // Abelardo llega cuando la disputatio se domina: el maestro que llenaba la Montaña de estudiantes
   if (!S.abelardo && S.era === 8 && S.tecs[60] && S.tecs[60].fase === 'meseta') {
     S.abelardo = 1;
-    if (!silencioso) { sfx.visita(); toast('⚖️ Un maestro joven cruza el Petit Pont rodeado de estudiantes: <b>Pedro Abelardo</b>, el que vence a todos en la disputa. Recíbelo al pie del puente.', 14000); }
+    if (!silencioso) { sfx.visita(); toast('⚖️ Un maestro famoso cruza el Petit Pont rodeado de estudiantes: <b>Pedro Abelardo</b>, el que vence a todos en la disputa. Recíbelo al pie del puente.', 14000); }
   }
   // Nezahualcóyotl llega cuando el calmécac se domina: el señor poeta de Texcoco viene en canoa a ver las escuelas de Tenochtitlan
   if (!S.neza && S.era === 7 && S.tecs[53] && S.tecs[53].fase === 'meseta') {
@@ -1105,11 +1844,11 @@ function tick(dt, silencioso = false) {
     S.trimestreT -= TR.dur;
     const crecida = S.era === 3 && estacion().i === 0 ? 2 : 1; // EGIPTO: en ajet el río cubre la vega y PAGA en limo: el tributo se dobla (2026-09-06: el año de la época hecho economía, y el goteo de media época deja de ser tan fino)
     const matricula = S.era === 7 ? 1 + Math.min(0.8, 0.03 * (S.codices || 0)) : 1; // TENOCHTITLAN: los tlacuilos del calmécac pintan los registros del tributo (la Matrícula de Tributos): cada códice sube un 3 % lo que llega en canoas, hasta +80 %
-    const monto = Math.round((TR.base + TR.porRep * S.rep) * (ordEra(S.era) >= 11 ? S.era - 10 : S.era === 14 ? 5.5 : S.era === 15 ? 2 : S.era === 21 ? 10 : S.era) * crecida * matricula); // el templo y el ministerio creen más en la escuela que crece (la escala de cada época es la de su calibración: Roma 5,5; China 2: en Kaifeng los 🏺 los mandan a casa los funcionarios, balance-epoca15.md; París sigue en 8 y Tenochtitlan en 7 aunque el viaje los invierta, balance-epoca8.md)
+    const monto = Math.round((TR.base + TR.porRep * S.rep) * (ordEra(S.era) >= 11 ? S.era - 10 : S.era === 14 ? 5.5 : S.era === 15 ? 2 : S.era === 16 ? 3 : S.era === 17 ? 2 : S.era === 18 ? 2 : S.era === 10 ? 2 : S.era === 11 ? 2 : S.era === 12 ? 2 : S.era === 13 ? 2 : S.era === 19 ? 2 : S.era === 20 ? 2 : S.era === 21 ? 10 : S.era) * crecida * matricula); // el templo y el ministerio creen más en la escuela que crece (la escala de cada época es la de su calibración: Roma 5,5; China 2: en Kaifeng los 🏺 los mandan a casa los funcionarios, balance-epoca15.md; París sigue en 8 y Tenochtitlan en 7 aunque el viaje los invierta, balance-epoca8.md)
     S.pre += monto;
     // SUMER: cada cosecha del templo deja cuentas por sellar (el verbo de los cálculos, como la caza deja muescas)
     if (S.era === 2 && S.tecs[18] && S.tecs[18].fase === 'meseta' && !S.ganadoSum) S.fichasPend = Math.min(8, (S.fichasPend || 0) + 2); // ganada la época, también el trimestre deja descansar a la administración
-    if (!silencioso) { sfx.moneda(); toast(LEX().trimestre(monto)); }
+    const trTxt = LEX().trimestre(monto); if (!silencioso && trTxt) { sfx.moneda(); toast(trTxt); }   // CONWY no avisa cada estación (su LEX devuelve '')
   }
   while (S.rep < BALANCE.hitos.length && S.aprTotal >= BALANCE.hitos[S.rep]) {
     S.rep++;
@@ -1166,7 +1905,7 @@ function tick(dt, silencioso = false) {
       continue;
     }
     S[A.flag] = true; // la victoria se anota aunque el tick sea silencioso; la pantalla, solo en vivo
-    if (!silencioso) { sfx.logro(); pantallaVictoria(A.titulo, A.texto()); if (A.era === ULTIMA_EPOCA && !S.vioGracias) graciasPendiente = true; } // la última época publicada: al cerrar su tarjeta, el agradecimiento del demo
+    if (!silencioso) { if (!A.sobrio) sfx.logro(); pantallaVictoria(A.titulo, A.texto(), A.boton); if (A.era === ULTIMA_EPOCA && !S.vioGracias) graciasPendiente = true; } // la última época publicada: al cerrar su tarjeta, el agradecimiento del demo
   }
 }
 function dominados(idx) { return idx.every(i => S.tecs[i] && S.tecs[i].fase === 'meseta'); }

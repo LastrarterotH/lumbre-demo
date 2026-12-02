@@ -72,12 +72,15 @@ function enAguaRo(x, y, m = 0) { return distTiberRo(x, y) < m && !enIslaRo(x, y,
    mes). El ludus es el más largo (aprender a leer, escribir y contar tomaba años) y es el cuello de la fila: con el juego,
    antes de Quintiliano, no alcanza a llenar las escuelas de arriba (docs/balance-epoca14.md). */
 const SALAS_RO = [
-  { k: 'ludus', n: 'El ludus', quien: 'el litterator', edad: 'de 7 a 11 años', que: 'leer, escribir y contar', ic: '🪔', dur: 240, cupo: 6, tec: 75, fee: 1, lugar: LUDUS_RO },
-  { k: 'grammaticus', n: 'El grammaticus', quien: 'el grammaticus', edad: 'de 11 a 15', que: 'Homero y Virgilio', ic: '📜', dur: 60, cupo: 5, tec: 77, fee: 4, lugar: GRAMMATICUS_RO },
-  { k: 'rhetor', n: 'El rétor', quien: 'el rhetor', edad: 'desde los 15', que: 'hablar en público', ic: '🗣️', dur: 60, cupo: 3, tec: 78, fee: 5, lugar: RHETOR_RO }
+  { k: 'ludus', n: 'El ludus', quien: 'con el litterator', edad: 'de 7 a 11 años', que: 'leer, escribir y contar', ic: '🪔', dur: 240, cupo: 6, tec: 75, fee: 1, lugar: LUDUS_RO },
+  { k: 'grammaticus', n: 'El grammaticus', quien: '', edad: 'de 11 a 15 años', que: 'Homero y Virgilio', ic: '📜', dur: 60, cupo: 5, tec: 77, fee: 4, lugar: GRAMMATICUS_RO },
+  { k: 'rhetor', n: 'El rétor', quien: '', edad: 'desde los 15', que: 'hablar en público', ic: '🗣️', dur: 60, cupo: 3, tec: 78, fee: 5, lugar: RHETOR_RO }
 ];
 /* los niños que trae el pedagogo (nombres latinos de verdad: el praenomen de los varones y el nombre de familia de las
    niñas, que es como se llamaban). Las niñas iban al ludus y a veces al grammaticus; a la escuela del rétor, no. */
+/* a partir de la segunda vuelta de la lista (pasan ~30 niños) los nombres se repetían en dos escuelas a la vez (juego de los agentes):
+   como en Roma, que tenía pocos praenomina, el varón suma el de su familia y la niña su ordinal (Julia Segunda, Julia Tercia) */
+const NOMINA_RO = ['Fabio', 'Cornelio', 'Junio', 'Valerio', 'Licinio', 'Emilio', 'Sulpicio', 'Claudio', 'Servilio'], ORDINAL_RO = ['Segunda', 'Tercia', 'Cuarta', 'Quinta'];
 const NINOS_RO = [
   { n: 'Marco', g: 'o' }, { n: 'Julia', g: 'a' }, { n: 'Lucio', g: 'o' }, { n: 'Cayo', g: 'o' }, { n: 'Cornelia', g: 'a' }, { n: 'Publio', g: 'o' },
   { n: 'Quinto', g: 'o' }, { n: 'Tulia', g: 'a' }, { n: 'Tito', g: 'o' }, { n: 'Sexto', g: 'o' }, { n: 'Claudia', g: 'a' }, { n: 'Aulo', g: 'o' },

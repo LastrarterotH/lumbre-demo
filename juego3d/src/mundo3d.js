@@ -35,6 +35,6 @@ export function crearMundo3D(K, op = {}) {
     get motor() { return mo; },
     get epoca() { return ep; },                        // lo que la época expone (para el QA)
     /* la persona que firma la consejera (su nombre en minúsculas) → sus opciones, si la época la declara */
-    caraDe(firma) { if (!ep || !ep.caras) return null; for (const [k, o] of Object.entries(ep.caras)) if (firma.includes(k)) return o; return null; },
+    caraDe(firma) { if (!ep || !ep.caras) return null; for (const [k, o] of Object.entries(ep.caras)) if (firma.includes(k.toLowerCase())) return o; return null; },
   };
 }

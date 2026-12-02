@@ -164,7 +164,7 @@ export default {
           ver(p, true); const q = punto(d), q2 = punto(Math.min(L, d + 0.15)); ubicar(p, q.x, q.y, q2);
           opacidad(p.obj, Math.min(1, d / 0.4, (L - d) / 0.4)); animar(p, t, dt);
           p.antorcha.userData.llama.scale.set(1, 1 + 0.25 * Math.sin(t * 12 + i), 1);
-          tocP(q.x, q.y, { k: 'secreto', id: 'eleusis', x: q.x, y: q.y }, p);
+          secretoALaVista('eleusis'); tocP(q.x, q.y, { k: 'secreto', id: 'eleusis', x: q.x, y: q.y }, p);
         });
         const mid = punto(Math.max(0, Math.min(L, s - 2.3))); luzP.position.set(mid.x, 0.8, mid.y); luzP.intensity = 2.4 * (0.9 + 0.1 * Math.sin(t * 9));
       };

@@ -205,7 +205,7 @@ export default {
         if (res.visible) {
           const k = 0.5 + 0.5 * Math.sin(t * 2.2); res.position.y = nivel + 0.006; res.material.opacity = 0.35 + 0.4 * k; res.scale.setScalar(0.85 + 0.25 * k);
           ond.position.y = nivel + 0.008; ond.userData.latir(t); ch.position.y = nivel; ch.userData.titilar(t);
-          tocable(x, z, { k: 'secreto', id: 'thot', x, y: z }, { rx: 22, ry: 12, dy: 2 });
+          secretoALaVista('thot'); tocable(x, z, { k: 'secreto', id: 'thot', x, y: z }, { rx: 22, ry: 12, dy: 2 });
         }
         if (sube > 0) {
           const leyendo = document.getElementById('secreto')?.style.display === 'flex';   // con la tarjeta abierta, la caja espera arriba
@@ -386,6 +386,8 @@ export default {
       const e3 = S.era === 3, M2 = PZ.ANCLAS.mesa;
       ancla('practicar', e3 && tiene(31) && (S.ejerPend || 0) > 0 && !(tiene(20) && puedePasarPapiro()), PATIO.x, PATIO.y, 30, `practicar en la piedra · ${S.ejerPend || 0}`, 'accion', () => tocarEn(PATIO.x, PATIO.y));
       ancla('pasar', e3 && tiene(20) && puedePasarPapiro(), M2.x, M2.y, 34, 'pasar al papiro', 'accion', () => tocarEn(M2.x, M2.y));
+      // 2026-11-15: «elegir dónde errar»: sin ensayo suficiente también se puede pasar, con riesgo a la vista
+      ancla('arriesgar', e3 && tiene(20) && typeof puedeArriesgarPapiro === 'function' && puedeArriesgarPapiro(), M2.x, M2.y, 34, 'pasar sin ensayar (puede borronearse)', 'accion', () => tocarEn(M2.x, M2.y));
       for (let i = 0; i < LINDES.length; i++) {
         const [x, y] = LINDES[i];
         ancla('linde' + i, e3 && (S.lindes || []).includes(i), x, y, 22, 'tender la cuerda', 'accion', () => tocarEn(x, y));

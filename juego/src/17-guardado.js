@@ -106,6 +106,7 @@ function cargarDe(raw) {
     while (S.tecs.length < BALANCE.tecnologias.length) S.tecs.push({ fase: 'sin', t: 0, nivel: 0, prof: 0 }); // saves de eras previas
     if (S.mats && S.mats.barro === undefined) S.mats.barro = 0; // Sumer trajo su material (2026-08-01)
     S.tecs.forEach(tt => { if (tt.nivel === undefined) tt.nivel = 0; if (tt.prof === undefined) tt.prof = 0; });
+    if (typeof SECRETOS !== 'undefined') { const hay = z => SECRETOS.some(q => q.id === z); S.secretos = (S.secretos || []).filter(hay); S.pistasSecreto = (S.pistasSecreto || []).filter(hay); }   // los secretos retirados («hacker» y «desconocido», 2026-12-01) no cuentan: el gabinete decía «22 de 21»
     if (S.cazaOn === undefined) { S.cazaOn = false; S.cazaProg = 0; S.cazaT = 0; S.cazaCd = 0; S.cazasHechas = 0; } // (cazaHitCd era de la caza interactiva retirada: ya no se siembra)
     if (S.esNoche === undefined) { S.esNoche = false; S.vioNoche = false; S.vioDia = false; }
     if (s.fuego === undefined) { S.fuego = 100; S.tecs[14].fase = 'meseta'; } // ya tenían la fogata encendida
@@ -142,10 +143,10 @@ function recuperarAusencia(seg) {
   const siguio = S.era === 1
     ? 'el clan siguió viviendo, y vivir juntos ya es aprender: los pequeños miraron, imitaron y jugaron a lo que hacen los mayores'
     : ordEra(S.era) < 11
-      ? `${LEX().casa} siguió su ritmo sin ti: se copió, se recitó y el oficio pasó de mano en mano`
+      ? `${LEX().casa} ${casaPl('siguieron', 'siguió')} su ritmo sin ti: se copió, se recitó y el oficio pasó de mano en mano`
       : 'el curso siguió su marcha sin ti: nadie deja de aprender porque tú no mires';
   $('offline').style.display = 'block';
-  $('offline').innerHTML = `🌙 <b>Mientras no estabas</b> (${Math.floor(seg / 60)} min): ${siguio}. <b>${fmt(S.apr - antes)}</b> 📖. <u>cerrar</u>`;
+  $('offline').innerHTML = `🌙 <b>Mientras no estabas</b> (${Math.floor(seg / 60)} min): ${siguio}. <b>${fmtS(S.apr - antes)}</b> 📖. <u>cerrar</u>`;
   $('offline').onclick = () => { $('offline').style.display = 'none'; }; // onclick y no addEventListener: si se muestra dos veces, no apila oyentes
 }
 

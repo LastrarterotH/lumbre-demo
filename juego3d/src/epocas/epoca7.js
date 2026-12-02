@@ -233,7 +233,7 @@ export default {
         luzE.intensity = ve ? 0.9 + 0.2 * Math.sin(t * 3) : 0;
         if (!ve) return;
         ch.userData.titilar(t); es.userData.humear(t);
-        tocable(x, z, { k: 'secreto', id: 'espejo', x, y: z }, { rx: 20, ry: 14, dy: (h + 0.1) * Z2D });
+        secretoALaVista('espejo'); tocable(x, z, { k: 'secreto', id: 'espejo', x, y: z }, { rx: 20, ry: 14, dy: (h + 0.1) * Z2D });
       };
     })();
 

@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { crearPersona } from './actores.js';
 import { crearMamut } from './mamut.js';
 import * as MO from './modelos.js';
+import { crearIdeas3D } from './ideas3d.js';
 
 /* ---------- el estudio de retratos: un renderer chico que hornea caras a imagen ---------- */
 function crearEstudio(K) {
@@ -105,7 +106,7 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
     if (!visible) { if (b) b.el.style.display = 'none'; return; }
     if (!b) {
       const el = document.createElement(alTocar ? 'button' : 'div'); el.className = 'ancla ' + clase;
-      if (alTocar) el.addEventListener('click', e => { e.stopPropagation(); if (b.alTocar) b.alTocar(); });
+      if (alTocar) el.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - sinClicRotulo < 700) return; if (b.alTocar) b.alTocar(); });
       anclas.appendChild(el); b = botones[id] = { el, html: '' };
     }
     b.alTocar = alTocar;
@@ -113,6 +114,44 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
     const p = P(x, y, z);
     b.el.style.display = ''; b.x = p.x; b.y = p.y; b.wx = x; b.wy = y; b.visto = true; b.prio = alTocar ? 0 : 1;
   }
+  /* LOS RÓTULOS DE ACCIÓN MANDAN (partida a mano de París 1889: el rótulo de la Normal abrió 6 de 9 veces): un toque en el lienzo a menos de
+     14 px de un rótulo de acción visible es del rótulo, no de quien pase por detrás; y mientras el puntero anda cerca de uno o hubo un toque
+     hace poco, la cámara no viaja sola a un momento clave (el rótulo se movía bajo el dedo) */
+  /* Y SI LA CÁMARA VIAJA SOLA (un momento clave, la consejera en el celular) los blancos se mueven bajo el dedo (cuarta partida a mano): el
+     primer toque en el lienzo DETIENE el viaje y se resuelve con la cámara quieta, y vale también donde estuvo el rótulo en el último medio
+     segundo (lo que el ojo alcanzó a ver). El «puntero cerca» solo cuenta con ratón: el dedo no se queda flotando */
+  let punteroXY = null, toqueReciente = 0;
+  const enCaja = (r, x, y, m) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
+  const rotuloEn = (x, y, m) => { const ya = performance.now(); for (const b of Object.values(botones)) { if (!b.alTocar || !b.el.classList.contains('accion')) continue; const vis = b.el.style.display !== 'none' && b.el.offsetParent; if (vis) { const r = b.el.getBoundingClientRect(); if (enCaja([r.left, r.top, r.right, r.bottom], x, y, m)) return b; } if ((b.hist || []).some(h => ya - h.t < 500 && enCaja(h.r, x, y, m))) return b; } return null; };
+  document.addEventListener('pointermove', e => { punteroXY = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; }, { passive: true });
+  let sinClicRotulo = 0;
+  document.addEventListener('pointerdown', e => {
+    toqueReciente = performance.now();
+    // lo que se recoge (colectible) queda bajo el botón del rótulo: el dedo cae sobre el botón, no sobre el lienzo, y abría la siembra. Se recoge y se salta ese clic (sexta partida a mano)
+    if (e.isPrimary && e.target && e.target.closest && e.target.closest('.ancla.accion') && typeof golpeaPersona === 'function') { const g = golpeaPersona(e.clientX, e.clientY, e.pointerType !== 'mouse'); if (g && g.ficha && g.ficha.k === 'colectible') { recogerColectible(g.ficha.node); sinClicRotulo = performance.now(); e.preventDefault(); return; } } punteroXY = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null;
+    if (!(e.target && e.target.id === 'scene' && e.isPrimary)) return;
+    if (e.pointerId === 91 || reenviando) return;     // el toque que el propio rótulo fabrica (tocarEn) no vuelve al rótulo: sin esto, se llamaba a sí mismo sin fin
+    const b = rotuloEn(e.clientX, e.clientY, 14); if (!b) return;
+    { const g = typeof golpeaPersona === 'function' && golpeaPersona(e.clientX, e.clientY, e.pointerType !== 'mouse'); if (g && g.ficha && g.ficha.k === 'colectible') return; }   // lo que se recoge (una luz, un cuaderno) junto a un rótulo se sigue pudiendo recoger: el lienzo solo llega aquí si el dedo no está sobre el rótulo mismo (quinta partida a mano)   // un toque al mundo lejos de un rótulo no corta el momento clave (regla del 2026-10-22)
+    if (momento) { const sm = (performance.now() - momento.t0) / 1000; if (sm < 1.1 || sm > 1.1 + momento.quieto) momento = null; }   // a mitad de un viaje automático (ida o vuelta), la cámara se detiene donde está: el rótulo no se mueve bajo el dedo
+    e.stopImmediatePropagation(); e.preventDefault();
+    toqueRot = { b, id: e.pointerId, x: e.clientX, y: e.clientY, tipo: e.pointerType };   // se resuelve al soltar: si fue un toque, es del rótulo; si fue un arrastre, es de la cámara
+  }, { capture: true });
+  /* el rótulo solo se queda con un TOQUE (revisión final de París 1889): si el dedo se mueve, era un arrastre de la cámara que empezó junto
+     a un rótulo, y se le devuelve al lienzo su pointerdown para que la cámara se mueva como siempre */
+  let toqueRot = null, reenviando = false;
+  document.addEventListener('pointermove', e => {
+    if (!toqueRot || e.pointerId !== toqueRot.id) return;
+    if (Math.hypot(e.clientX - toqueRot.x, e.clientY - toqueRot.y) < (toqueRot.tipo === 'mouse' ? 5 : 12)) return;
+    const q = toqueRot; toqueRot = null; reenviando = true;
+    try { document.getElementById('scene').dispatchEvent(new PointerEvent('pointerdown', { pointerId: q.id, pointerType: q.tipo, clientX: q.x, clientY: q.y, bubbles: true, isPrimary: true, button: 0, buttons: 1 })); } finally { reenviando = false; }
+  }, { capture: true });
+  document.addEventListener('pointerup', e => {
+    if (!toqueRot || e.pointerId !== toqueRot.id) return;
+    const q = toqueRot; toqueRot = null; e.stopImmediatePropagation(); q.b.alTocar();
+  }, { capture: true });
+  document.addEventListener('pointercancel', e => { if (toqueRot && e.pointerId === toqueRot.id) toqueRot = null; }, { capture: true });
+  const rotuloQuieto = () => performance.now() - toqueReciente < 1200 || (punteroXY && !!rotuloEn(punteroXY[0], punteroXY[1], 80));
   function acomodar() {                               // los rótulos no se pisan: lo que choca, sube
     const puestos = [];
     const g = consejoG && consejoG.x != null ? consejoG : null, cerca = b => g ? Math.hypot(b.wx - g.x, b.wy - g.y) < 1.2 ? 0 : 1 : 0;   // lo que señala la consejera, primero
@@ -127,9 +166,11 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
     // sobre la barra de arriba. Lo retirado sigue a mano: tocar la cosa en el mundo hace lo mismo que su rótulo.
     const chico = W < 700, tope = chico ? 2 : 4, techo = chico ? 175 : 70;
     let mostrados = 0;
+    const ide = !chico && document.getElementById('ideas'), ri = ide && ide.offsetParent ? ide.getBoundingClientRect() : null;   // en el escritorio, la columna de «Las ideas» tampoco se pisa
     for (const b of lista) {
       const w = b.el.offsetWidth || 80, h = b.el.offsetHeight || 26;
       let x0 = Math.max(6, Math.min(W - w - 6, b.x - w / 2)), y1 = b.y, y0 = y1 - h;   // nunca cortado por el borde
+      if (ri && x0 < ri.right + 6 && y1 > ri.top && y0 < ri.bottom) x0 = ri.right + 6;
       for (let n = 0; n < 8; n++) {
         const choca = puestos.find(q => x0 < q.x1 + 4 && x0 + w > q.x0 - 4 && y0 < q.y1 + 3 && y1 > q.y0 - 3);
         if (!choca) break;
@@ -139,11 +180,16 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
       mostrados++;
       puestos.push({ x0, x1: x0 + w, y0, y1 });
       b.el.style.transform = `translate(${x0.toFixed(1)}px, ${y0.toFixed(1)}px)`;
+      if (b.alTocar) { const ya = performance.now(); b.hist = (b.hist || []).filter(h => ya - h.t < 500); b.hist.push({ t: ya, r: [x0, y0, x0 + w, y0 + h] }); }
     }
     for (const b of Object.values(botones)) b.visto = false;
   }
   function rotulos(t) {                               // los de la época en curso (su módulo en epocas/ los declara)
-    vivo.rotulos(ancla, t, tocarEn);
+    /* con la época ya cerrada (su flag ganadoXx) los rótulos de ACCIÓN dejan de llamar: «las escuelas · 16 listos» en Roma o los tres botones
+       apilados del zoco de Bagdad seguían pidiendo después de la victoria (validación 2026-11-15). Lo tocado en el mundo sigue haciendo lo mismo.
+       El fogón (época 1) queda fuera: ahí el fuego y la cosecha siguen pidiendo hasta cruzar. */
+    const A = S.era !== 1 && typeof ARCO_EPOCAS !== 'undefined' ? ARCO_EPOCAS.find(x => x.era === S.era) : null, cerrada = !!(A && S[A.flag]);
+    vivo.rotulos(cerrada ? (id, visible, ...r) => ancla(id, visible && r[4] !== 'accion', ...r) : ancla, t, tocarEn);
     acomodar();
   }
 
@@ -176,28 +222,59 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
      abre enteros (y les da tiempo de lectura), el segundo los cierra. El toast() del motor se reemplaza por uno
      igual que además sabe alargar su vida. ---- */
   const telefono = () => W <= 640 && H > W;
-  /* LOS AVISOS LLEGAN DE A UNO (lista de cotejo A5: al encender el fuego llegaban tres juntos): si otro acaba de
-     aparecer, este espera su turno, 2,6 s después del anterior, en el mismo orden. */
-  let ultimoAviso = 0;
-  window.toast = function (html, ms = 6000) {
-    const ahora = performance.now(), espera = Math.max(0, ultimoAviso + 2600 - ahora), era = S.era;
-    ultimoAviso = ahora + espera;
-    if (espera < 30) mostrarAviso(html, ms);
-    else setTimeout(() => { if (S.era === era && !(/^(🪵|🌒)/.test(html) && S.fuegoDescubierto)) mostrarAviso(html, ms); }, espera);   // lo del frote no llega con el fuego ya encendido   // lo que esperaba turno en otra época ya no se dice
+  /* LOS AVISOS LLEGAN DE A UNO, EN TODAS LAS ÉPOCAS (lista de cotejo A5: al encender el fuego llegaban tres juntos; Yverdon, 2026-10-22; y,
+     pedido de Luis, también en las demás): cada aviso se lee entero antes de que venga el siguiente, y el siguiente reemplaza al
+     anterior. Esperan en una COLA corta: lo idéntico se junta, y si hay más de COLA_MAX en espera se descarta el más viejo que no sea
+     «un momento» (opc.solo: el ángel de Leonardo). Lo que esperaba turno en otra época ya no se dice. */
+  const COLA_MAX = 4, cola = [];
+  let ultimoAviso = 0, huecoAviso = 0, eraAviso = S.era, tCola = null, avisoAbierto = null;
+  const frote = (html) => /^(🪵|🌒)/.test(html) && S.fuegoDescubierto;   // lo del frote no llega con el fuego ya encendido
+  function bombear() {
+    clearTimeout(tCola); tCola = null;
+    if (eraAviso !== S.era) { eraAviso = S.era; ultimoAviso = 0; huecoAviso = 0; }   // la época nueva no espera el turno de la vieja
+    while (cola.length) {
+      const q = cola[0];
+      if (q.era !== S.era || frote(q.html)) { cola.shift(); continue; }
+      const leyendo = avisoAbierto && avisoAbierto.isConnected && avisoAbierto.classList.contains('abierta') ? avisoAbierto.fin() - performance.now() : 0;   // el que se abrió con el dedo para leerlo entero no se reemplaza mientras dura
+      const espera = Math.max(ultimoAviso + huecoAviso - performance.now(), leyendo);
+      if (espera > 30) { tCola = setTimeout(bombear, Math.min(espera, 1000)); return; }
+      cola.shift(); avisoAbierto = mostrarAviso(q.html, q.ms);
+      ultimoAviso = performance.now();
+      const lee = 3200 + q.html.replace(/<[^>]+>/g, '').length * 28;   // lo que tarda en leerse
+      /* UN AVISO DE HITO NO SE PISA (partida a mano de Montevideo, 2026-12-01: el cierre de las escuelas quedó tapado por el presupuesto):
+         los «momentos» (opc.solo) y los largos (16 s, como el cierre) tienen al menos 10 s antes del que sigue */
+      huecoAviso = q.opc && q.opc.solo ? Math.max(q.opc.solo, 10000) : q.ms >= 10000 ? Math.max(10000, Math.min(q.ms, lee, 16000)) : Math.min(q.ms, lee, 9000);
+    }
+  }
+  window.toast = function (html, ms = 6000, opc) {
+    const era = S.era, igual = cola.find(q => q.html === html && q.era === era);
+    if (igual) igual.ms = Math.max(igual.ms, ms);
+    else {
+      cola.push({ html, ms, opc, era });
+      while (cola.length > COLA_MAX) { const k = cola.findIndex(q => !(q.opc && q.opc.solo)); cola.splice(k < 0 ? 0 : k, 1); }
+    }
+    bombear();
   };
   function mostrarAviso(html, ms) {
-    const cont = document.getElementById('toasts'), d = document.createElement('div');
-    d.className = 'toast'; d.innerHTML = html; cont.prepend(d);
+    const cont = document.getElementById('toasts');
+    // el mismo aviso dos veces seguidas (dos trimestres en un tirón del reloj: «el erario de Saturno…» repetido) no se duplica: dura más
+    const igual = [...cont.children].find(x => x.__html === html && x.style.opacity !== '0');
+    if (igual) { igual.alargar?.(ms); return igual; }
+    [...cont.children].forEach(x => x.remove());   // uno a la vez: el anterior se va al instante (con el fundido se alcanzaban a ver dos juntos)
+    const d = document.createElement('div');
+    d.className = 'toast'; d.innerHTML = html; d.__html = html; d.__era = S.era; cont.prepend(d);
     while (cont.children.length > 3) cont.lastChild.remove();
     let fin = performance.now() + ms;
     d.alargar = extra => { fin = Math.max(fin, performance.now() + extra); };
+    d.fin = () => fin;
     const vigilar = () => {
       if (!d.isConnected) return;
-      const falta = fin - performance.now();
-      if (falta > 0) { setTimeout(vigilar, falta + 20); return; }
+      const falta = S.era !== d.__era ? 0 : fin - performance.now();   // al cruzar de época, lo que quedaba en pantalla de la anterior se va (jugando como Luis, 2026-10-22: «Didáctica Magna…» llegaba a Yverdon)
+      if (falta > 0) { setTimeout(vigilar, Math.min(falta + 20, 1000)); return; }
       d.style.opacity = '0'; setTimeout(() => d.remove(), 700);
     };
     setTimeout(vigilar, ms);
+    return d;
   };
   document.getElementById('toasts')?.addEventListener('click', e => {
     const d = e.target.closest('.toast'); if (!d) return;
@@ -237,9 +314,28 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
   });
   let tocoCamara = 0, gVisto = '';
   const lienzo = document.getElementById('scene');
-  for (const ev of ['pointerdown', 'wheel']) lienzo.addEventListener(ev, () => { tocoCamara = performance.now(); }, { passive: true });
+  /* «tomar la cámara» es arrastrarla o rodar la rueda, no tocar el mundo: con un simple toque (recoger una luz, tocar a alguien) el
+     momento clave se perdía, porque el toque contaba como mover la cámara (las tres lenguas no se veían, 2026-10-22) */
+  const dedo = new Map();
+  lienzo.addEventListener('wheel', () => { tocoCamara = performance.now(); }, { passive: true });
+  lienzo.addEventListener('pointerdown', e => { dedo.set(e.pointerId, [e.clientX, e.clientY]); if (dedo.size > 1) tocoCamara = performance.now(); }, { passive: true });
+  lienzo.addEventListener('pointermove', e => { const o = dedo.get(e.pointerId); if (o && Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 8) tocoCamara = performance.now(); }, { passive: true });
+  for (const ev of ['pointerup', 'pointercancel']) lienzo.addEventListener(ev, e => { dedo.delete(e.pointerId); }, { passive: true });
+  for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { dedo.delete(e.pointerId); }, { passive: true });   // soltado fuera del lienzo (sobre una ficha): si no, el próximo movimiento del ratón contaba como arrastrar la cámara y cortaba el acercamiento
+  /* LA CÁMARA DEL CELULAR NO SE VA SOLA BAJO EL DEDO (partida a mano de Conwy, 2026-12-01: el toque a la sala cayó en el vacío): con
+     una ventana o un panel abierto, durante 4 s después de cerrarlo y mientras haya un dedo abajo, nada la mueve por su cuenta */
+  let superficieAntes = false, cierreSuperficie = 0;
+  const superficie = () => { const g = document.getElementById('gracias');
+    return (typeof hayModal === 'function' && hayModal()) || (typeof enPausa === 'function' && enPausa()) || (typeof panelActivo !== 'undefined' && !!panelActivo) || !!(g && typeof visible === 'function' && visible(g)); };
+  function vigilarSuperficie() {   // cada cuadro: cuándo se cerró la última ventana o panel
+    const abierta = superficie();
+    if (superficieAntes && !abierta) cierreSuperficie = performance.now();
+    superficieAntes = abierta;
+  }
+  const calmaCel = () => !superficieAntes && dedo.size === 0 && performance.now() - cierreSuperficie >= 4000;
   function seguirConsejera() {
-    if (!telefono() || vista !== 'cerca' || camTween || arrastrando) return;
+    if (!telefono() || vista !== 'cerca' || camTween || arrastrando || momento) return;   // con un momento clave en pantalla (la mesa del secreto), la consejera no se lleva la cámara
+    if (!calmaCel()) return;
     const gg = consejoG; if (!gg || gg.x == null) return;
     const clave = gg.x.toFixed(1) + ',' + gg.y.toFixed(1);
     if (clave === gVisto || performance.now() - tocoCamara < 10000) return;
@@ -253,14 +349,17 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
     mas.addEventListener('click', () => dev.classList.toggle('abierto'));
     dev.addEventListener('click', e => { const bt = e.target.closest('button'); if (bt && bt !== mas && !bt.dataset.warp && bt.id !== 'b-reset') dev.classList.remove('abierto'); });   // elegido, se recoge (reiniciar pide el segundo toque ahí mismo)
     dev.appendChild(mas);
+    /* el glosario de los botones del rincón (19-render) se abría ENCIMA del rincón, que en el celular vive arriba: tapaba el título de la época y la
+       línea de progreso (partida a mano de París 1889). Aquí, en el celular, se abre debajo del rincón, sobre el mundo */
+    dev.querySelectorAll('button').forEach(b => b.addEventListener('pointerenter', () => { const h = document.getElementById('hudinfo'), r = dev.getBoundingClientRect(); if (W < 700 && h && h.style.display === 'block' && r.top < H / 2) h.style.top = (r.bottom + 8) + 'px'; }));
     document.addEventListener('pointerdown', e => { if (!dev.contains(e.target)) dev.classList.remove('abierto'); });
   }
   /* ---- 6. LOS MOMENTOS CLAVE SE MIRAN DE CERCA (D5 del QA completo): en el escritorio la cámara abre el valle entero y
      el fuego, la caza, las historias de la Abuela, la aldea que nace y la llegada a otra época se veían chicos. Cuando
      pasa uno, si nadie movió la cámara hace poco, se acerca unos segundos y vuelve sola. Con movimiento reducido, quieta;
      en el celular ya está cerca y la consejera la guía. ---- */
-  let previo = null, momento = null;
-  const marcas = () => ({ fuego: !!S.fuegoDescubierto, caza: !!S.cazaOn, historia: S.abuelaCap || 0, edad: S.edad, era: S.era });
+  let previo = null, momento = null, pendiente = null;
+  const marcas = () => ({ fuego: !!S.fuegoDescubierto, caza: !!S.cazaOn, historia: S.abuelaCap || 0, edad: S.edad, era: S.era, angel: !!S.vioAngel, maquetaNl: S.era === 18 && window.__focoNl ? window.__focoNl.t : 0, maquetaEx: S.era === 10 && window.__focoEx ? window.__focoEx.t : 0, lenguas: S.era === 17 && S.lenguasYv && S.tiempoJuego - S.lenguasYv.t >= -1 && S.tiempoJuego - S.lenguasYv.t < 25 ? S.lenguasYv.t : 0 });
   const suave = k => k * k * (3 - 2 * k);
   function vigilarMomentos() {
     const m = marcas();
@@ -271,15 +370,32 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
     else if (m.edad > previo.edad) donde = focoEra();
     else if (m.historia > previo.historia) donde = { x: LUGAR_PENSADOR.abuela[0], y: LUGAR_PENSADOR.abuela[1] };
     else if (m.caza && !previo.caza) donde = { x: MAMUT_HOME.x, y: MAMUT_HOME.y };
+    else if (m.angel && !previo.angel && m.era === 16) donde = { x: ANCLA_BOTTEGA_FL.x, y: ANCLA_BOTTEGA_FL.y, quieto: 6.5 };   // el ángel de Leonardo: era solo un aviso entre otros (jugando como Luis)
+    else if (m.maquetaNl && m.maquetaNl !== previo.maquetaNl && m.era === 18 && window.__focoNl) donde = { x: window.__focoNl.x, y: window.__focoNl.y, quieto: 6, mientras: window.__focoNl.mientras || null, zoom: window.__focoNl.zoom || null, forzar: !!window.__focoNl.mientras };   // New Lanark: el molino abierto o la sala de párvulos, de cerca (epoca18 los publica al abrirse)
+    else if (m.maquetaEx && m.maquetaEx !== previo.maquetaEx && m.era === 10 && window.__focoEx) donde = { x: window.__focoEx.x, y: window.__focoEx.y, quieto: window.__focoEx.quieto || 6, mientras: window.__focoEx.mientras || null, zoom: window.__focoEx.zoom || null, forzar: !!(window.__focoEx.mientras || window.__focoEx.forzar) };   // París 1889: el Palacio abierto o la mesa del secreto, de cerca (epoca10)
+    else if (m.lenguas && m.lenguas !== previo.lenguas && m.era === 17) donde = { x: (typeof CASTILLO_YV !== 'undefined' ? CASTILLO_YV.x : 5.2) + 0.5, y: (typeof CASTILLO_YV !== 'undefined' ? CASTILLO_YV.y : 6.3) + 0.2, quieto: 9 };   // el momento de las tres lenguas: la cámara al patio abierto del castillo
     previo = m;
-    if (!donde || telefono() || (typeof MOV_REDUCIDO !== 'undefined' && MOV_REDUCIDO) || momento || camTween || arrastrando || performance.now() - tocoCamara < 4000) return;
-    const z1 = Math.min(zoom * 1.9, 2.2);
-    momento = { t0: performance.now(), desde: { ox, oy, zoom }, hacia: { zoom: z1, ox: W / 2 - (donde.x - donde.y) * T2X * z1, oy: H * 0.5 - (donde.x + donde.y) * T2Y * z1 + 14 * z1 }, toque0: tocoCamara };
+    if (donde) pendiente = { donde, era: S.era, hasta: performance.now() + 9000 };   // si ahora no se puede (la cámara en movimiento, otro momento), se reintenta unos segundos: antes se perdía
+    if (!pendiente) return;
+    if (pendiente.era !== S.era || performance.now() > pendiente.hasta) { pendiente = null; return; }
+    if ((telefono() || (typeof MOV_REDUCIDO !== 'undefined' && MOV_REDUCIDO)) && !pendiente.donde.forzar) {   // el celular ya está cerca: solo se viaja si lo que pasa queda fuera de la vista
+      if (telefono() && !calmaCel()) return;   // se reintenta mientras dura la espera del momento (pendiente.hasta)
+      const q = P(pendiente.donde.x, pendiente.donde.y), r = reservaHud();
+      if (telefono() && !camTween && !arrastrando && (q.x < 36 || q.x > W - 36 || q.y < r.top + 30 || q.y > H - r.bottom - 40) && performance.now() - tocoCamara >= 4000) viajarA({ x: pendiente.donde.x, y: pendiente.donde.y });
+      pendiente = null; return;
+    }
+    if (momento || camTween || arrastrando || performance.now() - tocoCamara < 4000 || rotuloQuieto()) return;
+    donde = pendiente.donde; pendiente = null;
+    const z1 = donde.zoom ? Math.max(zoom, donde.zoom * (telefono() ? 0.8 : 1)) : Math.min(zoom * 1.9, 2.2);
+    momento = { t0: performance.now(), desde: { ox, oy, zoom }, hacia: { zoom: z1, ox: W / 2 - (donde.x - donde.y) * T2X * z1, oy: H * 0.5 - (donde.x + donde.y) * T2Y * z1 + 14 * z1 }, toque0: tocoCamara, quieto: donde.quieto || 3.6, mientras: donde.mientras };
   }
   function pasoMomento() {
     if (!momento) return;
     if (tocoCamara !== momento.toque0) { momento = null; return; }   // la persona tomó la cámara: se queda donde la deja
-    const s = (performance.now() - momento.t0) / 1000, ida = 1.1, quieto = 3.6, vuelta = 1.1;
+    const ida = 1.1, vuelta = 1.1;
+    if (momento.mientras && momento.mientras()) momento.t0 = Math.max(momento.t0, performance.now() - ida * 1000);   // se queda cerca mientras siga abierto lo que se mira (la sala de noche de New Lanark): no vuelve a mitad de la búsqueda
+    else if (momento.mientras) { momento.quieto = Math.min(momento.quieto, Math.max(0, (performance.now() - momento.t0) / 1000 - ida)); momento.mientras = null; }   // se cerró: vuelve ya
+    const s = (performance.now() - momento.t0) / 1000, quieto = momento.quieto;
     const e = s < ida ? suave(s / ida) : s < ida + quieto ? 1 : s < ida + quieto + vuelta ? 1 - suave((s - ida - quieto) / vuelta) : 0;
     const a = momento.desde, b = momento.hacia;
     zoom = a.zoom + (b.zoom - a.zoom) * e; ox = a.ox + (b.ox - a.ox) * e; oy = a.oy + (b.oy - a.oy) * e;
@@ -288,5 +404,45 @@ export function crearUI3D({ K, escena, cam, vivo, activa = true }) {
 
   encuadrar(); renderHUD();
 
-  return { cuadro(t) { rotulos(t); volar(); consejera(); seguirConsejera(); vigilarMomentos(); pasoMomento(); } };
+  /* la columna de las Ideas (y la fila del celular) siempre cabe sin desplazarse: muestra los que caben a tamaño cómodo y junta los
+     demás en un "+N" que abre "Los pensadores" (ideas3d.js, 2026-12-02) */
+  /* LOS AVISOS NO TAPAN EL BOTÓN DE ACCIÓN: «llega Louis» caía sobre «la lección · N niños esperan» (Yverdon). Si el aviso en pantalla pisa un
+     rótulo de acción, baja justo debajo de él (con la propiedad `translate`, que no pisa el transform del contenedor). Con una ventana
+     abierta el aviso ya queda debajo de ella (z-index 90 contra 118). */
+  function esquivarAvisos() {
+    const cont = document.getElementById('avisos'), t = cont && cont.querySelector('.toast'); if (!cont) return;
+    if (!t) { cont.style.translate = ''; return; }
+    cont.style.translate = '';
+    const r = t.getBoundingClientRect(); let abajo = 0;
+    for (const b of Object.values(botones)) {
+      if (!b.visto && b.el.style.display === 'none') continue;
+      if (b.el.style.display === 'none' || !b.el.classList.contains('accion')) continue;
+      const q = b.el.getBoundingClientRect();
+      if (q.width && r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 4 && r.bottom > q.top - 4) abajo = Math.max(abajo, q.bottom + 8 - r.top);
+    }
+    if (abajo > 0) cont.style.translate = `0 ${Math.round(Math.min(abajo, innerHeight - r.bottom - 150 > 0 ? abajo : 0))}px`;
+  }
+  let cuentaAv = 0;
+  const ideas = crearIdeas3D();
+  const ajustarIdeas = () => ideas.cuadro();
+  /* EN EL CELULAR, UN AVISO A LA VEZ (tercera partida a mano de París 1889: el glosario del ritmo, la alerta del polvo y un aviso se apilaban
+     sobre el mundo): manda lo último que se tocó (el glosario), después el aviso de la cola, después la alerta fija del polvo (que la consejera
+     también dice). Y EL DOCK EN DOS FILAS COMO MÁXIMO: si se parte en tres, los chips que no tienen el foco muestran solo su icono */
+  const estiloCel = document.createElement('style');
+  estiloCel.textContent = 'body.ui-3d #dock.apretado .chip:not(.atencion) .nom { display: none; } body.ui-3d #alerta-valle.espera { display: none !important; }';
+  document.head.appendChild(estiloCel);
+  let cuentaCel = 0;
+  function unoALaVez() {
+    const hi = document.getElementById('hudinfo'), av = document.getElementById('avisos'), al = document.getElementById('alerta-valle'), ts = document.getElementById('toasts');
+    if (!av || !al) return;
+    const glosa = telefono() && hi && hi.style.display === 'block' && hi.style.opacity !== '0', aviso = telefono() && ts && [...ts.children].some(x => x.style.opacity !== '0');
+    av.style.visibility = glosa ? 'hidden' : '';
+    al.classList.toggle('espera', !!aviso);
+    if (++cuentaCel % 20) return;
+    const d = document.getElementById('dock'); if (!d) return;
+    d.classList.remove('apretado'); if (!telefono()) return;
+    const filas = new Set([...d.children].filter(c => c.offsetParent).map(c => c.offsetTop)).size;
+    if (filas > 2) d.classList.add('apretado');
+  }
+  return { cuadro(t) { vigilarSuperficie(); unoALaVez(); ajustarIdeas(); rotulos(t); if (++cuentaAv % 6 === 0) esquivarAvisos(); volar(); consejera(); seguirConsejera(); vigilarMomentos(); pasoMomento(); } };
 }

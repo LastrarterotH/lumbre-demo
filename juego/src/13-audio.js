@@ -3,6 +3,22 @@
    El sonido: bus de efectos, tonos, ruidos, ambientes y el frotar de las varas.
    ============================================================ */
 let AC = null, sfxBus = null;
+/* EL AMBIENTE TIENE SU PROPIO CANAL (2026-11-16, regla de Luis: al cruzar de época quedan solo los sonidos de la época
+   nueva). Todo lo que ambientes() programa sale por ambBus; al cambiar S.era el canal viejo se funde en 0,3 s y se
+   desconecta, con sus campanas a medio sonar, y la época nueva estrena uno. El lecho del río y los efectos van directo a
+   sfxBus, como siempre. */
+let ambBus = null, ambEra = null, enAmb = false;
+function salida() {
+  if (!enAmb) return sfxBus;
+  if (!ambBus) { ambBus = AC.createGain(); ambBus.gain.value = 1; ambBus.connect(sfxBus); }
+  return ambBus;
+}
+function cortarAmbiente() {
+  if (!ambBus || !AC) return;
+  const b = ambBus; ambBus = null;
+  b.gain.setValueAtTime(b.gain.value, AC.currentTime); b.gain.linearRampToValueAtTime(0, AC.currentTime + 0.3);
+  setTimeout(() => { try { b.disconnect(); } catch (e) { } }, 500);
+}
 function audio() {
   if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
   if (!sfxBus) {
@@ -47,7 +63,7 @@ function tono(freq, dur, tipo, vol, cuando = 0) {
   ga.gain.setValueAtTime(0.0001, ac.currentTime + cuando);
   ga.gain.exponentialRampToValueAtTime(vol, ac.currentTime + cuando + 0.006);   // ATAQUE suave: sin el clic del arranque brusco
   ga.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + cuando + dur);
-  o.connect(ga); ga.connect(sfxBus);
+  o.connect(ga); ga.connect(salida());
   o.start(ac.currentTime + cuando); o.stop(ac.currentTime + cuando + dur + 0.05);
 }
 const sfx = {
@@ -100,14 +116,18 @@ const sfx = {
   herencia() { tono(659, .12, 'triangle', .05); tono(659, .12, 'triangle', .05, .14); ruido(.06, .03, .3, 2200); tono(523, .18, 'triangle', .05, .34); tono(784, .5, 'sine', .045, .5); }, // los dos platos de la balanza, la moneda y el reparto que cuadra
   nace()     { tono(880, .18, 'sine', .03); tono(1047, .25, 'sine', .028, .16); ruido(.08, .01, .02, 3000); },   // un llanto chiquito y la casa que se alegra
   promesa()  { tono(220, .2, 'triangle', .05); tono(330, .2, 'triangle', .045, .16); tono(440, .45, 'sine', .04, .32); ruido(.12, .02, .32, 900, .2); },   // la promesa: tres pasos del tambor y la palabra dada
-  diligencia() { [0, .2, .4, .6].forEach(d => { ruido(.06, .02, d, 700); tono(160, .06, 'sine', .03, d); }); tono(880, .12, 'triangle', .02, .1); tono(988, .12, 'triangle', .02, .5); },   // los cascos de los caballos y la campanilla de la diligencia que sale
+  siembra() { ruido(.18, .02, 0, 400, .05); tono(392, .12, 'sine', .02, .12); tono(523, .14, 'sine', .016, .22); },   // SANTINIKETAN: la tierra que se abre y se cierra sobre la semilla
+  silbato(via) { if (via === 'vapor') { tono(196, .9, 'sawtooth', .012); tono(247, .9, 'sine', .02); ruido(.6, .008, .05, 500, .4); } else { tono(740, .35, 'sine', .022); tono(880, .35, 'sine', .018, .02); ruido(.25, .01, 0, 1400, .2); [0.45, .62, .79].forEach(d => ruido(.05, .012, d, 600)); } },   // LA EXPOSICIÓN: la sirena grave del vapor o el silbato del tren, cuando sale el normalista
   componer() { for (let i = 0; i < 6; i++) tono(2400 + (i % 3) * 300, .025, 'square', .012, i * .09); ruido(.05, .02, .58, 2600); },   // las letras de metal que caen una a una en el componedor
   prensa()   { ruido(.18, .05, 0, 500, .05); tono(98, .22, 'sine', .05, .02); ruido(.12, .03, .26, 1800); },   // el tornillo de la prensa que baja, el golpe y el pliego que se despega
   campanaPa() { [[1, .9, .05], [2, .7, .04], [2.4, .9, .03], [3, .6, .02], [4, .5, .014]].forEach(([m, d, v]) => tono(196 * m, d * 2.4, 'sine', v)); tono(98, 2.8, 'sine', .03); },   // la campana de la abadía: la nota, su octava, la tercera menor que tienen las campanas y el zumbido grave que queda
   disputa()  { tono(330, .18, 'triangle', .04); tono(311, .18, 'triangle', .04, .22); tono(330, .18, 'triangle', .04, .44); tono(294, .18, 'triangle', .04, .66); [262, 330, 392].forEach(f => tono(f, .8, 'sine', .03, .92)); },   // sic, non, sic, non… y el maestro determina: el acorde que cierra
   sello()    { ruido(.08, .05, 0, 300); tono(110, .25, 'sine', .07); tono(523, .5, 'sine', .035, .2); tono(784, .9, 'sine', .03, .34); },   // el sello de cera de la universidad, golpe grave y la licencia que suena
   canto()    { [0, .32, .64, .96, 1.2].forEach((d, i) => { tono(i % 2 ? 98 : 82, .28, 'sine', .07, d); ruido(.06, .03, d, 180); }); [0, .64].forEach(d => { tono(392, .16, 'triangle', .03, d + .16); tono(330, .16, 'triangle', .03, d + .4); }); },   // el huéhuetl (grave) y el teponaztli (las dos lengüetas de madera)
-  examen()   { [0, .5, 1].forEach((d, i) => { tono(73, .4, 'sine', .07 - i * .015, d); ruido(.07, .03, d, 160); }); tono(147, 2.2, 'sine', .045, 1.4); tono(220, 1.6, 'sine', .022, 1.42); tono(311, 1.1, 'sine', .01, 1.44); }   // KAIFENG: los tres golpes del tambor que abren el recinto del examen, y el gong de bronce
+  examen()   { [0, .5, 1].forEach((d, i) => { tono(73, .4, 'sine', .07 - i * .015, d); ruido(.07, .03, d, 160); }); tono(147, 2.2, 'sine', .045, 1.4); tono(220, 1.6, 'sine', .022, 1.42); tono(311, 1.1, 'sine', .01, 1.44); },   // KAIFENG: los tres golpes del tambor que abren el recinto del examen, y el gong de bronce,
+  pincel()   { ruido(.22, .03, 0, 2400, .3); ruido(.16, .022, .2, 2900, .3); tono(1046, .08, 'sine', .012, .38); },   // FLORENCIA: dos pasadas de pincel sobre la tabla y un toque
+  retablo()  { [523, 659, 784, 1046].forEach((f, i) => tono(f, .9 - i * .1, 'sine', .05 - i * .008, i * .12)); ruido(.6, .012, .5, 900, .4); },   // el retablo entregado: un acorde que sube y el murmullo de los que lo miran
+  taller()   { [0, .28, .56].forEach(d => { ruido(.05, .05, d, 700); tono(196, .12, 'square', .02, d); }); tono(784, 1.4, 'sine', .04, .9); tono(1175, 1.1, 'sine', .02, .92); }   // abre un taller: tres martillazos en el banco y la campanilla de la puerta
 };
 function sonidoFicha(k) { // tocar un elemento del mundo da voz al elemento: la oveja bala, el tambor suena, lo demás un toque suave
   if (/^(coveja|oveja)\d/.test(k)) sfx.oveja();
@@ -149,7 +169,7 @@ function ruido(dur, vol, cuando = 0, corte = 1200, ataque = 0) { // soplo filtra
   const src = ac.createBufferSource(); src.buffer = buf;
   const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = corte;
   const ga = ac.createGain(); ga.gain.value = vol;
-  src.connect(f); f.connect(ga); ga.connect(sfxBus);
+  src.connect(f); f.connect(ga); ga.connect(salida());
   src.start(ac.currentTime + cuando);
 }
 // sonido diegético: cada aparato dominado se deja oír de vez en cuando
@@ -185,12 +205,17 @@ function lechoRio(nivel) {
   /* v3 del Nilo (2026-08-31, cuarta tanda): iba a 620 Hz y gain .075 y el usuario seguía oyendo
      «el mismo ruido de olas»: un lecho grave y fuerte ES oleaje, lo respire como lo respire. El del
      Nilo queda alto y quedo, agua lejana de verdad; el de Sumer no se toca (pasó su A/B). */
-  lecho.f.frequency.setTargetAtTime(S.era === 3 ? 980 : S.era === 4 ? 1150 : S.era === 5 ? 520 : S.era === 6 ? 760 : S.era === 7 ? 600 : S.era === 8 ? 680 : S.era === 9 ? 620 : S.era === 10 ? 820 : S.era === 14 ? 700 : S.era === 15 ? 740 : S.era === 21 ? 1050 : 900, ac.currentTime, 1.5); // Bagdad: el Tigris, ancho y lento // Alejandría: el mar del puerto, que sí es oleaje // el Ilisos, chico y agudo
+  lecho.f.frequency.setTargetAtTime(S.era === 3 ? 980 : S.era === 4 ? 1150 : S.era === 5 ? 520 : S.era === 6 ? 760 : S.era === 7 ? 600 : S.era === 8 ? 680 : S.era === 9 ? 620 : S.era === 10 ? 820 : S.era === 20 ? 620 : S.era === 19 ? 700 : S.era === 13 ? 900 : S.era === 12 ? 640 : S.era === 11 ? (estacion().i === 1 ? 1400 : 760) : S.era === 14 ? 700 : S.era === 15 ? 740 : S.era === 16 ? 820 : S.era === 17 ? 620 : S.era === 18 ? 560 : S.era === 21 ? 1050 : 900, ac.currentTime, 1.5);   // YVERDON: el lago, como el IJ de Ámsterdam // Bagdad: el Tigris, ancho y lento // Alejandría: el mar del puerto, que sí es oleaje // el Ilisos, chico y agudo
   lecho.g.gain.setTargetAtTime(nivel, ac.currentTime, 1.4);
 }
 function ambientes(t) {
+  if (ambEra !== S.era) { if (ambEra !== null) cortarAmbiente(); ambEra = S.era; }
+  enAmb = true;
+  try { ambientesDeLaEpoca(t); } finally { enAmb = false; }
+}
+function ambientesDeLaEpoca(t) {
   // el lecho manda antes que nada: es el único sonido que no espera turno
-  lechoRio(S.mute ? 0 : (S.era === 3 ? 0.028 : S.era === 2 ? 0.05 : S.era === 4 ? 0.03 : S.era === 5 ? 0.045 : S.era === 6 ? 0.034 : S.era === 7 ? 0.04 : S.era === 8 ? 0.032 : S.era === 9 ? (estacion().i === 3 ? 0.008 : 0.028) : S.era === 10 ? (estacion().i === 1 ? 0.012 : estacion().i === 3 ? 0.04 : 0.024) : S.era === 14 ? (estacion().i === 3 ? 0.036 : 0.022) : S.era === 15 ? (estacion().i === 1 ? 0.034 : estacion().i === 3 ? 0.014 : 0.024) : S.era === 21 ? 0.01 : 0));   // EL FUTURO: la laguna de la Época 1, quieta   // KAIFENG: el Bian, crecido con las lluvias del verano y bajo en el invierno
+  lechoRio(S.mute ? 0 : (S.era === 3 ? 0.028 : S.era === 2 ? 0.05 : S.era === 4 ? 0.03 : S.era === 5 ? 0.045 : S.era === 6 ? 0.034 : S.era === 7 ? 0.04 : S.era === 8 ? 0.032 : S.era === 9 ? (estacion().i === 3 ? 0.008 : 0.028) : S.era === 20 ? 0.02 : S.era === 19 ? 0.014 : S.era === 13 ? (estacion().i === 2 ? 0.02 : 0.008) : S.era === 12 ? 0.026 : S.era === 11 ? (estacion().i === 1 ? 0.03 : 0.012) : S.era === 10 ? (estacion().i === 1 ? 0.018 : estacion().i === 2 ? 0.03 : 0.024) : S.era === 14 ? (estacion().i === 3 ? 0.036 : 0.022) : S.era === 15 ? (estacion().i === 1 ? 0.034 : estacion().i === 3 ? 0.014 : 0.024) : S.era === 16 ? (estacion().i === 2 ? 0.032 : estacion().i === 1 ? 0.012 : 0.022) : S.era === 18 ? 0.042 : S.era === 17 ? (estacion().i === 3 ? 0.014 : 0.026) : S.era === 21 ? 0.01 : 0));   // YVERDON: el lago contra la orilla, más quieto en invierno   // EL FUTURO: la laguna de la Época 1, quieta   // KAIFENG: el Bian, crecido con las lluvias del verano y bajo en el invierno
   if (S.mute) return;
   if (S.tecs[2].fase === 'meseta' && t > amb.gramofono) {
     amb.gramofono = t + 22 + Math.random() * 10;
@@ -365,6 +390,44 @@ function ambientes(t) {
     if (t > (amb.niebla || 15)) { amb.niebla = t + 14 + Math.random() * 10; ruido(2.6, est === 3 ? .009 : .006, 0, 320, 1.4); }   // el viento en la niebla del borde
     if (l < 0.35 && t > (amb.brasa || 3)) { amb.brasa = t + 2 + Math.random() * 3; ruido(.06, .012, 0, 2200, .02); }   // el fuego del círculo de piedras
   }
+  /* EL PAISAJE SONORO DE YVERDON (era17-plan): el lago como lecho, la campana del templo que da las horas, las gaviotas y los
+     patos del lago de día, los vencejos del verano sobre los techos y las ranas de las noches tibias en los juncos. Sin
+     música, y sin sonidos nuevos: cada uno es el de otra época que ya sonaba así (la campana de Giotto, las gaviotas de
+     Alejandría, los patos y las ranas de Tenochtitlan, los vencejos de Florencia) */
+  /* EL PAISAJE SONORO DE NEW LANARK (era18-plan): el Clyde y la cascada como lecho (en lechoRio: más grave y más fuerte que el
+     lago de Yverdon), la campana de la fábrica cada mañana (sfx.campana, en 14-reglas), el traqueteo de las máquinas mientras
+     dura el turno, las cornejas de día, el viento del invierno y la lechuza de noche. Sin música, y sin sonidos nuevos: cada
+     uno es el de otra época que ya sonaba así (el golpe de las prensas de Ámsterdam, las cornejas y el viento de París, la
+     lechuza de Egipto) */
+  if (S.era === 18) {
+    const l = luzDia(), inv = estacion().i === 3;
+    if (turnoNl() && t > (amb.molino || 4)) { amb.molino = t + 3 + Math.random() * 3; ruido(.1, .012, 0, 600, .03); }   // el traqueteo de las máquinas del molino
+    if (l >= 0.5 && t > (amb.corneja || 10)) { amb.corneja = t + 10 + Math.random() * 12; for (let i = 0; i < 2; i++) { ruido(.12, .012, i * .28, 900, .08); tono(520, .1, 'sawtooth', .004, i * .28); } }   // las cornejas de la ladera
+    if (inv && t > (amb.viento || 8)) { amb.viento = t + 9 + Math.random() * 6; ruido(2.2, .01, 0, 400, 1.2); }   // el viento del invierno
+    if (l < 0.35 && t > (amb.lechuza || 40)) { amb.lechuza = t + 34 + Math.random() * 26; tono(330, .28, 'sine', .075); tono(262, .42, 'sine', .07, .3); }   // la lechuza del bosque del desfiladero
+  }
+  if (S.era === 17) {
+    const l = luzDia(), est = estacion().i;
+    if (t > (amb.templo || 20)) { amb.templo = t + 36 + Math.random() * 14; [0, 1.6, 3.2].forEach(d => { tono(147, 2.2, 'sine', .03, d); tono(294, 1.6, 'sine', .014, d); tono(349, 1.2, 'sine', .008, d); }); }   // la campana del templo, las horas
+    if (l >= 0.4 && t > (amb.gaviota || 9)) { amb.gaviota = t + 11 + Math.random() * 10; const n = 2 + (Math.random() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) [1520, 1380, 1210].forEach((f, i) => tono(f + Math.random() * 40, .07, 'triangle', .018, k * .32 + i * .06)); }   // las gaviotas del lago
+    if (l >= 0.5 && t > (amb.pato || 12)) { amb.pato = t + 14 + Math.random() * 10; [700, 640].forEach((f, i) => tono(f, .07, 'square', .006, i * .12)); }   // los patos de los juncos
+    if (l >= 0.5 && est === 1 && t > (amb.vencejo || 9)) { amb.vencejo = t + 10 + Math.random() * 8; [3200, 3500, 3300, 3600].forEach((f, i) => tono(f, .06, 'sine', .005, i * .07)); }   // los vencejos del verano sobre los techos
+    if (l < 0.35 && (est === 0 || est === 1) && t > (amb.rana || 6)) { amb.rana = t + 3 + Math.random() * 4; for (let i = 0; i < 2; i++) tono(260 + Math.random() * 40, .06, 'square', .006, i * .14); }   // las ranas de las noches tibias
+  }
+  /* EL PAISAJE SONORO DE FLORENCIA (era16-plan): el Arno como lecho (bajo en verano, crecido con las lluvias del otoño), la
+     campana grande del campanile de Giotto que da las horas, el mortero del taller donde se muelen los colores y el martillo
+     del orfebre, los vencejos del verano sobre los tejados, el Ave María de las campanas al atardecer y, en la primavera, los
+     cohetes del carro que estalla frente al Duomo. Sin música: solo el mundo (los cantos de Carnaval de Lorenzo se nombran,
+     no suenan). */
+  if (S.era === 16) {
+    const l = luzDia(), est = estacion().i;
+    if (t > (amb.giotto || 20)) { amb.giotto = t + 36 + Math.random() * 14; [0, 1.6, 3.2].forEach(d => { tono(147, 2.2, 'sine', .03, d); tono(294, 1.6, 'sine', .014, d); tono(349, 1.2, 'sine', .008, d); }); }   // la campana grande del campanile, las horas
+    if (l >= 0.4 && S.tecs[94] && S.tecs[94].fase !== 'sin' && t > (amb.mortero || 9)) { amb.mortero = t + 9 + Math.random() * 7; for (let i = 0; i < 4; i++) { ruido(.07, .014, i * .34, 520); tono(220 + Math.random() * 20, .05, 'triangle', .006, i * .34); } }   // el mortero de los colores en la bottega
+    if (l >= 0.5 && t > (amb.orafo || 14)) { amb.orafo = t + 15 + Math.random() * 12; for (let i = 0; i < 3; i++) tono(2400 + Math.random() * 200, .05, 'square', .004, i * .22); }   // el martillito del orfebre
+    if (l >= 0.5 && est === 1 && t > (amb.vencejo || 9)) { amb.vencejo = t + 10 + Math.random() * 8; [3200, 3500, 3300, 3600].forEach((f, i) => tono(f, .06, 'sine', .005, i * .07)); }   // los vencejos del verano sobre los tejados
+    if (l > 0.3 && l < 0.45 && t > (amb.avemaria || 60)) { amb.avemaria = t + 70 + Math.random() * 30; [0, .9, 1.8].forEach((d, i) => tono([392, 330, 294][i], 1.8, 'sine', .016, d)); }   // el Ave María al atardecer
+    if (l >= 0.5 && est === 0 && t > (amb.carro || 45)) { amb.carro = t + 60 + Math.random() * 40; for (let i = 0; i < 7; i++) ruido(.08, .03, i * .16 + Math.random() * .05, 1800, .02); }   // los cohetes del carro que estalla, lejos
+  }
   if (S.era === 15) {
     const l = luzDia(), est = estacion().i;
     if (t > (amb.campanilla || 8)) { amb.campanilla = t + 9 + Math.random() * 9; [2093, 2349].forEach((f, i) => tono(f + Math.random() * 30, .9, 'sine', .005, i * .35)); }   // las campanillas de los aleros de la pagoda
@@ -373,15 +436,83 @@ function ambientes(t) {
     if (l >= 0.5 && est === 1 && t > (amb.tambor || 16)) { amb.tambor = t + 20 + Math.random() * 12; for (let i = 0; i < 6; i++) tono(78, .16, 'sine', .02, i * .32); }   // los tambores de las barcas del dragón, lejos
     if (l < 0.3 && t > (amb.vigilia || 40)) { amb.vigilia = t + 50 + Math.random() * 30; for (let i = 0; i < 3; i++) { tono(1250, .12, 'square', .004, i * .5); ruido(.05, .008, i * .5, 2400, .03); } }   // la tablilla de hierro de la quinta vigilia
   }
-  /* EL PAISAJE SONORO DE SANTIAGO (era10-plan): el Mapocho como lecho (bajo en verano, crecido en invierno), las campanas de
-     la catedral, los zorzales de día, el coro de los niños que recitan en la escuela de monitores y, en primavera, la
-     guitarra lejana de las fondas. */
-  if (S.era === 10) {
+  /* EL PAISAJE SONORO DE LA EXPOSICIÓN DE PARÍS (era10-plan): el Sena como lecho (en lechoRio), el murmullo de la gente de la
+     Exposición de día, la sirena de un vapor en el río, el martilleo de los remaches mientras la torre crece, las campanas de
+     Notre-Dame a lo lejos, río arriba (la de la época medieval), el coro de la Escuela Normal, los mirlos de la primavera, el
+     viento del invierno y, de noche, los cascos de un coche de caballos. Sin música. Todo sale por ambBus (ambientes): al
+     cruzar, se corta */
+  /* EL PAISAJE SONORO DE SANTINIKETAN (era11-santiniketan-plan): el estanque como lecho (en lechoRio; con las lluvias, el
+     monzón sobre las hojas), la campana de la escuela que llama a clase, el coro de los niños bajo los árboles, el cuclillo
+     koel de la primavera y del calor, las ranas de las lluvias, los cascabeles del carro de bueyes en el camino de Bolpur, el
+     telar del taller y, de noche en el frío, la ektara lejana de la feria. Sin música de fondo. Todo sale por ambBus */
+  /* EL PAISAJE SONORO DE CONWY (era12-plan): el estuario como lecho (en lechoRio), el tren que sale del puente tubular con su
+     silbato y su traqueteo, el viento del estuario, las gaviotas, la voz de la radio de la escuela (un murmullo, nunca música),
+     la campana de la escuela y las campanas de la capilla, que CALLAN desde junio de 1940 (vuelven en noviembre de 1942). Sin
+     música de ningún tipo. De noche, el oscurecimiento: solo el viento. Todo sale por ambBus */
+  /* EL PAISAJE SONORO DE ANGICOS (era13-plan): el açude como lecho (en lechoRio; con las lluvias, más agua), los grillos de la
+     caatinga al anochecer, el zumbido del proyector en los círculos de noche, la voz del coordinador (un murmullo), el camión del
+     camino de Natal, la campana de la Matriz y, en la feria del sábado, el cordel leído en voz alta (sin canto). Sin música */
+  /* EL PAISAJE SONORO DE MONTEVIDEO (era20-plan): el río como lecho (en lechoRio), el viento de la rambla, las gaviotas, el aviso del
+     mensaje que llega, el módem del cibercafé y, desde el cierre de 2020, la voz de la maestra en una videollamada y el silencio de la escuela. Sin música */
+  if (S.era === 20) {
+    const l = luzDia(), est = estacion().i, cerrada = cierreMvd() && !(S.tecs[140] && S.tecs[140].fase === 'meseta');
+    if (t > (amb.vientoMvd || 6)) { amb.vientoMvd = t + 9 + Math.random() * 6; ruido(3.4, est === 2 ? .009 : .005, 0, 700, 2.0); }   // el viento de la rambla (más fuerte con el viento del sur)
+    if (l >= 0.5 && t > (amb.gaviotaMvd || 10)) { amb.gaviotaMvd = t + 12 + Math.random() * 10; [1100, 940, 1020].forEach((f, i) => tono(f, .11, 'triangle', .006, i * .14)); }   // las gaviotas
+    if (redMvdAbierta() && t > (amb.mensajeMvd || 15)) { amb.mensajeMvd = t + (cerrada ? 9 : 18) + Math.random() * 8; tono(1320, .07, 'sine', .006); tono(1760, .09, 'sine', .005, .09); }   // el aviso del mensaje que llega (en 2020, más seguido)
+    if (webMvd() && !cierreMvd() && t > (amb.modemMvd || 30)) { amb.modemMvd = t + 45 + Math.random() * 20; for (let i = 0; i < 6; i++) tono(1200 + (i % 2) * 900, .12, 'square', .0025, i * .13); ruido(.8, .003, .8, 2400, .4); }   // el módem del cibercafé
+    if (cerrada && l >= 0.4 && t > (amb.videoMvd || 20)) { amb.videoMvd = t + 22 + Math.random() * 10; for (let i = 0; i < 7; i++) ruido(.17, .004, i * .21, 1000 + (i % 3) * 180, .05); }   // en 2020, la voz de la maestra en una videollamada, por el parlante chico de un celular
+    if (!cerrada && l >= 0.45 && t > (amb.recreoMvd || 40)) { amb.recreoMvd = t + 55 + Math.random() * 20; ruido(1.6, .004, 0, 1800, .8); }   // el recreo de la escuela; en 2020, el silencio
+  }
+  /* EL PAISAJE SONORO DEL MIT (era19-plan): el Charles como lecho (en lechoRio), el zumbido de los ventiladores de la sala, los
+     pitidos de las máquinas, la impresora de agujas, la disquetera, las gaviotas del río y el autobús de la escuela. Sin música */
+  if (S.era === 19) {
     const l = luzDia(), est = estacion().i;
-    if (t > (amb.catedral || 30)) { amb.catedral = t + 45 + Math.random() * 15; [392, 330, 392, 330].forEach((f, i) => tono(f, 1.2, 'sine', .012, i * .6)); }   // las campanas de la catedral
-    if (l >= 0.5 && t > (amb.zorzal || 10)) { amb.zorzal = t + 10 + Math.random() * 10; [1320, 1480, 1320, 1180].forEach((f, i) => tono(f, .09, 'sine', .008, i * .12)); }   // el zorzal
-    if (l >= 0.5 && lancasterAbierta() && t > (amb.coro || 14)) { amb.coro = t + 16 + Math.random() * 8; [262, 294, 330, 294].forEach((f, i) => tono(f, .22, 'triangle', .008, i * .25)); }   // los niños que recitan a coro
-    if (est === 0 && t > (amb.guitarra || 20)) { amb.guitarra = t + 22 + Math.random() * 10; [196, 247, 294, 247, 196].forEach((f, i) => tono(f, .3, 'triangle', .008, i * .18)); }   // la guitarra de las fondas
+    if (tortugaMitAbierta() && t > (amb.ventilador || 8)) { amb.ventilador = t + 10 + Math.random() * 4; tono(120, 3.2, 'sawtooth', .0022); ruido(3.2, .002, 0, 2400, 1.8); }   // el zumbido de los ventiladores
+    if (tortugaMitAbierta() && t > (amb.pitido || 6)) { amb.pitido = t + 7 + Math.random() * 6; tono(1760, .08, 'square', .004); }   // el pitido de una máquina
+    if (tortugaMitAbierta() && t > (amb.agujas || 18)) { amb.agujas = t + 22 + Math.random() * 12; for (let i = 0; i < 14; i++) ruido(.03, .006, i * .06, 3200, .01); }   // la impresora de agujas
+    if (tortugaPisoMit() && t > (amb.disquetera || 25)) { amb.disquetera = t + 30 + Math.random() * 15; for (let i = 0; i < 4; i++) { tono(220 + i * 40, .09, 'square', .003, i * .12); ruido(.06, .004, i * .12, 900, .02); } }   // la disquetera
+    if (l >= 0.5 && t > (amb.gaviotaMit || 12)) { amb.gaviotaMit = t + 14 + Math.random() * 10; [1050, 900].forEach((f, i) => tono(f, .12, 'triangle', .006, i * .16)); }   // las gaviotas del Charles
+    if (l >= 0.45 && est !== 1 && t > (amb.busMit || 40)) { amb.busMit = t + 60 + Math.random() * 20; ruido(2.6, .008, 0, 240, 1.4); }   // el autobús amarillo de la escuela
+  }
+  if (S.era === 13) {
+    const l = luzDia(), est = estacion().i;
+    if (l < 0.55 && t > (amb.grilloAn || 6)) { amb.grilloAn = t + 4 + Math.random() * 3; for (let i = 0; i < 5; i++) tono(4200 + Math.random() * 300, .03, 'square', .0025, i * .09); }   // los grillos de la caatinga
+    if (l < 0.45 && palabraAnAbierta() && t > (amb.proyector || 10)) { amb.proyector = t + 12 + Math.random() * 6; tono(118, 2.2, 'sawtooth', .0035); ruido(2.2, .003, 0, 1800, 1.4); }   // el zumbido del proyector en un círculo
+    if (l < 0.45 && palabraAnAbierta() && t > (amb.coordAn || 14)) { amb.coordAn = t + 16 + Math.random() * 8; for (let i = 0; i < 6; i++) ruido(.18, .005, i * .22, 900 + (i % 3) * 200, .05); }   // la voz del coordinador, lejos
+    if (l >= 0.4 && t > (amb.camionAn || 30)) { amb.camionAn = t + 45 + Math.random() * 20; ruido(3.0, .009, 0, 260, 1.6); }   // el camión del camino de Natal
+    if (l >= 0.45 && t > (amb.matrizAn || 50)) { amb.matrizAn = t + 75 + Math.random() * 25; [0, 1.4, 2.8].forEach(d => tono(174.6, 2, 'sine', .01, d)); }   // la campana de la Matriz
+    if (l >= 0.5 && t > (amb.cordel || 20)) { amb.cordel = t + 30 + Math.random() * 15; for (let i = 0; i < 9; i++) ruido(.14, .004, i * .2, 1100 + (i % 4) * 150, .04); }   // el cordel leído en voz alta en la feria
+  }
+  if (S.era === 12) {
+    const l = luzDia(), est = estacion().i;
+    if (l >= 0.4 && t > (amb.trenCw || 30)) { amb.trenCw = t + 48 + Math.random() * 20; tono(196, .9, 'sawtooth', .008); tono(247, .9, 'sine', .012); for (let i = 0; i < 10; i++) ruido(.06, .008, .9 + i * .28, 500, .02); }   // un tren lejos, por el puente tubular
+    if (t > (amb.vientoCw || 7)) { amb.vientoCw = t + 9 + Math.random() * 6; ruido(2.4, est === 3 ? .012 : .007, 0, 380, 1.2); }   // el viento del estuario
+    if (l >= 0.5 && t > (amb.gaviotaCw || 10)) { amb.gaviotaCw = t + 10 + Math.random() * 10; [1050, 900, 1120].forEach((f, i) => tono(f, .12, 'triangle', .007, i * .16)); }   // las gaviotas
+    if (l >= 0.5 && radioCwLista() && t > (amb.radioCw || 16)) { amb.radioCw = t + 22 + Math.random() * 10; for (let i = 0; i < 7; i++) ruido(.16, .005, i * .2, 1200 + (i % 3) * 300, .05); }   // la voz de la radio de la escuela, un murmullo
+    if (l >= 0.45 && t > (amb.campanaCw || 24)) { amb.campanaCw = t + 70 + Math.random() * 20; tono(988, .5, 'sine', .009); tono(988, .5, 'sine', .009, .6); }   // la campana de mano de la escuela
+    if (!campanasCallanCw() && l >= 0.45 && t > (amb.capillaCw || 50)) { amb.capillaCw = t + 80 + Math.random() * 30; [0, 1.6, 3.2].forEach(d => tono(146.8, 2.2, 'sine', .011, d)); }   // las campanas de la capilla (callan de junio de 1940 a noviembre de 1942)
+  }
+  if (S.era === 11) {
+    const l = luzDia(), est = estacion().i;
+    if (l >= 0.45 && siembraAbierta() && t > (amb.campanaSn || 20)) { amb.campanaSn = t + 60 + Math.random() * 20; [0, .9].forEach(d => { tono(880, .9, 'sine', .01, d); tono(1320, .6, 'sine', .004, d); }); }   // la campana colgada del poste
+    if (l >= 0.5 && t > (amb.coroSn || 12)) { amb.coroSn = t + 16 + Math.random() * 8; [262, 294, 330, 294, 262, 247].forEach((f, i) => tono(f, .24, 'triangle', .006, i * .26)); }   // los niños repiten a coro, bajo el chhatim
+    if (l >= 0.5 && (est === 0 || est === 5) && t > (amb.koel || 9)) { amb.koel = t + 10 + Math.random() * 8; [0, .5, 1.0].forEach((d, i) => { tono(660 + i * 90, .22, 'sine', .008, d); tono(990 + i * 90, .18, 'sine', .004, d + .1); }); }   // el koel, que sube
+    if (est === 1 && t > (amb.rana || 4)) { amb.rana = t + 3 + Math.random() * 3; for (let i = 0; i < 4; i++) tono(180 + Math.random() * 40, .06, 'square', .004, i * .12); }   // las ranas del monzón
+    if (est === 1 && t > (amb.monzon || 6)) { amb.monzon = t + 8 + Math.random() * 4; ruido(3.2, .012, 0, 2600, 1.6); }   // la lluvia sobre las hojas
+    if (l >= 0.4 && t > (amb.bueyes || 26)) { amb.bueyes = t + 36 + Math.random() * 20; for (let i = 0; i < 8; i++) tono(2400 + (i % 2) * 300, .04, 'triangle', .004, i * .18); }   // los cascabeles del carro de bueyes, en el camino de Bolpur
+    if (l >= 0.5 && tallerSnListo() && t > (amb.telar || 10)) { amb.telar = t + 9 + Math.random() * 6; for (let i = 0; i < 3; i++) ruido(.06, .01, i * .4, 500, .03); }   // el telar del galpón
+    if (l < 0.35 && est === RITU_FERIA_SN && t > (amb.ektara || 18)) { amb.ektara = t + 24 + Math.random() * 14; [196, 220, 196, 175, 196].forEach((f, i) => tono(f, .32, 'triangle', .006, i * .3)); }   // la ektara del baul, lejos, al borde de la feria
+  }
+  if (S.era === 10) {
+    const l = luzDia(), est = estacion().i, et = etapaTorreEx();
+    if (l >= 0.45 && t > (amb.gente || 6)) { amb.gente = t + 5 + Math.random() * 4; ruido(2.6, .006, 0, 900, 1.4); }   // el murmullo de la gente en el Campo de Marte
+    if (l >= 0.4 && t > (amb.sirena || 24)) { amb.sirena = t + 34 + Math.random() * 20; tono(185, 1.4, 'sawtooth', .006); tono(233, 1.4, 'sine', .01); }   // la sirena de un vapor en el Sena
+    if ((et === 1 || et === 2) && l >= 0.45 && t > (amb.remache || 5)) { amb.remache = t + 4 + Math.random() * 4; for (let i = 0; i < 4; i++) { ruido(.04, .014, i * .16, 2600, .02); tono(1180, .03, 'square', .003, i * .16); } }   // los remaches de la torre, mientras crece
+    if (t > (amb.notredame || 40)) { amb.notredame = t + 55 + Math.random() * 20; [0, 1.8, 3.6].forEach(d => { tono(130.8, 2.4, 'sine', .014, d); tono(261.6, 1.6, 'sine', .006, d); }); }   // las campanas de Notre-Dame, río arriba, a lo lejos
+    if (l >= 0.5 && normalExAbierta() && t > (amb.coro || 14)) { amb.coro = t + 18 + Math.random() * 8; [294, 330, 349, 330, 294].forEach((f, i) => tono(f, .2, 'triangle', .007, i * .22)); }   // la clase de la Escuela Normal, a coro
+    if (l >= 0.5 && est === 0 && t > (amb.mirlo || 10)) { amb.mirlo = t + 11 + Math.random() * 9; [1568, 1760, 1397, 1568].forEach((f, i) => tono(f, .1, 'sine', .007, i * .13)); }   // el mirlo de los castaños
+    if (est === 3 && t > (amb.viento || 8)) { amb.viento = t + 10 + Math.random() * 6; ruido(2.0, .009, 0, 420, 1.1); }   // el viento del invierno en el hierro
+    if (l < 0.35 && t > (amb.fiacre || 20)) { amb.fiacre = t + 26 + Math.random() * 18; for (let i = 0; i < 6; i++) ruido(.05, .01, i * .22 + (i % 2) * .06, 700); }   // los cascos de un coche de caballos, de noche
   }
   /* EL PAISAJE SONORO DE ÁMSTERDAM (era9-plan): el agua de los canales como lecho (en lechoRio; en invierno, helada, casi
      calla), el carillón de la torre que toca a cada cuarto, las gaviotas del IJ de día, el golpe de las prensas en el taller

@@ -17,8 +17,10 @@ function fuenteHtml(f) {
   const link = o => o.doi ? `<a href="https://doi.org/${o.doi}" target="_blank" rel="noopener">${o.cita}</a>`
     : o.url ? `<a href="${o.url}" target="_blank" rel="noopener">${o.cita}</a>` : o.cita;
   let h = `<div class="fuente">📚 ${link(f)} · <span class="rev">${f.rev || ''}</span>`;
-  if (f.extra) h += `<br><span class="rev">${f.extra.txt}:</span> ${link(f.extra)}`;
-  if (f.debate) h += `<div class="debate">⚖️ <b>Tesis discutida:</b> ${f.debate}` +
+  for (const e of [].concat(f.extra || [])) h += `<br><span class="rev">${e.txt}:</span> ${link(e)}`;   // una o varias fuentes secundarias
+  const punto = t => /[.!?»)]$/.test(t.trim()) ? t : t + '.';   // el ⚖️ cierra con su punto
+  if (f.matiz) h += `<div class="debate">⚖️ <b>Matiz:</b> ${punto(f.matiz)}</div>`;   // lo que solo matiza (no es una tesis en disputa)
+  if (f.debate) h += `<div class="debate">⚖️ <b>Tesis discutida:</b> ${punto(f.debate)}` +
     (f.contra ? ` <span class="rev">Contrapunto:</span> ${link(f.contra)}.` : '') + `</div>`;
   return h + `</div>`;
 }
@@ -166,6 +168,63 @@ const RASGOS_MAESTRO_RO = [ // alineados con LEX().nombres de Roma (Suetonio, So
   'Liberto: fue el primero en leer en clase a Virgilio y a los poetas nuevos, cuando todavía estaban vivos o recién muertos.',
   'Enseña a una docena de niños detrás de una cortina, antes del amanecer, por unos pocos ases que los padres le pagan en los idus.'
 ];
+const NOMBRES_NEWLANARK = ['James', 'Peggy', 'Archie', 'Jean', 'Duncan', 'Agnes', 'Hugh', 'Isabel', 'Tam', 'Janet', 'Robert', 'Christian', 'Willie', 'Mary', 'Sandy', 'Kirsty'];   // nombres escoceses de la época; ninguno es un personaje real
+const RASGOS_NEWLANARK = [
+  'Llegó de un hospicio de Glasgow con un atado de ropa y un número cosido en la camisa.',
+  'Sabe por el ruido qué rueda del molino anda floja, antes que el capataz.',
+  'Su familia bajó de las Highlands buscando trabajo: en casa se habla gaélico.',
+  'Marcha delante de todos cuando suena la flauta, y canta más fuerte que nadie.',
+  'Junta pelusa de algodón en los bolsillos y la deja en el alféizar para los pájaros.',
+  'Aprendió las letras en la escuela de noche, y le lee las cartas a su madre.',
+  'Mira la cascada del Clyde desde el puente cada vez que puede escaparse.',
+  'Cuida a sus hermanos chicos en la hilera mientras sus padres están en el turno.'
+];
+const RASGOS_MAESTRO_NL = [ // alineados con LEX().nombres de New Lanark
+  'Conoce cada máquina del molino y les enseña el oficio a los que entran: dónde poner las manos y dónde no.',
+  'Lleva la cuenta de los tacos de colores de su sala: mira el trabajo de cada uno y da vuelta el taco, sin gritar.',
+  'Era tejedor y no sabía mucho de escuelas, pero tenía paciencia: Owen lo eligió para los más chicos. Toca la flauta, y los niños marchan detrás.',
+  'Trabaja de día en el telar y enseña de noche, en el Institute, a los que salen del molino.',
+  'Un muchacho que aprendió en la misma escuela y ahora enseña a un grupo de los menores.',
+  'Lo manda el gobierno desde la Ley de Fábricas de 1833: revisa las edades, las horas de trabajo y que los menores vayan a la escuela.'
+];
+const NOMBRES_YVERDON = ['Hans', 'Marie', 'Louis', 'Anna', 'José', 'Louise', 'Jakob', 'Elisabeth', 'Henri', 'Julie', 'Konrad', 'Henriette', 'Auguste', 'Verena', 'Manuel', 'Sophie', 'Ulrich', 'Frédéric'];
+const RASGOS_YVERDON = [
+  'Llegó de Zúrich en la diligencia: habla alemán, y el francés lo aprende en el patio.',
+  'Junta piedras lisas en la orilla y las ordena por tamaño en el alféizar de la sala.',
+  'Cuenta hasta cien con las rayas de las tablas, antes de saber las cifras.',
+  'Dibuja de memoria el valle que modelaron en arcilla, con el río y las lomas.',
+  'Le escribe a su madre en francés, y el maestro le corrige la carta sin tachar.',
+  'Se escapa a la torre a mirar el Jura cuando debería estar en la sala.',
+  'Trae en el bolsillo un caracol vacío que no quiere soltar.',
+  'Llegó de España sin saber alemán ni francés: lo primero que aprendió fue el nombre de las cosas.'
+];
+const NOMBRES_FLORENCIA = ['Lorenzo', 'Ginevra', 'Piero', 'Caterina', 'Giovanni', 'Alessandra', 'Luca', 'Nannina', 'Andrea', 'Lucrezia', 'Bartolomeo', 'Margherita', 'Michele', 'Selvaggia', 'Stefano', 'Lisa', 'Paolo', 'Costanza'];
+const RASGOS_FLORENCIA = [
+  'Muele el azul de ultramar en la losa de pórfido, despacio, para que no pierda el color.',
+  'Aprende el ábaco para ser mercader como su padre: la regla de tres, el cambio de monedas, el interés.',
+  'Copia en su tablita los dibujos del maestro, con punta de plata, una y otra vez.',
+  'Lee en voz alta, en la escuela de la parroquia, el salterio y el Donato.',
+  'Sabe leer y escribir, como su madre, que lleva las cuentas de la casa; al ábaco no la mandaron.',
+  'Prepara las tablas con yeso: capa sobre capa, cada una más fina, y después las raspa.',
+  'Se escapa a mirar cómo suben la bola de cobre a la linterna del Duomo.',
+  'Hace los mandados de la botica: va con la lista de los colores y vuelve con el cambio contado.'
+];
+const RASGOS_MAESTRO_YV = [ // alineados con LEX().nombres de Yverdon (Tröhler, 2013; HLS)
+  'Llegó con Pestalozzi desde Burgdorf: escribe los libros del método para los más chicos, y en 1806 abre con Hopf el instituto de niñas. En 1816 se irá, con quince maestros.',
+  'Pastor y filósofo, llegó en 1803: es el teórico del instituto, el que escribe y defiende lo que el método quiere decir. Discute con Schmid.',
+  'Llegó al instituto de niño, como alumno, y se volvió el maestro de matemáticas: arma los ejercicios de número y forma.',
+  'Enseñó con Pestalozzi en Burgdorf y en Yverdon; en 1810 se va a San Petersburgo.',
+  'Llegó al instituto siendo un niño pobre, en 1800, y se quedó como secretario de Pestalozzi y maestro: enseña dibujo y gimnasia.',
+  'Vino de lejos a aprender el método: mira las lecciones desde el fondo de la sala, y en un tiempo volverá a su país a enseñarlo.'
+];
+const RASGOS_MAESTRO_FL = [ // alineados con LEX().nombres de Florencia (Baxandall, Painting and Experience; Vasari, Le vite)
+  'Orfebre, escultor y pintor: en su taller se hacía de todo, de un estandarte para un torneo a la bola de cobre de la linterna del Duomo. Leonardo entró a su bottega de muchacho.',
+  'Tenía un taller grande, con sus hermanos y su cuñado, y pintaba capillas enteras al fresco. En 1488 tomó de aprendiz a un muchacho de trece años, Miguel Ángel: por tres años, y con salario.',
+  'Fraile carmelita, se escapó del convento con Lucrezia Buti, una monja. Le enseñó a pintar a Sandro Botticelli, y su hijo Filippino aprendió después en el taller de Botticelli.',
+  'Llevó por años un libro de recuerdos, las Ricordanze: cada encargo, cada pago y cada aprendiz que entraba a su taller, con lo que le pagaba.',
+  'Orfebre y pintor, con su hermano Piero. En 1469 la Mercanzía les encargó las siete Virtudes para su tribunal; una, la Fortaleza, la pintó un joven Sandro Botticelli.',
+  'Pinta arcones de boda y Vírgenes para las casas: lo que se vende en el mercado. No firma, y Vasari no lo nombra.'
+];
 const NOMBRES_CHINA = ['Zhang Wen', 'Li Shou', 'Wang Yu', 'Chen Heng', 'Liu Zheng', 'Zhao Ming', 'Sun Jie', 'Zhou Li', 'Wu Yan', 'Huang Ting', 'Lin Fu', 'Xu Ao', 'He Qing', 'Gao Shen', 'Lü Fang', 'Fan Chun', 'Su Mo', 'Cai Xun'];
 const RASGOS_CHINA = [
   'Muele la tinta antes del amanecer y copia los clásicos a la luz de una lámpara de aceite.',
@@ -203,24 +262,120 @@ const RASGOS_MAESTRO_CH = [ // alineados con LEX().nombres de Kaifeng (de Bary y
   'Dos alumnos llegaron a su casa y lo encontraron dormitando; esperaron de pie en la puerta, sin despertarlo, y cuando abrió los ojos la nieve tenía un pie de alto.',
   'Reprobó el examen tres veces y ahora enseña en una aldea: los niños aprenden a leer con el Texto de los mil caracteres y los Cien apellidos, y él prepara para el examen al hijo del terrateniente.'
 ];
-const NOMBRES_SANTIAGO = ['Juan', 'Rosa', 'José', 'Carmen', 'Manuel', 'Mercedes', 'Pedro', 'Tránsito', 'Francisco', 'Rosario', 'Luis', 'Dolores', 'Antonio', 'Javiera', 'Ramón', 'Isidora', 'Diego', 'Ignacia', 'Tomás', 'Amelia'];
-const RASGOS_SANTIAGO = [
-  'Es monitor de su grupo a los diez años: se sabe el cartel de memoria y lo canta antes que nadie.',
-  'Escribe con el dedo en la caja de arena y borra con la mano, como manda el maestro.',
-  'Su papá vende leña en la Chimba y la manda a la escuela aunque la necesita en el carretón.',
-  'Va a la escuela de niñas de la parroquia y quiere ser preceptora, como su tía.',
-  'Se escapa a mirar a los arrieros que bajan de la cordillera con sus mulas.',
-  'Aprendió a leer con el silabario y le lee el diario a su abuela, que no sabe.',
-  'Juega a la chueca en la Alameda los domingos, y a la escuela llega con barro.',
-  'Su hermano mayor egresó de la Escuela Normal y se fue a Copiapó: le escribe cartas.'
+/* el rol del docente concuerda con su nombre: «una maestra…» es maestra, «una inspectora…» es inspectora (antes decía «maestro») */
+function rolDocente(L, nombre) { const d = L.docente.toLowerCase(), m = /^una (\S+)/.exec(nombre || ''); if (!m) return d; return /^(maestra|inspectora|profesora|preceptora|guía)$/.test(m[1]) ? m[1] : d.replace(/o$/, 'a'); }
+const NOMBRES_EXPO = ['Louise', 'Jules', 'Marie', 'Émile', 'Jeanne', 'Paul', 'Berthe', 'Lucien', 'Marthe', 'André', 'Suzanne', 'Julien', 'Hortense', 'Gaston', 'Madeleine', 'Henri'];   // nombres franceses de la época; ninguno es un personaje real (André y Julien, como los dos hermanos de Le Tour de la France)
+const RASGOS_EXPO = [
+  'Subió a la primera plataforma de la torre con su padre y desde arriba buscó el techo de su escuela.',
+  'Lleva su cuaderno de caligrafía bajo el brazo: lo eligieron para la vitrina del Palacio.',
+  'En su casa se habla bretón; en la escuela, solo francés.',
+  'Se sabe de memoria las ciudades de Le Tour de la France, en el orden en que pasan los dos hermanos.',
+  'Su hermana menor ya no espera en la calle: va a la escuela maternal de al lado.',
+  'Recorre los pabellones de los países y junta las etiquetas de cada uno.',
+  'Quiere ser maestra, como la que llegó de la Escuela Normal el año pasado.',
+  'Contó los escalones de la torre hasta que se cansó, y después siguió contando en el cuaderno.'
 ];
-const RASGOS_MAESTRO_SA = [ // alineados con LEX().nombres de Santiago
-  'Rector de la Universidad de Chile, autor de la Gramática de la lengua castellana destinada al uso de los americanos y del Código Civil. Discutió con Sarmiento sobre cómo se debe escribir.',
-  'Fundó un colegio de niñas en 1864 y pidió que las mujeres pudieran dar exámenes para la universidad: lo consiguió en 1877.',
-  'Ministro de Instrucción de joven, presidente después: le dio a Sarmiento la Escuela Normal y firmó la ley de 1860.',
-  'Dirigió un colegio de niñas y, con Tarragó, logró que las mujeres entraran a la universidad (el decreto Amunátegui, 1877).',
-  'Escribió, con su hermano, el informe que pidió más escuelas para el pueblo (De la instrucción primaria en Chile, 1856).',
-  'Enseña a doscientos niños en un solo salón, con sus monitores y sus semicírculos: el método de Lancaster.'
+const NOMBRES_MVD = ['Valentina', 'Mateo', 'Sofía', 'Santiago', 'Martina', 'Joaquín', 'Lucía', 'Thiago', 'Camila', 'Bruno', 'Agustina', 'Facundo'];
+const RASGOS_MVD = [
+  'Tiene su XO desde primero y le pegó una calcomanía de Peñarol.',
+  'Comparte el celular con dos hermanos: le toca de noche.',
+  'Se sienta en la vereda de la escuela a buscar la señal.',
+  'Rehízo el proyecto de Scratch de un compañero y le puso un gato que baila.',
+  'En su casa no hay internet; la maestra le deja el cuadernillo los jueves.',
+  'Corrigió una línea de Wikipedia sobre su barrio y se lo cuenta a todos.',
+  'Mira las clases de la tele con su abuela.',
+  'Hace la tarea en la mesa de la cocina, entre el mate y la radio.'
+];
+const RASGOS_MAESTRA_MVD = [ // alineados con LEX().nombres de Montevideo
+  'Da clase en la escuela del barrio y conoce a cada familia por su nombre.',
+  'Es maestra comunitaria: va a las casas cuando un niño deja de venir.',
+  'Ayuda a los maestros con las laptops y la plataforma.',
+  'Da informática en la escuela y arregla las XO que se traban.',
+  'Enseña en la secundaria del barrio y tiene hermanos de sus alumnos en la escuela.',
+  'Está terminando magisterio y hace la práctica en la escuela del barrio.'
+];
+const NOMBRES_MIT = ['Kevin', 'Jennifer', 'Michael', 'Amy', 'Brian', 'Lisa', 'Carlos', 'Keisha', 'David', 'Tamika', 'Jason', 'Melissa'];
+const RASGOS_MIT = [
+  'Caminó la figura en el piso antes de programarla: «si giro así, me choco con la puerta».',
+  'Su casa salió con el techo al revés; ya encontró la ficha.',
+  'Definió PARA CUADRADO y se lo enseña a todo el que pasa.',
+  'Llegó en el autobús amarillo de la escuela, con su disquete en una bolsa.',
+  'Le gusta más que la tortuga dibuje torcido: así hay algo que buscar.',
+  'Armó un auto de ladrillos y le pone un sensor para que no choque.',
+  'Imprime cada dibujo en la impresora de agujas y lo pega en la pared.',
+  'Es la única niña de su puesto; la maestra le dice que siga.'
+];
+const RASGOS_MAESTRO_MIT = [ // alineados con LEX().nombres del MIT
+  'Enseña en una escuela pública de Cambridge y trae a sus alumnos los martes.',
+  'Es del grupo Logo: anota en un cuaderno cómo piensa cada niño cuando se equivoca.',
+  'Enseña en la escuela Hennigan, en el proyecto Headlight.',
+  'Viene de BBN a ayudar con las máquinas que se cuelgan.',
+  'Estudia en el Media Lab y prueba con los niños los ladrillos programables.',
+  'Aprendió Logo en un curso de verano y ahora lo enseña.'
+];
+const NOMBRES_AN = ['Antônio', 'Francisca', 'José', 'Maria das Dores', 'Severino', 'Raimunda', 'Francisco', 'Luzia', 'João', 'Idália', 'Manoel', 'Joana'];
+const RASGOS_AN = [
+  'Es lavandera en el açude; viene al círculo con las manos todavía húmedas.',
+  'Es albañil; reconoció «tijolo» en la pared antes de saber leerla.',
+  'Trae su propia silla de la casa, porque en la sala no alcanzan los bancos.',
+  'Aprendió a escribir su nombre y lo escribe en todo lo que encuentra.',
+  'Maneja el camión de Natal; quiere leer los carteles del camino.',
+  'Vino tres noches, faltó dos, y volvió cuando la palabra fue «chuva».',
+  'Dice que lo que más le gustó fue discutir la ficha del pozo.',
+  'Practica las familias en su cuaderno de pasos, tapando la respuesta con una tira.'
+];
+const RASGOS_COORD_AN = [ // alineados con LEX().nombres de Angicos
+  'Estudia Derecho en Natal y vino con el equipo de diciembre a anotar las palabras del pueblo.',
+  'Estudia Medicina; dice que en el círculo aprende más de lo que enseña.',
+  'Es normalista en Natal; nunca había dado clases a adultos.',
+  'Estudia Filosofía y lleva el proyector de casa en casa.',
+  'Coordina un círculo y anota en un cuaderno cada palabra que componen.',
+  'Es secundario; el más joven del equipo de coordinadores.'
+];
+const RASGOS_CONWY = [
+  'Lleva todavía la etiqueta de cartón con su nombre colgada del abrigo.',
+  'Nunca había visto una vaca de cerca; ahora sabe cómo se llama cada una.',
+  'Aprendió a decir «diolch» (gracias, en galés) y lo dice a todo el mundo.',
+  'Escribe a su madre cada domingo; el cartero ya la conoce.',
+  'Va a la escuela de tarde: de mañana es de los niños del pueblo.',
+  'Guarda la caja de la máscara debajo de la cama, por si acaso.',
+  'Tiene un hermano en otra casa del pueblo y lo busca en el recreo.',
+  'Le gusta el programa de la radio de los jueves en la escuela.'
+];
+const RASGOS_MAESTRO_CW = [ // alineados con LEX().nombres de Conwy
+  'Enseña de mañana a los del pueblo y de tarde a los de Liverpool.',
+  'Llegó en el mismo tren que sus alumnos y los visita en sus casas.',
+  'Vino con toda su escuela de la ciudad, y la reabrió en la sacristía de la capilla.',
+  'Enseña a leer en la sala del pueblo, los sábados, con los libros que donaron las casas.',
+  'Enseña galés a los que quieren aprenderlo; algunos ganan premios de recitación.',
+  'Aprendió a manejar el tractor con una filmina, y ahora les enseña a otras.'
+];
+const NOMBRES_SANTI = ['Rathi', 'Santosh', 'Gour', 'Prasanta', 'Amiya', 'Nirmal', 'Sudhir', 'Bina', 'Hemlata', 'Sukumar', 'Ashok', 'Mira'];   // nombres bengalíes de la época; las niñas, de los años veinte (era11-santiniketan-plan, «Quién podía ir»)
+const RASGOS_SANTI = [
+  'Hoy la clase es bajo el chhatim: trae su estera enrollada bajo el brazo.',
+  'Le tocó regar: carga un cántaro desde el estanque y cuenta los pasos.',
+  'Cuida un bancal de arroz y sabe cuántos días faltan para la cosecha.',
+  'Aprendió la canción de las lluvias antes que la tabla del siete.',
+  'Dibuja hojas en su cuaderno: quiere entrar a la clase de pintura.',
+  'Llegó de la aldea de Surul; es el primero de su familia que va a la escuela.',
+  'Se sienta siempre del lado del sol, aunque el maestro lo llame a la sombra.',
+  'Ayuda en el taller a teñir telas para la feria de invierno.'
+];
+const RASGOS_MAESTRO_SN = [ // alineados con LEX().nombres de Santiniketan
+  'Enseña sentado en el suelo, de frente a su corro, bajo un árbol que plantaron sus alumnos de antes.',
+  'Enseña la danza de las fiestas: cada estación tiene sus pasos.',
+  'Da la clase de pintura al aire libre, con los caballetes entre los árboles.',
+  'Trabaja el barro con los niños de la aldea, en el torno de Sriniketan.',
+  'Junta los cantos de la aldea en un cuaderno, para que no se pierdan.',
+  'Llegó de otro país a enseñar en Visva-Bharati, y aprende bengalí con sus alumnos.'
+];
+const RASGOS_MAESTRO_EX = [ // alineados con LEX().nombres de la Exposición
+  'Se formó en Fontenay-aux-Roses, la escuela que forma a las profesoras de las normales de maestras (1880).',
+  'Enseña a los futuros profesores de las normales de maestros en Saint-Cloud (1882).',
+  'Recibe a los más chicos en la escuela maternal: para ella, un niño de cuatro años tiene que jugar, no repetir.',
+  'Enseña en la escuela de aplicación, donde los normalistas practican con niños de verdad.',
+  'Recorre las escuelas maternales del departamento con su cuaderno de notas.',
+  'Acaba de egresar de la Escuela Normal y todavía no sabe adónde lo van a mandar.'
 ];
 const RASGOS_MAESTRO_BA = [ // alineados con LEX().nombres de Bagdad
   'Se cuenta que alquilaba de noche las tiendas de los libreros para leer todo lo que había. Escribió un libro de los animales y otro en defensa de los maestros.',
@@ -376,7 +531,7 @@ const FICHAS_FIJAS = {
   cebadatemplo: { emoji: '🌾', titulo: 'el campo del templo', rol: 'la cebada que paga la escuela', linea: 'La ciudad siembra y el templo recoge: cada trimestre su cosecha paga a la edubba, y de este grano salen las cuentas que sellas.' },
   mesacopia: { emoji: '🏛️', titulo: 'la mesa de copia', rol: 'el modelo y el intento', linea: 'La tablilla del maestro arriba, la del aprendiz abajo. Cuando haya copias esperando, <b>tócala</b>: la cuña torcida se ve, se amasa y se rehace. Y cada error corregido <b>mejora la mano de la casa para siempre</b>: los sellos y el dictado rinden más (hasta +40%).' },
   patiolascas: { emoji: '🪨', titulo: 'el patio de las lascas', rol: 'donde errar no cuesta', linea: 'Cada ejercicio se puede ensayar aquí, en una lasca gratis: el maestro la devuelve <b>marcada en rojo</b> y ese rojo acredita. El montón de lascas usadas es la huella de todos los errores baratos: Deir el-Medina entero es un patio como este.' },
-  mesapapiro: { emoji: '📃', titulo: 'la mesa del papiro', rol: 'donde lo ensayado se vuelve permanente', linea: 'La hoja cara espera bajo las piedras de prensa. Cuando el maestro haya visto <b>prácticas suficientes</b> y quede papiro en el canasto, <b>tócala</b>: lo ensayado se escribe limpio, paga fuerte y entra al archivo.' },
+  mesapapiro: { emoji: '📃', titulo: 'la mesa del papiro', rol: 'donde lo ensayado se vuelve permanente', linea: 'La hoja cara espera bajo las piedras de prensa. Cuando el maestro haya visto <b>prácticas suficientes</b> y quede papiro en el canasto, <b>tócala</b>: lo ensayado se escribe limpio, paga fuerte y entra al archivo. También puedes <b>pasar sin ensayar</b>, pero puede salir borroneado (cuanto menos ensayo, más riesgo).' },
   practicante: { emoji: '🪨', titulo: 'Ipi, el practicante', rol: 'el que borronea sin miedo', linea: 'Raspa su lasca, la borra con el pulgar y vuelve a empezar. Nadie lo apura: la piedra no cobra, y su mano mejora con cada intento devuelto en rojo.' },
   padre: { emoji: '🪷', titulo: 'Ramose, el alfarero', rol: 'un padre con un plan', linea: 'Trae a su hijo de la mano a mirar el patio. «He visto al herrero ante su horno y al albañil bajo el sol», le dice, «pero el escriba no tiene jefe». Es la <b>Sátira de los oficios</b>: el texto que durante siglos convenció a los padres de Egipto de mandar a sus hijos a la escuela.' },
   hijoescriba: { emoji: '👦', titulo: 'Ipu, el hijo del alfarero', rol: 'quizá el próximo escriba', linea: 'Mira el patio de las lascas medio escondido tras su padre. Todavía no sabe que la piedra no cobra los errores. Si se queda, lo sabrá.' },
@@ -464,7 +619,7 @@ const FICHAS_FIJAS = {
   tianguis: { emoji: '🌽', titulo: 'El tianguis de Tlatelolco', rol: 'el gran mercado', linea: 'En la ciudad gemela del norte, el mercado más grande que vieron los españoles: cada mercancía en su calle (maíz, chile, cacao, mantas, barro, plumas) y jueces que vigilaban las medidas. Bernal Díaz dice que nunca había visto una plaza tan grande ni tan ordenada.' },
   lago: { emoji: '💧', titulo: 'El lago de Texcoco', rol: 'la ciudad sobre el agua', linea: 'Tenochtitlan se fundó en un islote del lago, hacia 1325, donde un águila se posó sobre un nopal. Para 1500 era una de las ciudades más grandes del mundo, con calzadas, acueducto y un dique contra las inundaciones.' },
   volcanes: { emoji: '🌋', titulo: 'Los volcanes', rol: 'Popocatépetl e Iztaccíhuatl', linea: 'El que humea y la mujer dormida: los dos volcanes nevados que cierran el valle. En la temporada seca se ven limpios desde la ciudad.' },
-  campana: { emoji: '🔔', titulo: 'El campanario de San Víctor', rol: 'la campana que parte el día', linea: 'En el claustro, la campana toca las horas del oficio: maitines, laudes, prima, tercia, sexta, nona, vísperas y completas, y cada hora tiene su tarea. Así nació el horario de la escuela. Tócala para armar el horario del día.' },
+  campana: { emoji: '🔔', titulo: 'El campanario de San Víctor', rol: 'la campana que parte el día', linea: 'San Víctor es una casa de canónigos que siguen la Regla de San Agustín: la campana los llama al coro a maitines, laudes, prima, tercia, sexta, nona, vísperas y completas, y entre una hora y otra se lee, se copia y se trabaja. ⚖️ Que de ahí venga el horario de la escuela es una tesis (Foucault: «las comunidades monásticas habían sugerido su modelo»). Tócala para armar el horario del día.' },
   abadia: { emoji: '⛪', titulo: 'La abadía de San Víctor', rol: 'la escuela del claustro', linea: 'Fundada en 1108 por Guillermo de Champeaux en la orilla izquierda, fuera de las murallas: canónigos que estudian, una biblioteca famosa y una escuela abierta a los de afuera. Aquí enseñó Hugo, el que te aconseja.' },
   notredame: { emoji: '⛪', titulo: 'Notre-Dame', rol: 'la catedral y su escuela', linea: 'La catedral nueva se empezó en 1163 sobre la isla de la Cité; su escuela, la del obispo, ya era la más famosa de París. Del gremio de sus maestros nació la universidad.' },
   sena: { emoji: '🌊', titulo: 'El Sena', rol: 'el río de París', linea: 'Parte la ciudad en tres: la orilla derecha de los mercaderes, la isla de la Cité con el obispo y el rey, y la orilla izquierda de las escuelas. Por él llegan el vino, la madera y las pieles.' },
@@ -525,24 +680,103 @@ const FICHAS_FIJAS = {
   nieblaFu: { emoji: '🌫️', titulo: 'La niebla', rol: 'el borde del valle', linea: 'Lo que todavía no sabemos. Cada época corrió un poco el borde; esta no sabe cuánto.' },
   chispaFu: { emoji: '🔹', titulo: 'La chispa azul', rol: 'la IA', linea: 'Acompaña a cada estudiante. Cuando responde, lleva su «!»; cuando pregunta, como un tutor, su «?». La chispa fría, junto al fuego viejo.' },
   prefecturaCh: { emoji: '🖌️', titulo: 'Los candidatos', rol: 'la escuela de la prefectura', linea: 'Aquí se preparan los que van a rendir el examen: de memoria, en la sala de los asuntos o, en la de los clásicos, para entender. Toca aquí para elegir cómo se prepara cada uno.' },
+  castilloYv: { emoji: '🏰', titulo: 'El castillo de Yverdon', rol: 'el instituto de Pestalozzi', linea: 'Lo levantó Pedro II de Saboya desde 1259, cuadrado y con una torre en cada esquina; sus albañiles, Jean y Jacques de Saint-Georges, construyeron después castillos en Gales. En 1804 la ciudad se lo ofreció a Pestalozzi para su instituto. Cuando un niño espera con su cosa, toca aquí para armar su lección.' },
+  lagoYv: { emoji: '🌊', titulo: 'El lago de Neuchâtel', rol: 'el de 1810', linea: 'En 1810 llegaba más alto que hoy: la primera corrección de las aguas del Jura, entre 1868 y 1891, lo bajó unos dos metros y medio. En la orilla, las piedras lisas y los juncos.' },
+  juraYv: { emoji: '⛰️', titulo: 'El Jura', rol: 'del otro lado del lago', linea: 'La sierra azul que cierra el horizonte, y en invierno se pone blanca.' },
+  temploYv: { emoji: '⛪', titulo: 'El templo', rol: '1757', linea: 'La iglesia de la ciudad, protestante como todo el país de Vaud, en la plaza frente al castillo.' },
+  ayuntamientoYv: { emoji: '🏛️', titulo: 'El ayuntamiento', rol: '1773', linea: 'Lo construyó Abraham Burnand, y abajo, en sus siete arcos, está la Grenette, el mercado cubierto. Desde aquí la ciudad le ofreció el castillo al instituto.' },
+  logisYv: { emoji: '👧', titulo: 'El instituto de niñas', rol: 'el logis del Aigle royal', linea: 'Desde 1806, en esta casa de la plaza, junto al ayuntamiento, hay un instituto para niñas; desde 1808 lo dirige Rosette Kasthofer, con el método del castillo.' },
+  muelleYv: { emoji: '⛵', titulo: 'El muelle', rol: 'las barcas del lago', linea: 'Las barcas del lago son planas, sin quilla, a remo y con una vela cuadrada. El puerto de Yverdon tenía veinticuatro, y por el canal de Entreroches llevaban sobre todo el vino de Vaud y la sal de Bex.' },
+  colinaYv: { emoji: '🌰', titulo: 'La colina', rol: 'por aquí sale el paseo', linea: 'Los niños suben por el camino, bajo los castaños, y vuelven con los bolsillos llenos: castañas, hojas, caracoles.' },
+  pestalozziYv: { emoji: '🧓', titulo: 'Johann Heinrich Pestalozzi', rol: 'el maestro del castillo', linea: 'Nació en Zúrich en 1746 y murió en 1827. Enseñó a niños pobres y huérfanos de la guerra en Stans, en 1799; desde 1800 en Burgdorf; en 1804 la ciudad de Yverdon le ofreció su castillo y en 1805 se instaló ahí, donde llegó a tener ciento sesenta y cinco niños. Escribió Cómo enseña Gertrudis a sus hijos (1801). Casi no daba clases él mismo: las daban sus maestros, y discutían por lo que el método quería decir.' },
+  campanaNl: { emoji: '🔔', titulo: 'La campana de la fábrica', rol: 'cada mañana', linea: 'Llama al turno: la aldea entera vive a su ritmo. Cuando suena, los niños esperan destino: la hilandería o la escuela.' },
+  molinosNl: { emoji: '🏭', titulo: 'Los molinos', rol: 'cuatro, en fila junto al río', linea: 'De piedra arenisca y techo de pizarra, de varios pisos, movidos por ruedas de agua: el Clyde baja por el canal y hace girar las máquinas de hilar.' },
+  canalNl: { emoji: '🌊', titulo: 'El canal', rol: 'el agua de las ruedas', linea: 'Un azud río arriba desvía el agua del Clyde por un túnel hasta este canal, que alimenta las ruedas de los molinos.' },
+  instituteNl: { emoji: '🏛️', titulo: 'El Institute', rol: 'for the Formation of Character, 1816', linea: 'De día, la escuela de los niños; de noche, la de los que trabajan. Arriba, la sala grande para conferencias y para el baile, con su galería sobre columnas de hierro.' },
+  escuelaNl: { emoji: '📖', titulo: 'La escuela', rol: '1817', linea: 'Un edificio aparte, junto al Institute.' },
+  hilerasNl: { emoji: '🏘️', titulo: 'Caithness Row', rol: 'las casas de los obreros', linea: 'Hileras de casas de piedra y pizarra, con huertos atrás, donde viven las familias que trabajan en los molinos.' },
+  countingNl: { emoji: '🧾', titulo: 'La Counting House', rol: 'las cuentas de la aldea', linea: 'En el extremo de la hilera: aquí se llevan los libros de la hilandería y se pagan los jornales. Cada tanto es día de pago: entonces se ve al cajero en la puerta y la fila de los obreros.' },
+  cestaYv: { emoji: '🧺', titulo: 'La cesta', rol: 'las cosas del paseo', linea: 'Lo que juntaron en la orilla y en la colina. Cada niño que llega a su lección toma una.' },
+  duomoFl: { emoji: '⛪', titulo: 'Santa Maria del Fiore', rol: 'la cúpula de Brunelleschi', linea: 'La cúpula se cerró en 1436 sin cimbra de madera debajo: ladrillos en espina de pez y dos cáscaras, una dentro de otra. La linterna se terminó después de la muerte de Brunelleschi, y en 1471 el taller de Verrocchio le sube la bola de cobre dorado.' },
+  campanileFl: { emoji: '🔔', titulo: 'El campanile de Giotto', rol: '1334', linea: 'Giotto lo empezó en 1334 y murió a los tres años; lo siguieron Andrea Pisano y Francesco Talenti. Abajo, en relieves de mármol, están las artes y los oficios: el que teje, el que pinta, el que construye.' },
+  battisteroFl: { emoji: '🕊️', titulo: 'El Baptisterio', rol: 'San Giovanni', linea: 'El edificio más viejo de la plaza, donde se bautizaba a todos los florentinos. En 1401 el gremio de Calimala abrió un concurso para sus puertas de bronce: lo ganó Ghiberti, y Brunelleschi se fue a Roma a estudiar las ruinas.' },
+  arnoFl: { emoji: '🌊', titulo: 'El Arno', rol: 'el río de Florencia', linea: 'Baja verde de las colinas y crece con las lluvias del otoño. En sus aguas se lavaba la lana, el oficio que hizo rica a la ciudad, y a su orilla trabajaban los tintoreros.' },
+  puenteFl: { emoji: '🌉', titulo: 'El Ponte Vecchio', rol: 'el puente de las tiendas', linea: 'Sus tres arcos rebajados son de 1345. Encima, las tiendas de los carniceros, que tiraban al río lo que sobraba; en 1593 un duque los echó y puso a los orfebres.' },
+  orsanmicheleFl: { emoji: '🗿', titulo: 'Orsanmichele', rol: 'el granero de los gremios', linea: 'Abajo fue mercado de grano, y arriba granero. Cada gremio tenía un nicho en las paredes de afuera y lo llenaba con la estatua de su santo patrono: Ghiberti, Donatello, Nanni di Banco y Verrocchio hicieron las suyas, para que la ciudad entera las comparara.' },
+  bottegaFl: { emoji: '🧑‍🎨', titulo: 'La bottega', rol: 'el patio del retablo', linea: 'Aquí se pintan los encargos: cada parte del retablo la pinta alguien, y el maestro retoca. Cuando llega un encargo, toca aquí para repartir sus partes entre los aprendices y el maestro.' },
+  boticaFl: { emoji: '🎨', titulo: 'La botica del speziale', rol: 'donde se compran los colores', linea: 'Entre la pimienta, el azúcar y los remedios, el boticario vende los colores: el bermellón, el ocre, la azurita y, guardado aparte, el azul de ultramar. Por eso los pintores eran del gremio de los médicos y los boticarios.' },
+  colinasFl: { emoji: '🫒', titulo: 'Las colinas', rol: 'olivos y cipreses', linea: 'Del otro lado del Arno, las colinas con sus terrazas de olivos, sus viñas y sus villas: en verano, los que pueden se van a vivir allá, lejos del calor y de la peste.' },
+  villaFl: { emoji: '🪔', titulo: 'La villa de Careggi', rol: 'de los Médici', linea: 'Cosimo de Médici le regaló una casa cerca de aquí a Marsilio Ficino para que tradujera a Platón. De día la villa está tranquila; de noche, en una ventana, se queda una lámpara encendida.' },
   temploCh: { emoji: '☯️', titulo: 'El templo taoísta', rol: 'del otro lado del río', linea: 'Un templo chico entre los sauces, con su incienso y su patio. De día no pasa nada; de noche, dicen, se enseña algo que no se escribe.' },
   palatino: { emoji: '⛰️', titulo: 'El Palatino', rol: 'la colina de los emperadores', linea: 'Donde, según la leyenda, Rómulo fundó la ciudad; ahí vivían los emperadores, y de su nombre viene la palabra «palacio».' },
   coliseo: { emoji: '🏟️', titulo: 'El anfiteatro Flavio', rol: 'el Coliseo, 80 d. C.', linea: 'Lo inauguró Tito, el hijo de Vespasiano. Desde el Foro se ve su silueta, al final de la Vía Sacra.' },
-  lancasteriana: { emoji: '🧑‍🏫', titulo: 'La escuela lancasteriana', rol: 'un maestro, cien niños', linea: 'El salón largo con los semicírculos pintados en el piso, los monitores con su vara y las cajas de arena. Barato y masivo; y se aprendía de memoria.' },
-  normal: { emoji: '🎒', titulo: 'La Escuela Normal de Preceptores', rol: 'la primera de América Latina (1842)', linea: 'Aquí se forman los maestros que van a fundar las escuelas de los pueblos. Toca aquí para mandar a cada normalista a su pueblo, en el mapa.' },
-  silabarioSa: { emoji: '📖', titulo: 'La escuela del barrio', rol: 'con el silabario', linea: 'Los niños aprenden a leer por sílabas, con la pizarra de piedra y el pizarrín. ma, me, mi, mo, mu.' },
-  preceptorasSa: { emoji: '👩‍🏫', titulo: 'La Escuela de Preceptoras', rol: '1854', linea: 'Aquí se forman las maestras de las escuelas de niñas de los pueblos. La enseñanza fue de las primeras profesiones abiertas a las mujeres.' },
-  congreso: { emoji: '🏛️', titulo: 'El Congreso', rol: 'donde se vota la ley de 1860', linea: 'Aquí se votó la ley de instrucción primaria: la escuela gratuita, pagada por el Estado, una de niños y una de niñas cada dos mil habitantes.' },
-  kinder: { emoji: '🧸', titulo: 'El kindergarten', rol: 'el jardín de infantes', linea: 'La escuela de los más chicos: los dones de Froebel, la ronda, el canto y un jardín que cada niño cuida.' },
-  moneda: { emoji: '🏛️', titulo: 'La Moneda', rol: 'el palacio de Toesca', linea: 'Joaquín Toesca la construyó para acuñar monedas (1805); desde 1846 es la casa de los presidentes. Neoclásica, de ladrillo estucado, con su patio de los naranjos.' },
-  catedral: { emoji: '⛪', titulo: 'La catedral', rol: 'en la Plaza de Armas', linea: 'La quinta catedral en el mismo lugar: los terremotos tiraron las anteriores. Toesca le dio su fachada.' },
-  plazaSa: { emoji: '🌳', titulo: 'La Plaza de Armas', rol: 'el centro del damero', linea: 'Pedro de Valdivia trazó aquí la ciudad en 1541, en manzanas cuadradas como un tablero. Alrededor, la catedral, el cabildo y los portales.' },
-  santalucia: { emoji: '⛰️', titulo: 'El cerro Santa Lucía', rol: 'el Huelén', linea: 'El cerro donde Valdivia fundó la ciudad. En 1872 el intendente Vicuña Mackenna lo convirtió en paseo, con terrazas, fuentes y un castillo.' },
-  mapocho: { emoji: '🌊', titulo: 'El Mapocho', rol: 'el río de Santiago', linea: 'Baja de la cordillera: casi seco en verano, crecido en invierno. Los tajamares de piedra lo contienen.' },
-  calycanto: { emoji: '🌉', titulo: 'El puente de Cal y Canto', rol: '1782-1888', linea: 'De piedra y cal (dicen que con clara de huevo en la mezcla), con once arcos: unía la ciudad con la Chimba.' },
-  andes: { emoji: '🏔️', titulo: 'La cordillera de los Andes', rol: 'el muro del oriente', linea: 'Siempre a la vista, blanca en invierno. Por sus pasos llegaban los arrieros de Mendoza, y por ahí llegó Sarmiento, exiliado.' },
-  alameda: { emoji: '🌳', titulo: 'La Alameda de las Delicias', rol: 'el paseo de los álamos', linea: 'O\'Higgins la hizo plantar sobre el antiguo brazo seco del río: el paseo de Santiago, con sus álamos, sus acequias y sus bancos.' },
-  diligencia: { emoji: '🐴', titulo: 'La diligencia de Valparaíso', rol: 'dos días de camino', linea: 'Trae del puerto lo que llega en barco: libros, cartas y las pizarras de piedra para las escuelas. Sus luces dan la pizarra.' },
+  salvoMvd: { emoji: '🏛️', titulo: 'El Palacio Salvo', rol: 'sobre la plaza Independencia, 1928', linea: 'Su torre manda sobre Montevideo desde hace casi un siglo. No crece con la época.' },
+  ramblaMvd: { emoji: '🌊', titulo: 'La rambla', rol: 'junto al Río de la Plata', linea: 'El río, ancho como un mar y color de león; la gente camina junto al muro de granito.' },
+  escuelaMvd: { emoji: '🏫', titulo: 'La escuela del barrio', rol: '¿por dónde entra?', linea: 'La escuela pública con su antena. Desde aquí la maestra manda lo suyo al barrio.' },
+  casasMvd2: { emoji: '🏘️', titulo: 'Las doce casas', rol: 'la red del barrio', linea: 'Cada una con lo que le llega: una laptop, un celular, la tele o nada. Los iconos dicen qué llega, no qué le falta a la familia.' },
+  ninoMvd: { emoji: '💻', titulo: 'Un niño con su XO', rol: 'en la vereda de la escuela', linea: 'Llegó con el Plan Ceibal: las XO se repartieron desde 2007, una por niño. Las primeras fueron a Villa Cardal; a Montevideo llegaron después.' },
+  brechnerMvd: { emoji: '💻', titulo: 'Miguel Brechner', rol: 'presidió el Plan Ceibal', linea: 'Ingeniero, presidió el Plan Ceibal hasta 2020; la voz de «una laptop por niño». Aconseja hasta el cierre de las escuelas.' },
+  inesMvd: { emoji: '📱', titulo: 'Inés, la maestra del barrio', rol: 'un nombre inventado', linea: 'Quien sostuvo 2020 fue una maestra con su celular: Inés es todas ellas. Aconseja desde el cierre de las escuelas.' },
+  plataformaMvd: { emoji: '☁️', titulo: 'La plataforma', rol: 'el atajo', linea: '⚖️ Human Rights Watch revisó en 2022 los productos de educación en línea que los gobiernos recomendaron en la pandemia: 145 de los 163 productos (89 %) vigilaban o podían vigilar a los niños, según la página del informe.' },
+  iemanjaMvd: FICHA_IEMANJA_MVD,
+  monumentoIemanjaMvd: FICHA_MONUMENTO_IEMANJA_MVD,
+  negroponteMvd: { emoji: '💻', titulo: 'Una laptop por niño', rol: 'Nicholas Negroponte, 2005', linea: 'Negroponte, del Media Lab del MIT, presentó en 2005 la laptop XO de One Laptop per Child: verde y blanca, con sus dos antenas como orejas. Ceibal la llevó a las escuelas de Uruguay desde 2007.' },
+  mitraMvd: { emoji: '🧱', titulo: 'El agujero en la pared', rol: 'Sugata Mitra, Nueva Delhi, 1999', linea: 'En Kalkaji se empotró una computadora en un muro, y los niños de la calle aprendieron a usarla solos. ⚖️ Se criticó que sobrevaloraba lo que los niños aprenden sin nadie que los acompañe (Arora, 2010).' },
+  khanMvd: { emoji: '🎬', titulo: 'La clase grabada', rol: 'Sal Khan, 2008', linea: 'Sal Khan grabó lecciones de matemática en video para que cualquiera las viera cuando quisiera; de ahí nació Khan Academy (2008). ⚖️ La clase grabada llega a todos los que están conectados, y solo a ellos.' },
+  moocMvd: { emoji: '🎓', titulo: 'Los cursos masivos en línea', rol: '2012, «el año de los MOOC»', linea: 'Universidades abrieron cursos para miles de personas a la vez: la promesa era la mejor clase para todo el mundo. ⚖️ Los termina una fracción mínima de los inscritos (Reich y Ruipérez-Valiente, 2019).' },
+  domoMit: { emoji: '🏛️', titulo: 'El Gran Domo', rol: 'el edificio 10, 1916', linea: 'Columnas y cúpula sobre el patio Killian, mirando al Charles. No crece con la época.' },
+  rioMit: { emoji: '⛵', titulo: 'El río Charles', rol: 'con Memorial Drive', linea: 'Veleros, el puente de Harvard y, del otro lado, Boston.' },
+  edificio20Mit: { emoji: '🪵', titulo: 'El edificio 20', rol: 'de madera, 1943', linea: 'Un edificio provisorio que duró medio siglo. Ahí estaba el club de modelos de trenes.' },
+  salaMit2: { emoji: '🖥️', titulo: 'La sala de computación', rol: '¿se nombra lo que se repite?', linea: 'Pantallas verdes, la impresora de agujas, la repisa de disquetes y un niño en cada puesto con su proyecto.' },
+  filaMit: { emoji: '🗂️', titulo: 'La fila de proyectos', rol: 'lo que viene', linea: 'Los tres proyectos que esperan: si lo que se repite vuelve en la fila, conviene nombrarlo.' },
+  paletaMit: { emoji: '🎨', titulo: 'La paleta de la clase', rol: 'los procedimientos', linea: 'Cada procedimiento definido entra aquí y se guarda en un disquete: PARA CUADRADO, PARA PÉTALO…' },
+  busMit: { emoji: '🚌', titulo: 'El autobús amarillo', rol: 'la escuela que viene', linea: 'Trae a los niños de una escuela pública de Cambridge. Las salas llegaron antes a las escuelas con dinero.' },
+  costaRicaMit: { emoji: '🇨🇷', titulo: 'Una maestra de Costa Rica', rol: 'de visita, 1988', linea: 'Mira la tortuga y se lleva una caja de disquetes: ese año empieza el programa de informática educativa del Ministerio, con la Fundación Omar Dengo.' },
+  solomonMit: { emoji: '🐢', titulo: 'Cynthia Solomon', rol: 'del equipo que creó Logo, 1966', linea: 'La que enseñó Logo a los niños con sus propias manos; después dirigió el Centro de Investigación de Atari en Cambridge.' },
+  golemMit: FICHA_GOLEM_MIT,
+  matrizAn: { emoji: '⛪', titulo: 'La Matriz de São José', rol: 'la parroquia, de 1836', linea: 'En la plaza José da Penha, frente a la calle de tierra. En su plaza será la hora 40.' },
+  cabugiAn: { emoji: '⛰️', titulo: 'El Pico do Cabugi', rol: '590 metros', linea: 'El pueblo lo llama volcán; geológicamente es un cuello subvolcánico. Se recorta contra el cielo del atardecer.' },
+  muralAn: { emoji: '🧱', titulo: 'El mural de las familias', rol: 'ba be bi bo bu', linea: 'Las familias silábicas que los círculos van encendiendo, noche a noche. Las que nadie usa se apagan de a poco.' },
+  salaAn: { emoji: '🗣️', titulo: 'La sala del círculo', rol: '¿qué palabra esta noche?', linea: 'Veinte adultos en bancos frente a una pared encalada, la ficha proyectada y el coordinador de pie junto a la luz.' },
+  carcelAn: { emoji: '🔒', titulo: 'La cárcel pública', rol: 'el círculo de Marcos Guerra', linea: 'Un círculo funcionó en la cárcel del pueblo: presos que aprendían a leer.' },
+  feriaAn: { emoji: '🧺', titulo: 'La feria del sábado', rol: 'el cordel leído en voz alta', linea: 'Puestos de harina, rapadura y cordel. De aquí salen palabras que hablan del precio.' },
+  guerraAn: { emoji: '🎓', titulo: 'Marcos Guerra', rol: 'presidente de la Unión Estatal de Estudiantes', linea: 'Armó en diciembre de 1962 el equipo de coordinadores y coordinó el círculo de la cárcel. Después del golpe fue preso y exiliado.' },
+  benzedeiraAn: FICHA_BENZEDEIRA_AN,
+  castilloCw: { emoji: '🏰', titulo: 'El castillo de Conwy', rol: 'de Eduardo I, siglo XIII', linea: 'Ocho torres redondas y una muralla que abraza el pueblo. Setecientos años: no crece con la época.' },
+  puentesCw: { emoji: '🌉', titulo: 'Los dos puentes', rol: 'Telford, 1826; Stephenson, 1848', linea: 'El colgante para los coches y el tubular para el tren, que entra al pueblo atravesando la muralla.' },
+  andenCw: { emoji: '🚂', titulo: 'El andén', rol: 'llega el tren de Liverpool', linea: 'Los niños bajan con una etiqueta con su nombre y la caja de la máscara colgando.' },
+  salaCw: { emoji: '🫖', titulo: 'La sala del pueblo', rol: '¿dónde vivirá?', linea: 'Aquí esperan los niños de cada tren, con el té de las voluntarias. Recibir no es solo dar una cama.' },
+  buzonCw: { emoji: '📮', titulo: 'El buzón rojo', rol: 'las cartas', linea: 'Las cartas de los niños bien recibidos a su casa, y las de su casa a ellos. La correspondencia de escuela a escuela es la herencia de Freinet, que en 1940 estaba internado en Francia.' },
+  cabinaCw: { emoji: '☎️', titulo: 'La cabina roja', rol: 'el modelo K6, de 1936', linea: 'Sacos de arena en una puerta, cinta en las ventanas: el pueblo se prepara para lo que no llega.' },
+  korczakCw: { emoji: '📕', titulo: 'Janusz Korczak', rol: 'médico y maestro, Varsovia', linea: 'Desde 1911 dirigió el orfanato de los niños judíos de Varsovia, con su parlamento y su tribunal de niños; escribió «El derecho del niño al respeto» (1929) y habló a los niños por la radio polaca como «el Viejo Doctor». En agosto de 1942 fue deportado a Treblinka con casi doscientos niños del orfanato y sus maestros, que no los dejaron; casi con certeza todos fueron asesinados el día de su llegada. (USHMM, «Janusz Korczak».)' },
+  gwrychCw: { emoji: '🌾', titulo: 'Los jóvenes de Gwrych', rol: 'del castillo de Gwrych, en Abergele', linea: 'Unos doscientos jóvenes judíos de 12 a 17 años, llegados solos de la Europa nazi en los Kindertransport, sin sus padres. Vivían juntos en el castillo y se preparaban como granjeros, de 1939 a 1941. Vienen a la cosecha con su madrij, el joven que los guía. (Universidad de Aberystwyth, «Refugees in Wales».)' },
+  readingCw: { emoji: '🎩', titulo: 'Lady Reading', rol: 'el Servicio Voluntario de Mujeres', linea: 'Stella Isaacs, marquesa de Reading, fundó en 1938 el servicio de voluntarias que recibió a los evacuados en las estaciones. Licencia: lo dirigía desde Londres y no estuvo en Conwy; aquí habla como la voz de sus voluntarias.' },
+  radioSecretoCw: FICHA_RADIO_SECRETO_CW,
+  temploSn: { emoji: '⛪', titulo: 'El templo de vidrio', rol: 'el Upasana Griha, hacia 1891', linea: 'La sala de oración de hierro blanco y vidrios de colores que el sol enciende, alineada con la Chhatimtala. Algunas fuentes dicen 1892.' },
+  chhatimSn: { emoji: '🌳', titulo: 'La Chhatimtala', rol: 'los dos chhatim de 1863', linea: 'Debendranath Tagore meditó bajo este par de árboles en una tierra roja casi pelada. El chhatim es el «árbol de las pizarras».' },
+  claseSn: { emoji: '🪑', titulo: 'La clase bajo el árbol', rol: 'desde 1901', linea: 'Los niños sentados en corro sobre la tierra roja, el maestro de frente y la sombra del chhatim encima. En Santiniketan cada clase quería tener su árbol.' },
+  khoaiSn: { emoji: '🟥', titulo: 'La khoai', rol: 'la tierra roja del áshram', linea: 'Laterita, con cárcavas al borde. Lo que se planta aquí hoy es la sombra donde se aprenderá mañana.' },
+  estanqueSn: { emoji: '💧', titulo: 'El estanque', rol: 'con sus escalones', linea: 'De aquí sale el agua del riego: lo que se planta fuera de las lluvias, alguien tiene que regarlo con cántaros.' },
+  bolpurSn: { emoji: '🐂', titulo: 'El camino de Bolpur', rol: 'a la estación', linea: 'Por aquí llegan los carros de bueyes, las visitas y Tagore cuando vuelve de sus viajes.' },
+  talSn: { emoji: '🌴', titulo: 'Una palmera tal', rol: 'la palmira de Birbhum', linea: 'Alta y sola, como las que bordean los campos de la región.' },
+  bajoarboles: { emoji: '🪑', titulo: 'La escuela bajo los árboles', rol: 'el Brahmacharya Ashram, 1901', linea: 'Abrió en diciembre de 1901 con cinco alumnos. La campana cuelga de un poste.' },
+  tallerSn: { emoji: '🧺', titulo: 'El taller', rol: 'Kala Bhavana y Sriniketan', linea: 'El telar, el torno y el batik: la cosecha de los bancales se vuelve tela, cerámica y cestos.' },
+  feriaSn: { emoji: '🎪', titulo: 'La Poush Mela', rol: 'la feria de invierno, desde la década de 1890', linea: 'Cada 7 de Poush, a fines de diciembre: puestos, telas, cerámica y cantores de la aldea.' },
+  baulSn: FICHA_BAUL_SN,
+  torreEx: { emoji: '🗼', titulo: 'La torre de Eiffel', rol: '300 metros, 1889', linea: 'De hierro, para la Exposición del centenario de la Revolución: inaugurada el 31 de marzo de 1889 y abierta al público el 15 de mayo. Fue la puerta de entrada de la feria.' },
+  palacioEx: { emoji: '🏛️', titulo: 'El Palacio de las Artes Liberales', rol: 'de Formigé', linea: 'Donde la instrucción pública mostraba aulas, cuadernos y mapas: las clases 6, 7 y 8 del catálogo. Aquí se reúne el Congreso.' },
+  senaEx: { emoji: '🌊', titulo: 'El Sena', rol: 'con el puente de Iéna', linea: 'Los vapores descargan en el muelle las cajas con los cuadernos de las escuelas de los países. Enfrente, el Trocadéro.' },
+  ienaEx: { emoji: '🌉', titulo: 'El puente de Iéna', rol: 'frente a la torre', linea: 'Une el Campo de Marte con el Trocadéro, del otro lado del río.' },
+  notredameEx: { emoji: '⛪', titulo: 'Notre-Dame', rol: 'a lo lejos, río arriba', linea: 'La de la época de las escuelas de Abelardo. París se ve dos veces, con setecientos años de distancia: aquella escuela y la escuela para todos.' },
+  campoEx: { emoji: '🌳', titulo: 'El Campo de Marte', rol: 'la Exposición Universal', linea: 'Jardines, paseos y pabellones, entre la torre y el Palacio: la Exposición del centenario de la Revolución abrió el 6 de mayo de 1889.' },
+  pabellonEx: { emoji: '🇦🇷', titulo: 'El pabellón argentino', rol: 'de hierro y vidrio', linea: 'Se inauguró el 25 de mayo de 1889; después de la Exposición viajó desarmado a Buenos Aires.' },
+  normalEx: { emoji: '🎒', titulo: 'La Escuela Normal', rol: 'la escuela de los maestros', linea: 'Aquí se forman los normalistas que van a enseñar donde falten. Toca para elegir en el mapa adónde va el que egresó.' },
+  prusiaEx: { emoji: '🦅', titulo: 'La escuela de Prusia', rol: 'el modelo que todos miran', linea: 'Los pupitres en fila, el pizarrón y, al lado, el seminario donde se forman los maestros.' },
+  kinderEx: { emoji: '🧸', titulo: 'El kindergarten', rol: 'el jardín de infantes', linea: 'Los dones de Fröbel, la mesa cuadriculada, los canteros y la ronda: los más chicos ya no esperan en la calle.' },
+  leyEx: { emoji: '📜', titulo: 'La escuela de la ley', rol: 'gratuita, obligatoria y laica', linea: 'El cartel de la gratuita en la puerta, la campana y la lista de la obligatoria, y el maestro en lugar del cura.' },
+  lecturaEx: { emoji: '📘', titulo: 'El libro de lectura', rol: 'el mismo en todas las manos', linea: 'Le Tour de la France par deux enfants: dos hermanos recorren el país, y los niños de todas las escuelas, con ellos.' },
+  muelleEx: { emoji: '📦', titulo: 'El muelle del Sena', rol: 'las cajas de los países', linea: 'Aquí descargan los vapores los cuadernos que mandan las escuelas del mapa: recógelos.' },
+  cafeEx: FICHA_CAFE_EX,
   kerk: { emoji: '⛪', titulo: 'La Iglesia Nueva', rol: 'junto al Dam', linea: 'Gótica, de ladrillo, «nueva» desde 1408. Su torre nunca se terminó: el dinero se fue en la casa consistorial de al lado.' },
   wester: { emoji: '👑', titulo: 'La torre del Westerkerk', rol: '1638', linea: 'La torre más alta de la ciudad, con la corona imperial en la punta y su carillón, que toca a cada cuarto de hora. Rembrandt está enterrado en esa iglesia.' },
   molinoAm: { emoji: '🌬️', titulo: 'El molino de papel', rol: 'sobre el bastión', linea: 'Los molinos de viento movían los mazos que deshacían los trapos en pasta: de ahí salía el papel de las imprentas. Sus luces dan los pliegos.' },
@@ -550,7 +784,7 @@ const FICHAS_FIJAS = {
   barcoAm: { emoji: '⛵', titulo: 'El barco de las Indias', rol: 'un fluyt holandés', linea: 'Barcos de casco redondo y vela cuadrada, baratos de hacer y fáciles de manejar con poca gente: con ellos la República llegó a todos los mares.' },
   caravana: { emoji: '🐪', titulo: 'La caravana', rol: 'de Siria, de Bizancio, de Persia', linea: 'Camellos cargados con cajas de cuero: adentro, manuscritos en griego, en siríaco, en persa y en sánscrito. Al-Mamún mandaba embajadas a Bizancio a pedir libros (lo cuenta el Fihrist). En primavera llegan más; en verano, con el calor, no viaja nadie.' },
   puente: { emoji: '🌉', titulo: 'El puente de barcas', rol: 'para cruzar el Tigris', linea: 'Barcas atadas en fila con un tablado encima: así se cruzaba el Tigris en Bagdad. Con la crecida se soltaba una parte para que pasara el agua.' },
-  jahiz: { emoji: '📖', titulo: 'Al-Jahiz', rol: 'el librero de Basora', linea: 'Escritor de Basora que amaba los libros más que a nada: se cuenta que alquilaba de noche las tiendas de los libreros para leer todo lo que había. Escribió el Libro de los animales. Es quien te aconseja en Bagdad.' },
+  jahiz: { emoji: '📖', titulo: 'Al-Jahiz', rol: 'el lector de Basora', linea: 'Escritor de Basora que amaba los libros más que a nada: se cuenta que alquilaba de noche las tiendas de los libreros para leer todo lo que había. Escribió el Libro de los animales. Es quien te aconseja en Bagdad.' },
   mareotis: { emoji: '🌿', titulo: 'El lago Mareotis', rol: 'el juncal del papiro', linea: 'Al sur de la ciudad, el lago y su juncal: de aquí sale el papiro de Alejandría, el material de todos los libros de la época.' },
   horoAgora: { emoji: '🪨', titulo: 'El mojón del ágora', rol: '«soy el límite del ágora»', linea: 'Dice ΗΟΡΟΣ ΕΙΜΙ ΤΕΣ ΑΓΟΡΑΣ y sigue en su lugar desde hacia el 500 a. C.: marcaba hasta dónde llegaba la plaza de todos.' },
   zeusEl: { emoji: '🗿', titulo: 'Zeus Eleuterio', rol: 'Zeus el Liberador', linea: 'Su pórtico es la stoa del ágora. Jenofonte cuenta que ahí encontró a Sócrates sentado, conversando (Económico, 7, 1).' },
@@ -612,8 +846,11 @@ function esAccion(f) { // ¿este clic ejecuta algo, o solo abre la ficha?
   if (f.k === 'cadi') return herenciaDisponible();          // BAGDAD: una herencia por repartir
   if (f.k === 'ludusRo') return ludusAbierto() && listosRo() > 0;   // ROMA: un alumno está listo para pasar
   if (f.k === 'escuelaFu') return escuelaFu() && (dudasEsperan() > 0 || (S.erroresFu || 0) > 0);   // EL FUTURO: alguien espera con su pregunta, o hay una respuesta inventada por revisar
+  if (f.k === 'campanaNl') return campanaNl();   // NEW LANARK: sonó la campana y los niños esperan destino
+  if (f.k === 'castilloYv') return castilloYv() && esperanYv() > 0;   // YVERDON: un niño espera su lección
+  if (f.k === 'bottegaFl') return bottegaFl() && partesEsperan() > 0;   // FLORENCIA: una parte del retablo espera que elijas quién la pinta
   if (f.k === 'prefecturaCh') return prefecturaCh() && candidatosEsperan() > 0;   // CHINA: un candidato espera que elijas cómo se prepara
-  if (f.k === 'normal') return normalAbierta() && (S.normalistas || 0) > 0;   // SANTIAGO: un normalista espera su pueblo
+  if (f.k === 'normalEx') return normalExAbierta() && esperanEx() > 0;   // LA EXPOSICIÓN: un normalista espera destino en el mapa
   if (f.k === 'imprenta') return prensaAbierta();             // ÁMSTERDAM: la imprenta abre el componer
   if (f.k === 'campana') return campanaAbierta();            // PARÍS: la campana arma el horario
   if (f.k === 'universidad') return licenciaDisponible();     // PARÍS: un bachiller espera su licencia
@@ -660,7 +897,9 @@ function golpeaPersona(cx, cy, dedo) { // `dedo`: un tap táctil, que necesita u
         const d = dn * radio;
         // …salvo cuando la superficie TIENE UNA ACCIÓN LISTA (el campo dorado): entonces manda la acción,
         // que si no la labradora que trabaja encima te devuelve su ficha en vez de la cosecha.
-        if (a.gana && d < mejorAccD) { mejorAccD = d; mejorAcc = p; }
+        // UN SECRETO A LA VISTA TAMBIÉN MANDA (2026-12-01): aparece pocas noches y se toca adrede. En el celular lo perdían el de París
+        // (la universidad con una licencia pendiente lo cubría) y el del valle de hoy (los alumnos de pie delante): ningún punto lo abría.
+        if ((a.gana || (p.ficha.k === 'secreto' && !secretoHallado(p.ficha.id))) && d < mejorAccD) { mejorAccD = d; mejorAcc = p; }   // ya hallado, se relee compitiendo como cualquier superficie (revisión final: le quitaba el toque a la universidad o al templo cada noche)
         if (d < mejorD) { mejorD = d; mejor = p; }
       }
       continue;
@@ -687,8 +926,16 @@ function fichaDe(f) {
         S.era === 4 ? [NOMBRES_ATENAS, RASGOS_ATENAS, 'aprendiz del ágora', '🏛️'] :
         S.era === 14 ? [NOMBRES_ROMA, RASGOS_ROMA, 'alumno de las escuelas', '🏛️'] :
         S.era === 15 ? [NOMBRES_CHINA, RASGOS_CHINA, 'estudiante de la prefectura', '🏮'] :
+        S.era === 16 ? [NOMBRES_FLORENCIA, RASGOS_FLORENCIA, 'aprende en la ciudad', '🎨'] :
+        S.era === 18 ? [NOMBRES_NEWLANARK, RASGOS_NEWLANARK, 'niño de la aldea', '🧵'] :
+        S.era === 17 ? [NOMBRES_YVERDON, RASGOS_YVERDON, 'niño del castillo', '🌰'] :
         S.era === 21 ? [ESTUDIANTES_FU, RASGOS_FUTURO, 'estudiante del valle', '🏡'] :
-        S.era === 10 ? [NOMBRES_SANTIAGO, RASGOS_SANTIAGO, 'niño de la escuela', '🎒'] :
+        S.era === 20 ? [NOMBRES_MVD, RASGOS_MVD, 'niño del barrio', '🌐'] :
+        S.era === 19 ? [NOMBRES_MIT, RASGOS_MIT, 'niño de la sala', '🐢'] :
+        S.era === 13 ? [NOMBRES_AN, RASGOS_AN, 'alumno del círculo', '🗣️'] :
+        S.era === 12 ? [NOMBRES_CW, RASGOS_CONWY, 'niño evacuado', '🧳'] :
+        S.era === 11 ? [NOMBRES_SANTI, RASGOS_SANTI, 'alumno del áshram', '🌳'] :
+        S.era === 10 ? [NOMBRES_EXPO, RASGOS_EXPO, 'niño de la escuela', '📓'] :
         S.era === 9 ? [NOMBRES_AMSTERDAM, RASGOS_AMSTERDAM, 'niño de la escuela del barrio', '🖨️'] :
         S.era === 8 ? [NOMBRES_PARIS, RASGOS_PARIS, 'estudiante de París', '🔔'] :
         S.era === 7 ? [NOMBRES_TENOCHTITLAN, RASGOS_TENOCHTITLAN, 'joven del calpulli', '🌺'] :
@@ -700,9 +947,9 @@ function fichaDe(f) {
     return { tipo: 'f-alumno', emoji: p[3], titulo: p[0][f.i % p[0].length], rol: p[2], linea: p[1][(f.i * 7 + 3) % p[1].length] + donde };
   }
   if (f.k === 'docente') {
-    const L = LEX(), rasgos = S.era === 1 ? RASGOS_GUIA : S.era === 2 ? RASGOS_ESCRIBA : S.era === 3 ? RASGOS_MAESTRO_EG : S.era === 4 ? RASGOS_MAESTRO_AT : S.era === 5 ? RASGOS_MAESTRO_AL : S.era === 6 ? RASGOS_MAESTRO_BA : S.era === 7 ? RASGOS_MAESTRO_TE : S.era === 8 ? RASGOS_MAESTRO_PA : S.era === 9 ? RASGOS_MAESTRO_AM : S.era === 10 ? RASGOS_MAESTRO_SA : S.era === 14 ? RASGOS_MAESTRO_RO : S.era === 15 ? RASGOS_MAESTRO_CH : S.era === 21 ? RASGOS_MAESTRO_FU : RASGOS_MAESTRO;
+    const L = LEX(), rasgos = S.era === 1 ? RASGOS_GUIA : S.era === 2 ? RASGOS_ESCRIBA : S.era === 3 ? RASGOS_MAESTRO_EG : S.era === 4 ? RASGOS_MAESTRO_AT : S.era === 5 ? RASGOS_MAESTRO_AL : S.era === 6 ? RASGOS_MAESTRO_BA : S.era === 7 ? RASGOS_MAESTRO_TE : S.era === 8 ? RASGOS_MAESTRO_PA : S.era === 9 ? RASGOS_MAESTRO_AM : S.era === 20 ? RASGOS_MAESTRA_MVD : S.era === 19 ? RASGOS_MAESTRO_MIT : S.era === 13 ? RASGOS_COORD_AN : S.era === 12 ? RASGOS_MAESTRO_CW : S.era === 11 ? RASGOS_MAESTRO_SN : S.era === 10 ? RASGOS_MAESTRO_EX : S.era === 14 ? RASGOS_MAESTRO_RO : S.era === 15 ? RASGOS_MAESTRO_CH : S.era === 16 ? RASGOS_MAESTRO_FL : S.era === 18 ? RASGOS_MAESTRO_NL : S.era === 17 ? RASGOS_MAESTRO_YV : S.era === 21 ? RASGOS_MAESTRO_FU : RASGOS_MAESTRO;
     const modo = S.era === 1 && f.i > 0 ? (S.guiasModo || [])[f.i] : null;
-    return { tipo: 'f-docente', emoji: S.era === 1 ? '🔥' : S.era === 2 ? '🏺' : S.era === 3 ? '🪷' : S.era === 4 ? '🏛️' : S.era === 5 ? '📜' : S.era === 6 ? '🌙' : S.era === 7 ? '🌺' : S.era === 8 ? '🔔' : S.era === 9 ? '🖨️' : S.era === 10 ? '🎒' : S.era === 14 ? '🏛️' : S.era === 15 ? '🏮' : S.era === 21 ? '🏡' : '🍎', titulo: L.nombres[f.i % L.nombres.length], rol: L.docente.toLowerCase() + (modo === 'corro' ? ' · enseña a muchos' : modo === 'cerca' ? ' · enseña de cerca' : ''), linea: rasgos[f.i % rasgos.length] };
+    return { tipo: 'f-docente', emoji: S.era === 1 ? '🔥' : S.era === 2 ? '🏺' : S.era === 3 ? '🪷' : S.era === 4 ? '🏛️' : S.era === 5 ? '📜' : S.era === 6 ? '🌙' : S.era === 7 ? '🌺' : S.era === 8 ? '🔔' : S.era === 9 ? '🖨️' : S.era === 20 ? '🌐' : S.era === 19 ? '🐢' : S.era === 13 ? '🗣️' : S.era === 12 ? '🏫' : S.era === 11 ? '🌳' : S.era === 10 ? '🗼' : S.era === 14 ? '🏛️' : S.era === 15 ? '🏮' : S.era === 16 ? '🎨' : S.era === 18 ? '🏭' : S.era === 17 ? '🏰' : S.era === 21 ? '🏡' : '🍎', titulo: L.nombres[f.i % L.nombres.length], rol: rolDocente(L, L.nombres[f.i % L.nombres.length]) + (modo === 'corro' ? ' · enseña a muchos' : modo === 'cerca' ? ' · enseña de cerca' : ''), linea: rasgos[f.i % rasgos.length] };
   }
   if (f.k === 'pensador') {
     const p = PENSADORES[f.id];
@@ -785,20 +1032,32 @@ function posicionarFicha(px, py) {
     return;
   }
   const w = el.offsetWidth, h = el.offsetHeight;
-  const gap = 24 * zoom; // la tarjeta va AL COSTADO: nunca tapa al personaje ni la escena sobre él
+  const gap = 26 * zoom; // la tarjeta va AL COSTADO: nunca tapa al personaje ni la escena sobre él
   el.classList.remove('volteada', 'lado-der', 'lado-izq');
-  if (px + gap + w <= W - 8 || px - gap - w >= 8) {
-    const top = Math.max(8, Math.min(py - 26 * zoom - h / 2, H - h - 8)); // centrada a la altura del torso
-    // E3 del QA completo: a la derecha tapaba a la consejera (la columna derecha del escritorio): si chocaría y a la
-    // izquierda cabe, va a la izquierda
+  const cabeDer = px + gap + w <= W - 8, cabeIzq = px - gap - w >= 8;
+  if (cabeDer || cabeIzq) {
+    // de los dos costados y tres alturas (a la del torso, más arriba, más abajo) se queda con el que tape menos: la consejera
+    // (E3 del QA completo: a la derecha tapaba la columna derecha del escritorio) y los demás personajes que están junto
+    // al tocado (jugada «como Luis», 2026-10-22: la tarjeta tapaba al grupo de Pestalozzi en la puerta)
     const con = $('consejo'), rc = con && visible(con) ? con.getBoundingClientRect() : null;
-    const choca = l => rc && l < rc.right && l + w > rc.left && top < rc.bottom && top + h > rc.top;
-    const cabeDer = px + gap + w <= W - 8, cabeIzq = px - gap - w >= 8;
-    const der = cabeDer && !(choca(px + gap) && cabeIzq && !choca(px - gap - w));
-    el.classList.add(der ? 'lado-der' : 'lado-izq');
-    const left = der ? px + gap : px - gap - w;
-    el.style.left = left + 'px'; el.style.top = top + 'px';
-    el.style.setProperty('--fy', Math.max(14, Math.min(py - 20 * zoom - top, h - 14)) + 'px'); // la flechita apunta al personaje
+    const otros = GENTE_CLIC.filter(q => !q.area && q.ficha.k !== 'colectible' && Math.hypot(q.x - px, q.y - py) > 2);
+    const base = Math.max(8, Math.min(py - 26 * zoom - h / 2, H - h - 8));   // centrada a la altura del torso
+    let mejor = null;
+    for (const lado of ['der', 'izq']) {
+      if (lado === 'der' ? !cabeDer : !cabeIzq) continue;
+      const left = lado === 'der' ? px + gap : px - gap - w;
+      for (const dy of [0, -0.6 * h, 0.6 * h]) {
+        const top = Math.max(8, Math.min(base + dy, H - h - 8));
+        let costo = Math.abs(dy) > 0 ? 0.5 : 0;   // a igual tapada, la altura del torso
+        if (rc && left < rc.right && left + w > rc.left && top < rc.bottom && top + h > rc.top) costo += 100;
+        for (const q of otros) if (q.x > left - 6 && q.x < left + w + 6 && q.y - 15 * zoom > top - 6 && q.y - 15 * zoom < top + h + 6) costo += 1;
+        if (lado === 'izq') costo += 0.1;
+        if (!mejor || costo < mejor.costo) mejor = { lado, left, top, costo };
+      }
+    }
+    el.classList.add(mejor.lado === 'der' ? 'lado-der' : 'lado-izq');
+    el.style.left = mejor.left + 'px'; el.style.top = mejor.top + 'px';
+    el.style.setProperty('--fy', Math.max(14, Math.min(py - 20 * zoom - mejor.top, h - 14)) + 'px'); // la flechita apunta al personaje
   } else { // pantalla angosta sin costados: sobre la cabeza, como antes
     const left = Math.max(8, Math.min(px - w / 2, W - w - 8));
     let top = py - 40 * zoom - h;

@@ -22,6 +22,11 @@ export function modeloMaterial(K, k) {
     const ab = K.malla(K.esfera(0.025, 0.5), '#3a2c1c', { sinTinta: true }); ab.scale.set(1, 0.8, 1.4); ab.position.set(-0.08, 0.2, 0.05); g.add(ab);
     [-1, 1].forEach(l => { const al = K.malla(K.esfera(0.02, 0.4), '#f2f0e6', { sinTinta: true }); al.scale.set(1.2, 0.3, 0.8); al.position.set(-0.08 + l * 0.025, 0.225, 0.05); g.add(al); });
   }
+  else if (k === 'pigmento') {   // FLORENCIA: los colores de la botica, tres cuencos de terracota con el azul de ultramar, el bermellón y el ocre molidos, y la moleta de pórfido
+    [[0, 0, '#2a4f9e'], [0.12, 0.06, '#c23a2a'], [-0.1, 0.07, '#d39a3a']].forEach(([x, z, c]) => { const b = K.malla(K.cilindro(0.06, 0.042, 0.05, 10), '#b8643c', { grosor: 0.008 }); b.position.set(x, 0.025, z); g.add(b);
+      const m = K.malla(K.esfera(0.05, 0.5), c, { sinTinta: true }); m.scale.set(1, 0.45, 1); m.position.set(x, 0.05, z); g.add(m); });
+    const mo = K.malla(K.cilindro(0.025, 0.035, 0.07, 8), '#7a3a40', { grosor: 0.008 }); mo.position.set(0.02, 0.035, -0.1); mo.rotation.z = 0.5; g.add(mo);
+  }
   else if (k === 'atencion') {   // EL FUTURO: la atención, un rato de calma: tres anillos cálidos uno dentro de otro, como una diana, y una brasita en el centro (el contrario de la chispa azul)
     [[0.13, '#e3a23c'], [0.09, '#f6d27e'], [0.05, '#e3a23c']].forEach(([r, c], i) => { const a = K.malla(K.cilindro(r, r, 0.03 + i * 0.012, 18), c, { grosor: 0.006 }); a.position.y = 0.02 + i * 0.012; g.add(a); });
     const b = new THREE.Mesh(K.esfera(0.03, 0.5), new THREE.MeshBasicMaterial({ color: '#fff3cf' })); b.position.y = 0.08; g.add(b);

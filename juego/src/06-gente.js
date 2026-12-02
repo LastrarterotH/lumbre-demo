@@ -274,9 +274,9 @@ function drawBusto(c2, k) { // retrato chibi para el medallón (canvas 92×92)
     c2.fillStyle = '#ffffff'; for (const [dx, dy, r] of [[-20, -18, 1.8], [22, -8, 1.4], [-24, 14, 1.2], [19, 26, 1.5]]) { c2.beginPath(); c2.arc(cx + dx, cy + dy, r, 0, 7); c2.fill(); }   // las chispitas
     return;
   }
-  c2.fillStyle = { bloom: '#4a5466', abuela: '#8a7055', mayor: '#7a6248', enheduanna: '#e8dcc0', ptahhotep: '#f2ead2', socrates: '#c9b48a', dionisio: '#f4efe2', hipatia: '#3d4a5e', eratostenes: '#efe7d2', hunayn: '#2f4a3e', aljahiz: '#7a5a36', neza: '#2f6f6a', nezahualcoyotl: '#2f6f6a', partera: '#7a4a5e', hugo: '#ece6d6', abelardo: '#2a2a34', blaeu: '#2a2622', comenio: '#2a2a2e', bello: '#2a2a30', sarmiento: '#3a2a22', quintiliano: '#ece4d2', plinio: '#eee6d4', zhuxi: '#3e4a56', liqingzhao: '#b8c9b0', dewey: '#4a4440', skinner: '#5f7488', freire: '#7a5636', edubba: '#cfc0a0', kagemni: '#efe6cc', rosa: '#7a4a56' }[k];
+  c2.fillStyle = { owen: '#2a2e3a', annedale: '#5a4a62', rousseau: '#3a2c34', rosette: '#3e5a7a', vittorino: '#2e2a36', plautilla: '#1e1a1c', bloom: '#4a5466', abuela: '#8a7055', mayor: '#7a6248', enheduanna: '#e8dcc0', ptahhotep: '#f2ead2', socrates: '#c9b48a', dionisio: '#f4efe2', hipatia: '#3d4a5e', eratostenes: '#efe7d2', hunayn: '#2f4a3e', aljahiz: '#7a5a36', neza: '#2f6f6a', nezahualcoyotl: '#2f6f6a', partera: '#7a4a5e', hugo: '#ece6d6', abelardo: '#2a2a34', blaeu: '#2a2622', comenio: '#2a2a2e', kergomard: '#1e1c22', sarmiento: '#3a2a22', pratima: '#c89a3a', tagore: '#e8e2d4', isaacs: '#4a4a5a', reading: '#2f5a3a', freireAn: '#e8e2d0', guerra: '#4a5a7a', papert: '#5a4a3a', solomon: '#6a3a4a', brechner: '#3a4a5a', ines: '#6a4a5a', resnick: '#3a4a6a', quintiliano: '#ece4d2', plinio: '#eee6d4', zhuxi: '#3e4a56', liqingzhao: '#b8c9b0', dewey: '#4a4440', skinner: '#5f7488', freire: '#7a5636', edubba: '#cfc0a0', kagemni: '#efe6cc', rosa: '#7a4a56' }[k];
   c2.beginPath(); c2.arc(cx, 96, 36, Math.PI, 0); c2.fill();          // hombros
-  c2.fillStyle = '#f2c9a0';
+  c2.fillStyle = k === 'tagore' || k === 'pratima' ? '#c8946a' : k === 'guerra' ? '#d8a878' : '#f2c9a0';   // Santiniketan: la piel de Bengala
   c2.beginPath(); c2.arc(cx, cy, 23, 0, 7); c2.fill();                // cabeza
   c2.fillStyle = '#3a2c1c';
   c2.beginPath(); c2.arc(cx - 8, cy + 3, 2.5, 0, 7); c2.fill();       // ojos
@@ -373,6 +373,47 @@ function drawBusto(c2, k) { // retrato chibi para el medallón (canvas 92×92)
     c2.fillStyle = '#8a2f2a'; c2.beginPath(); c2.moveTo(cx - 2.5, 66); c2.lineTo(cx + 2.5, 66); c2.lineTo(cx + 3.5, 86); c2.lineTo(cx - 3.5, 86); c2.closePath(); c2.fill();   // la corbata
     c2.fillStyle = '#e8e2d2'; c2.fillRect(cx + 14, 70, 18, 16); c2.strokeStyle = '#3a6a9a'; c2.lineWidth = 1.6; c2.beginPath(); c2.moveTo(cx + 16, 83); c2.quadraticCurveTo(cx + 23, 70, cx + 30, 83); c2.stroke();   // la carpeta con la campana de Gauss
     c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 12, 4.2, .4, Math.PI - .4); c2.stroke();
+  } else if (k === 'vittorino') {                                     // vittorino da feltre (la medalla de Pisanello, hacia 1446): el gorro alto y redondo, la túnica oscura y sencilla del que no quiso lujos, las arrugas de la risa y una pelota de la Casa Giocosa
+    c2.fillStyle = '#26222c'; c2.beginPath(); c2.moveTo(cx - 20, cy - 12); c2.lineTo(cx - 17, cy - 38); c2.quadraticCurveTo(cx, cy - 44, cx + 17, cy - 38); c2.lineTo(cx + 20, cy - 12); c2.quadraticCurveTo(cx, cy - 17, cx - 20, cy - 12); c2.fill();   // el gorro alto
+    c2.strokeStyle = '#4a4452'; c2.lineWidth = 1.4; c2.beginPath(); c2.moveTo(cx - 18, cy - 20); c2.quadraticCurveTo(cx, cy - 25, cx + 18, cy - 20); c2.stroke();   // el pliegue del gorro
+    c2.fillStyle = '#d8d2c6'; c2.beginPath(); c2.ellipse(cx - 21, cy - 2, 3.6, 6, 0.2, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 21, cy - 2, 3.6, 6, -0.2, 0, 7); c2.fill();   // el pelo canoso, corto
+    c2.strokeStyle = '#c9997a'; c2.lineWidth = 1.2; c2.beginPath(); c2.moveTo(cx - 15, cy + 1); c2.lineTo(cx - 12, cy + 3); c2.moveTo(cx + 15, cy + 1); c2.lineTo(cx + 12, cy + 3); c2.stroke();   // las arrugas de la risa
+    c2.strokeStyle = '#4a4452'; c2.lineWidth = 2.6; c2.beginPath(); c2.moveTo(cx - 11, 66); c2.lineTo(cx, 74); c2.lineTo(cx + 11, 66); c2.stroke();   // el cuello de la túnica
+    c2.fillStyle = '#b8402e'; c2.beginPath(); c2.arc(cx + 22, 79, 7, 0, 7); c2.fill(); c2.strokeStyle = '#f2ead8'; c2.lineWidth = 1.6; c2.beginPath(); c2.arc(cx + 22, 79, 7, -0.6, 1.2); c2.stroke(); c2.beginPath(); c2.arc(cx + 22, 79, 3.5, 2.4, 4.4); c2.stroke();   // la pelota de cuero, con sus costuras
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2.2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 10, 5.5, .35, Math.PI - .35); c2.stroke();   // la sonrisa: la casa alegre
+  } else if (k === 'rousseau') {                                      // jean-jacques rousseau (el retrato de Allan Ramsay, 1766): el gorro de piel y el caftán del traje armenio que usaba en Môtiers, del otro lado del Jura, con su cuello de piel
+    c2.fillStyle = '#5a3e26'; c2.beginPath(); c2.ellipse(cx, cy - 17, 23, 13, 0, Math.PI, 0); c2.fill(); c2.fillRect(cx - 23, cy - 18, 46, 6);   // el gorro de piel
+    c2.strokeStyle = '#7a5a3a'; c2.lineWidth = 1.2; for (let j = -3; j <= 3; j++) { c2.beginPath(); c2.moveTo(cx + j * 6, cy - 13); c2.lineTo(cx + j * 6.6, cy - 27 + Math.abs(j) * 1.6); c2.stroke(); }   // el pelo de la piel
+    c2.fillStyle = '#6a4a2e'; c2.beginPath(); c2.ellipse(cx, 70, 20, 7, 0, 0, 7); c2.fill();   // el cuello de piel del caftán
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 11, 4, .45, Math.PI - .45); c2.stroke();   // la sonrisa, tímida
+  } else if (k === 'owen') {                                          // robert owen (hacia 1820): el pelo castaño peinado hacia adelante, las patillas, la levita oscura de cuello alto y el pañuelo blanco al cuello
+    c2.fillStyle = '#6a4a2e'; c2.beginPath(); c2.arc(cx, cy - 5, 23.5, Math.PI * 1.05, Math.PI * 1.95); c2.fill();   // el pelo
+    c2.fillRect(cx - 23, cy - 8, 4.5, 15); c2.fillRect(cx + 18.5, cy - 8, 4.5, 15);                                  // las patillas
+    c2.fillStyle = '#f6f2e8'; c2.beginPath(); c2.moveTo(cx - 12, 64); c2.quadraticCurveTo(cx, 78, cx + 12, 64); c2.lineTo(cx + 7, 74); c2.lineTo(cx - 7, 74); c2.closePath(); c2.fill();   // el pañuelo al cuello
+    c2.strokeStyle = '#1a1e28'; c2.lineWidth = 3; c2.beginPath(); c2.moveTo(cx - 20, 68); c2.lineTo(cx - 9, 80); c2.moveTo(cx + 20, 68); c2.lineTo(cx + 9, 80); c2.stroke();   // las solapas de la levita
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 10, 4.6, .4, Math.PI - .4); c2.stroke();   // la sonrisa, segura
+  } else if (k === 'annedale') {                                      // anne caroline dale, la hija de David Dale y esposa de Owen: el pelo oscuro con raya al medio y rizos sobre las orejas, la cofia blanca de casada, el chal de lana y un ovillo de algodón
+    c2.fillStyle = '#3e2c22'; c2.beginPath(); c2.arc(cx, cy - 3, 24, Math.PI * 1.02, Math.PI * 1.98); c2.fill();   // el pelo
+    c2.beginPath(); c2.arc(cx - 21, cy + 2, 4.4, 0, 7); c2.fill(); c2.beginPath(); c2.arc(cx + 21, cy + 2, 4.4, 0, 7); c2.fill();   // los rizos
+    c2.fillStyle = '#f8f6f0'; c2.beginPath(); c2.ellipse(cx, cy - 20, 21, 8, 0, Math.PI, 0); c2.fill(); c2.strokeStyle = '#d8d2c4'; c2.lineWidth = 1; c2.beginPath(); c2.ellipse(cx, cy - 20, 21, 8, 0, Math.PI, 0); c2.stroke();   // la cofia
+    c2.fillStyle = '#8a6a7a'; c2.beginPath(); c2.moveTo(cx - 30, 82); c2.quadraticCurveTo(cx, 62, cx + 30, 82); c2.lineTo(cx + 24, 88); c2.quadraticCurveTo(cx, 74, cx - 24, 88); c2.closePath(); c2.fill();   // el chal
+    c2.fillStyle = '#f4f0e4'; c2.beginPath(); c2.arc(cx + 24, 80, 6, 0, 7); c2.fill(); c2.strokeStyle = '#cfc6b0'; c2.lineWidth = 1; for (const a of [0.3, 1.2, 2.1]) { c2.beginPath(); c2.arc(cx + 24, 80, 6, a, a + 1.6); c2.stroke(); }   // el ovillo de algodón
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 10, 4.2, .45, Math.PI - .45); c2.stroke();
+  } else if (k === 'rosette') {                                       // rosette kasthofer (1779-1857): el pelo partido al medio con rizos en las sienes y el moño alto de 1810, el vestido de talle alto y la gorguera blanca; una hoja del paseo en la mano
+    c2.fillStyle = '#5a3a24'; c2.beginPath(); c2.arc(cx, cy - 4, 24, Math.PI * 1.02, Math.PI * 1.98); c2.fill();   // el pelo
+    c2.beginPath(); c2.ellipse(cx, cy - 26, 9, 7, 0, 0, 7); c2.fill();                                            // el moño
+    c2.beginPath(); c2.arc(cx - 21, cy + 1, 4.2, 0, 7); c2.fill(); c2.beginPath(); c2.arc(cx + 21, cy + 1, 4.2, 0, 7); c2.fill();   // los rizos de las sienes
+    c2.fillStyle = '#f4f0e6'; c2.beginPath(); c2.moveTo(cx - 15, 66); c2.quadraticCurveTo(cx, 76, cx + 15, 66); c2.lineTo(cx + 12, 71); c2.quadraticCurveTo(cx, 80, cx - 12, 71); c2.closePath(); c2.fill();   // la gorguera
+    c2.fillStyle = '#6a9a3e'; c2.beginPath(); c2.ellipse(cx + 24, 78, 6, 3, -0.6, 0, 7); c2.fill(); c2.strokeStyle = '#4a7a2a'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(cx + 19, 82); c2.lineTo(cx + 29, 74); c2.stroke();   // la hoja
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 10, 4.2, .45, Math.PI - .45); c2.stroke();
+  } else if (k === 'plautilla') {                                     // plautilla nelli (1524-1588), monja dominica de Santa Catalina de Siena: la toca blanca que enmarca la cara, el velo negro, el hábito blanco bajo la capa negra y un pincel con la punta de bermellón
+    c2.strokeStyle = '#f2eee6'; c2.lineWidth = 6; c2.beginPath(); c2.arc(cx, cy, 25, Math.PI * 0.72, Math.PI * 2.28); c2.stroke();   // la toca blanca
+    c2.strokeStyle = '#1e1a1c'; c2.lineWidth = 8; c2.beginPath(); c2.arc(cx, cy - 1, 31, Math.PI * 0.86, Math.PI * 2.14); c2.stroke();   // el velo negro
+    c2.fillStyle = '#1e1a1c'; c2.fillRect(cx - 35, cy + 4, 8, 34); c2.fillRect(cx + 27, cy + 4, 8, 34);   // el velo que cae sobre los hombros
+    c2.fillStyle = '#f2eee6'; c2.beginPath(); c2.moveTo(cx - 14, 64); c2.quadraticCurveTo(cx, 72, cx + 14, 64); c2.lineTo(cx + 9, 92); c2.lineTo(cx - 9, 92); c2.closePath(); c2.fill();   // la barbilla blanca y el hábito
+    c2.strokeStyle = '#8a6a44'; c2.lineWidth = 2.4; c2.lineCap = 'round'; c2.beginPath(); c2.moveTo(cx + 14, 88); c2.lineTo(cx + 30, 68); c2.stroke();   // el pincel
+    c2.fillStyle = '#c23a2a'; c2.beginPath(); c2.ellipse(cx + 31, 66.5, 2.2, 3.4, 0.7, 0, 7); c2.fill();   // la punta, con bermellón
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 10, 4.2, .45, Math.PI - .45); c2.stroke();
   } else if (k === 'liqingzhao') {                                    // li qingzhao: el pelo negro en un moño alto con su horquilla de jade, la túnica clara de cuello cruzado y un crisantemo amarillo («más delgada que la flor amarilla», escribió)
     c2.fillStyle = '#1e1814'; c2.beginPath(); c2.arc(cx, cy - 5, 24, Math.PI * 0.95, Math.PI * 2.05); c2.fill();   // el pelo
     c2.beginPath(); c2.ellipse(cx, cy - 27, 10, 8, 0, 0, 7); c2.fill();                                // el moño alto
@@ -389,18 +430,68 @@ function drawBusto(c2, k) { // retrato chibi para el medallón (canvas 92×92)
     c2.fillStyle = '#8a6040'; c2.fillRect(cx + 13, 74, 17, 13); c2.fillStyle = '#c9a24a'; c2.fillRect(cx + 15, 76, 13, 9);   // la tablilla de cera
     c2.strokeStyle = '#5a4028'; c2.lineWidth = 1; for (let k2 = 0; k2 < 3; k2++) { c2.beginPath(); c2.moveTo(cx + 16, 78 + k2 * 2.6); c2.lineTo(cx + 27, 78 + k2 * 2.6); c2.stroke(); }
     c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2.2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 9, 6, .3, Math.PI - .3); c2.stroke();
-  } else if (k === 'bello') {                                         // andrés bello: calvo, con el pelo gris a los lados, la levita negra, la corbata blanca y un libro de gramática
-    c2.fillStyle = '#bab4aa'; c2.beginPath(); c2.ellipse(cx - 20, cy + 2, 6, 11, 0.1, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 20, cy + 2, 6, 11, -0.1, 0, 7); c2.fill();
-    c2.fillStyle = '#f4f0e6'; c2.beginPath(); c2.moveTo(cx - 8, 66); c2.lineTo(cx + 8, 66); c2.lineTo(cx, 78); c2.closePath(); c2.fill();   // la corbata blanca
-    c2.fillStyle = '#5a3a24'; c2.fillRect(cx + 12, 76, 18, 13); c2.fillStyle = '#c9a24a'; c2.fillRect(cx + 14, 81, 14, 2);   // la Gramática
-    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.moveTo(cx - 5, cy + 12); c2.lineTo(cx + 5, cy + 12); c2.stroke();
-  } else if (k === 'sarmiento') {                                     // sarmiento: frente ancha, patillas oscuras, ceño fruncido, el poncho sobre los hombros y el silabario
+  } else if (k === 'kergomard') {                                     // pauline kergomard hacia 1889: el pelo oscuro con raya al medio y recogido en un moño, el vestido negro de cuello alto con un cuello de encaje blanco, el broche y su libro, L'Éducation maternelle dans l'école (1886)
+    c2.fillStyle = '#3a2a22'; c2.beginPath(); c2.arc(cx, cy - 4, 23.5, Math.PI * 1.02, Math.PI * 1.98); c2.fill();   // el pelo
+    c2.beginPath(); c2.arc(cx, cy - 27, 8.5, 0, 7); c2.fill();                                                       // el moño
+    c2.strokeStyle = '#e8d8c6'; c2.lineWidth = 1.2; c2.beginPath(); c2.moveTo(cx, cy - 27); c2.lineTo(cx, cy - 14); c2.stroke();   // la raya al medio
+    c2.fillStyle = '#f6f2ea'; c2.beginPath(); c2.moveTo(cx - 14, 64); c2.quadraticCurveTo(cx, 74, cx + 14, 64); c2.lineTo(cx + 11, 69); c2.quadraticCurveTo(cx, 78, cx - 11, 69); c2.closePath(); c2.fill();   // el cuello de encaje
+    c2.fillStyle = '#c9a24a'; c2.beginPath(); c2.arc(cx, 71, 2.4, 0, 7); c2.fill();                                  // el broche
+    c2.fillStyle = '#7a2e2a'; c2.fillRect(cx + 13, 74, 17, 13); c2.fillStyle = '#e8d8b0'; c2.fillRect(cx + 15, 78, 13, 2); c2.fillRect(cx + 15, 82, 9, 1.5);   // su libro
+    c2.strokeStyle = '#b98a6e'; c2.lineWidth = 2; c2.lineCap = 'round'; c2.beginPath(); c2.arc(cx, cy + 10, 4.4, .45, Math.PI - .45); c2.stroke();   // la sonrisa, firme
+  } else if (k === 'brechner') {                                      // miguel brechner hacia 2007: el pelo corto canoso, anteojos y una XO verde y blanca
+    c2.fillStyle = '#b8b8b0'; c2.beginPath(); c2.arc(cx, cy - 8, 22, Math.PI * 1.05, Math.PI * 1.95); c2.fill();
+    c2.strokeStyle = '#2a2a2a'; c2.lineWidth = 1.6; c2.beginPath(); c2.arc(cx - 8, cy + 2, 5, 0, 7); c2.stroke(); c2.beginPath(); c2.arc(cx + 8, cy + 2, 5, 0, 7); c2.stroke();
+    c2.fillStyle = '#7ac85a'; c2.fillRect(cx + 12, 74, 18, 12); c2.fillStyle = '#f4f4f0'; c2.fillRect(cx + 14, 76, 14, 7);   // la XO
+  } else if (k === 'ines') {                                          // inés, la maestra del barrio (inventada), 2020: el pelo atado, el tapabocas bajo el mentón y el celular
+    c2.fillStyle = '#3a2a22'; c2.beginPath(); c2.arc(cx, cy - 6, 23, Math.PI * 1.0, Math.PI * 2.0); c2.fill(); c2.beginPath(); c2.arc(cx + 18, cy - 14, 7, 0, 7); c2.fill();   // el rodete
+    c2.fillStyle = '#a8c8e0'; c2.fillRect(cx - 11, cy + 18, 22, 6);   // el tapabocas bajo el mentón
+    c2.fillStyle = '#2a2a2e'; c2.fillRect(cx + 16, 72, 9, 15); c2.fillStyle = '#7ab8f0'; c2.fillRect(cx + 17, 74, 7, 10);   // el celular
+  } else if (k === 'resnick') {                                       // mitchel resnick hacia 2007: poco pelo, anteojos y un gato en la pantalla
+    c2.fillStyle = '#8a7a6a'; c2.beginPath(); c2.ellipse(cx - 18, cy - 4, 6, 10, 0, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 18, cy - 4, 6, 10, 0, 0, 7); c2.fill();
+    c2.strokeStyle = '#2a2a2a'; c2.lineWidth = 1.6; c2.beginPath(); c2.arc(cx - 8, cy + 2, 5, 0, 7); c2.stroke(); c2.beginPath(); c2.arc(cx + 8, cy + 2, 5, 0, 7); c2.stroke();
+    c2.fillStyle = '#f0a030'; c2.beginPath(); c2.arc(cx + 21, 80, 6, 0, 7); c2.fill();   // el gato de Scratch
+  } else if (k === 'papert') {                                        // seymour papert hacia 1980: la barba entera, el pelo revuelto, los anteojos y su libro
+    c2.fillStyle = '#6a5a4a'; c2.beginPath(); c2.arc(cx, cy - 6, 24, Math.PI * 1.0, Math.PI * 2.0); c2.fill();   // el pelo revuelto
+    c2.beginPath(); c2.moveTo(cx - 18, cy + 4); c2.quadraticCurveTo(cx, cy + 40, cx + 18, cy + 4); c2.quadraticCurveTo(cx, cy + 16, cx - 18, cy + 4); c2.fill();   // la barba
+    c2.strokeStyle = '#2a2a2a'; c2.lineWidth = 1.6; c2.beginPath(); c2.arc(cx - 8, cy + 2, 5, 0, 7); c2.stroke(); c2.beginPath(); c2.arc(cx + 8, cy + 2, 5, 0, 7); c2.stroke();   // los anteojos
+    c2.fillStyle = '#2a4a8a'; c2.fillRect(cx + 13, 72, 17, 14); c2.fillStyle = '#e8d8b0'; c2.fillRect(cx + 15, 76, 12, 2);   // Mindstorms
+  } else if (k === 'solomon') {                                       // cynthia solomon hacia 1975: el pelo oscuro largo y una tortuga de papel
+    c2.fillStyle = '#2a1e18'; c2.beginPath(); c2.arc(cx, cy - 4, 24, Math.PI * 0.95, Math.PI * 2.05); c2.fill(); c2.beginPath(); c2.ellipse(cx - 20, cy + 10, 6, 16, 0.1, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 20, cy + 10, 6, 16, -0.1, 0, 7); c2.fill();
+    c2.fillStyle = '#4a8a4a'; c2.beginPath(); c2.ellipse(cx + 20, 80, 8, 5, 0, 0, 7); c2.fill();   // la tortuga
+  } else if (k === 'freireAn') {                                      // paulo freire hacia 1963: el pelo negro peinado hacia atrás, los anteojos de marco grueso, todavía sin la barba blanca
+    c2.fillStyle = '#2a2420'; c2.beginPath(); c2.arc(cx, cy - 6, 23, Math.PI * 1.05, Math.PI * 1.95); c2.fill();   // el pelo
+    c2.strokeStyle = '#1e1a18'; c2.lineWidth = 2.6; c2.beginPath(); c2.rect(cx - 13, cy - 1, 10, 7); c2.stroke(); c2.beginPath(); c2.rect(cx + 3, cy - 1, 10, 7); c2.stroke(); c2.beginPath(); c2.moveTo(cx - 3, cy + 1); c2.lineTo(cx + 3, cy + 1); c2.stroke();   // los anteojos
+    c2.fillStyle = '#f4f0e6'; c2.fillRect(cx + 13, 74, 15, 12); c2.fillStyle = '#2a2420'; c2.fillRect(cx + 15, 78, 11, 1.6); c2.fillRect(cx + 15, 81, 8, 1.4);   // la ficha con la palabra
+  } else if (k === 'guerra') {                                        // marcos guerra en 1963: estudiante, el pelo corto y la camisa arremangada
+    c2.fillStyle = '#2a2018'; c2.beginPath(); c2.arc(cx, cy - 5, 23, Math.PI * 1.08, Math.PI * 1.92); c2.fill();
+    c2.fillStyle = '#f2ecdc'; c2.beginPath(); c2.moveTo(cx - 12, 66); c2.lineTo(cx, 76); c2.lineTo(cx + 12, 66); c2.closePath(); c2.fill();   // el cuello abierto
+  } else if (k === 'isaacs') {                                        // susan isaacs hacia 1941: el pelo corto y ondulado, canoso, los anteojos redondos y su carpeta
+    c2.fillStyle = '#8a8478'; c2.beginPath(); c2.arc(cx, cy - 5, 24, Math.PI * 1.0, Math.PI * 2.0); c2.fill(); c2.beginPath(); c2.ellipse(cx - 20, cy + 3, 6, 9, 0.2, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 20, cy + 3, 6, 9, -0.2, 0, 7); c2.fill();   // el pelo
+    c2.strokeStyle = '#2a2a2a'; c2.lineWidth = 1.6; c2.beginPath(); c2.arc(cx - 8, cy + 3, 5.5, 0, 7); c2.stroke(); c2.beginPath(); c2.arc(cx + 8, cy + 3, 5.5, 0, 7); c2.stroke(); c2.beginPath(); c2.moveTo(cx - 2.5, cy + 3); c2.lineTo(cx + 2.5, cy + 3); c2.stroke();   // los anteojos
+    c2.fillStyle = '#c8b48a'; c2.fillRect(cx + 12, 72, 18, 15); c2.fillStyle = '#f4f0e6'; for (let k2 = 0; k2 < 3; k2++) c2.fillRect(cx + 14, 75 + k2 * 3.5, 14, 1.6);   // la carpeta con las hojas de los niños
+  } else if (k === 'reading') {                                       // lady reading hacia 1939: el uniforme verde del servicio voluntario, el sombrero de fieltro y su broche
+    c2.fillStyle = '#3a2a22'; c2.beginPath(); c2.arc(cx, cy - 3, 23, Math.PI * 1.05, Math.PI * 1.95); c2.fill();   // el pelo
+    c2.fillStyle = '#2f5a3a'; c2.beginPath(); c2.ellipse(cx, cy - 17, 27, 6, 0, 0, 7); c2.fill(); c2.beginPath(); c2.arc(cx, cy - 19, 16, Math.PI, 0); c2.fill();   // el sombrero
+    c2.fillStyle = '#b8302a'; c2.fillRect(cx - 16, cy - 22, 32, 3);   // la cinta
+    c2.fillStyle = '#e8c45a'; c2.beginPath(); c2.arc(cx - 14, 76, 3, 0, 7); c2.fill();   // el broche del WVS
+  } else if (k === 'tagore') {                                        // rabindranath tagore hacia 1920: el pelo y la barba larga, blancos, y la túnica clara
+    c2.fillStyle = '#f2f0ea'; c2.beginPath(); c2.arc(cx, cy - 4, 24, Math.PI * 0.95, Math.PI * 2.05); c2.fill();   // el pelo blanco, largo
+    c2.beginPath(); c2.ellipse(cx - 21, cy + 8, 6, 15, 0.15, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 21, cy + 8, 6, 15, -0.15, 0, 7); c2.fill();
+    c2.beginPath(); c2.moveTo(cx - 16, cy + 8); c2.quadraticCurveTo(cx, cy + 52, cx + 16, cy + 8); c2.quadraticCurveTo(cx, cy + 18, cx - 16, cy + 8); c2.fill();   // la barba
+    c2.strokeStyle = '#d8d4ca'; c2.lineWidth = 1.2; for (const dx of [-6, 0, 6]) { c2.beginPath(); c2.moveTo(cx + dx, cy + 18); c2.lineTo(cx + dx * 0.7, cy + 38); c2.stroke(); }
+  } else if (k === 'pratima') {                                       // pratima devi hacia 1923: el pelo negro recogido, el sari con borde rojo sobre la cabeza, y un pincel de batik
+    c2.fillStyle = '#1e1a18'; c2.beginPath(); c2.arc(cx, cy - 4, 23.5, Math.PI * 1.02, Math.PI * 1.98); c2.fill();   // el pelo
+    c2.fillStyle = '#f2e6c8'; c2.beginPath(); c2.arc(cx, cy - 6, 27, Math.PI * 0.92, Math.PI * 0.08 + Math.PI * 2, false); c2.lineTo(cx + 25, cy + 20); c2.lineTo(cx + 20, cy + 6); c2.arc(cx, cy - 6, 22, -0.1, Math.PI + 0.1, true); c2.lineTo(cx - 25, cy + 20); c2.closePath(); c2.fill();   // el sari sobre la cabeza
+    c2.strokeStyle = '#a8302a'; c2.lineWidth = 3; c2.beginPath(); c2.arc(cx, cy - 6, 26, Math.PI * 1.05, Math.PI * 1.95); c2.stroke();   // el borde rojo
+    c2.fillStyle = '#a8302a'; c2.beginPath(); c2.arc(cx, cy - 9, 2, 0, 7); c2.fill();   // el bindi
+    c2.strokeStyle = '#6a4a2a'; c2.lineWidth = 2.5; c2.beginPath(); c2.moveTo(cx + 18, 90); c2.lineTo(cx + 30, 70); c2.stroke(); c2.fillStyle = '#2a3a6a'; c2.beginPath(); c2.arc(cx + 30, 69, 3, 0, 7); c2.fill();   // el tjanting, el pincel del batik
+  } else if (k === 'sarmiento') {                                     // sarmiento: frente ancha, patillas oscuras, ceño fruncido, el poncho sobre los hombros y su libro
     c2.fillStyle = '#3a2a1e'; c2.beginPath(); c2.ellipse(cx - 21, cy + 6, 5, 13, 0.15, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 21, cy + 6, 5, 13, -0.15, 0, 7); c2.fill();   // las patillas
     c2.fillStyle = '#3a2a1e'; c2.beginPath(); c2.arc(cx, cy - 10, 20, Math.PI * 1.1, Math.PI * 1.9); c2.fill();   // el pelo alto
     c2.strokeStyle = '#3a2a1e'; c2.lineWidth = 2.4; c2.beginPath(); c2.moveTo(cx - 13, cy - 5); c2.lineTo(cx - 4, cy - 2); c2.moveTo(cx + 4, cy - 2); c2.lineTo(cx + 13, cy - 5); c2.stroke();   // el ceño
     c2.fillStyle = '#8a3a2a'; c2.beginPath(); c2.moveTo(cx - 34, 92); c2.lineTo(cx, 66); c2.lineTo(cx + 34, 92); c2.closePath(); c2.fill();   // el poncho
     c2.fillStyle = '#e8c45a'; for (let k2 = 0; k2 < 4; k2++) c2.fillRect(cx - 22 + k2 * 12, 84, 6, 3);
-    c2.fillStyle = '#efe4c8'; c2.fillRect(cx + 14, 72, 16, 12); c2.fillStyle = '#1e2a3a'; c2.font = 'bold 6px Georgia'; c2.textAlign = 'center'; c2.fillText('ma me', cx + 22, 80);
+    c2.fillStyle = '#3a4a6a'; c2.fillRect(cx + 14, 72, 16, 13); c2.fillStyle = '#e8d8b0'; c2.fillRect(cx + 16, 76, 12, 2); c2.fillRect(cx + 16, 80, 8, 1.5);   // De la educación popular (1849)
   } else if (k === 'blaeu') {                                         // joan blaeu: el pelo largo castaño de los holandeses, bigote y perilla, la gola blanca y un globo
     c2.fillStyle = '#5a3a24'; c2.beginPath(); c2.arc(cx, cy - 4, 24, Math.PI * 0.95, Math.PI * 2.05); c2.fill();
     c2.beginPath(); c2.ellipse(cx - 20, cy + 8, 7, 14, 0.2, 0, 7); c2.fill(); c2.beginPath(); c2.ellipse(cx + 20, cy + 8, 7, 14, -0.2, 0, 7); c2.fill();   // la melena hasta los hombros
@@ -512,13 +603,13 @@ function drawBusto(c2, k) { // retrato chibi para el medallón (canvas 92×92)
 }
 /* En qué épocas se VE cada pensador. Su idea, una vez adoptada, rinde siempre; su figura pertenece a
    su tiempo. Las tres modernas comparten la misma escuela, así que conviven. */
-const PENSADOR_ERAS = { abuela: [1], enheduanna: [2], ptahhotep: [3], socrates: [4], hipatia: [5], quintiliano: [14], hunayn: [6], zhuxi: [15], bloom: [21], neza: [7], abelardo: [8], comenio: [9], sarmiento: [10], dewey: [11, 12, 13], skinner: [12, 13], freire: [13] };
-const LUGAR_PENSADOR = { bloom: [10.4, 12.4], abuela: [7.35, 8.85], enheduanna: [12.0, 5.6], ptahhotep: [13.1, 6.2], socrates: [9.7, 8.9], hipatia: [10.6, 8.4], quintiliano: [13.2, 11.4], zhuxi: [10.3, 15.9], hunayn: [11.85, 10.75], neza: [8.75, 11.25], abelardo: [6.55, 13.15], comenio: [9.75, 12.55], sarmiento: [7.6, 12.42], dewey: [11.3, 9.5], skinner: [19.4, 7.6], freire: [6.35, 12.65] }; // su rincón adoptado (Sócrates, en medio del ágora, donde molesta)
+const PENSADOR_ERAS = { owen: [18], rousseau: [17], vittorino: [16], abuela: [1], enheduanna: [2], ptahhotep: [3], socrates: [4], hipatia: [5], quintiliano: [14], hunayn: [6], zhuxi: [15], bloom: [21], neza: [7], abelardo: [8], comenio: [9], sarmiento: [10], tagore: [11], isaacs: [12], freireAn: [13], papert: [19], resnick: [20], dewey: [99, 12, 13], skinner: [12, 13], freire: [13] };
+const LUGAR_PENSADOR = { owen: [13.4, 11.6], rousseau: [16.2, 11.7], vittorino: [15.6, 14.4], bloom: [10.4, 12.4], abuela: [7.35, 8.85], enheduanna: [12.0, 5.6], ptahhotep: [13.1, 6.2], socrates: [9.7, 8.9], hipatia: [10.6, 8.4], quintiliano: [13.2, 11.4], zhuxi: [10.3, 15.9], hunayn: [11.85, 10.75], neza: [8.75, 11.25], abelardo: [6.55, 13.15], comenio: [9.75, 12.55], sarmiento: [8.4, 15.0], tagore: [9.2, 9.2], isaacs: [11.0, 10.2], freireAn: [9.6, 9.6], papert: [11.0, 10.6], resnick: [15.0, 7.9], dewey: [11.3, 9.5], skinner: [19.4, 7.6], freire: [6.35, 12.65] }; // su rincón adoptado (Sócrates, en medio del ágora, donde molesta)
 function drawPensador(k, x, y, t, sentado) {
   const pos = P(x, y), s = zoom, sway = sentado ? 0 : Math.sin(t * 0.8 + x) * 0.6 * s;
   ellipse({ x: pos.x, y: pos.y }, (sentado ? 7 : 8) * zoom, 3.6 * zoom, sombraHoy);
   g.save(); g.translate(pos.x + sway, pos.y);
-  const traje = { bloom: '#4a5466', abuela: '#8a7055', enheduanna: '#e8dcc0', ptahhotep: '#f2ead2', socrates: '#c9b48a', hipatia: '#3d4a5e', quintiliano: '#ece4d2', zhuxi: '#3e4a56', hunayn: '#2f4a3e', neza: '#2f6f6a', abelardo: '#2a2a34', comenio: '#2a2a2e', sarmiento: '#3a2a22', dewey: '#4a4440', skinner: '#5f7488', freire: '#7a5636' }[k];
+  const traje = { owen: '#2a2e3a', rousseau: '#3a2c34', vittorino: '#2e2a36', bloom: '#4a5466', abuela: '#8a7055', enheduanna: '#e8dcc0', ptahhotep: '#f2ead2', socrates: '#c9b48a', hipatia: '#3d4a5e', quintiliano: '#ece4d2', zhuxi: '#3e4a56', hunayn: '#2f4a3e', neza: '#2f6f6a', abelardo: '#2a2a34', comenio: '#2a2a2e', sarmiento: '#3a2a22', tagore: '#e8e2d4', isaacs: '#4a4a5a', freireAn: '#e8e2d0', papert: '#5a4a3a', resnick: '#3a4a6a', dewey: '#4a4440', skinner: '#5f7488', freire: '#7a5636' }[k];
   if (sentado) { // SENTADA: torso recogido de base ancha, en el idioma de drawSentadito. Nada de escalar la
     g.beginPath();                                     // figura entera: eso aplasta también la cabeza.
     g.moveTo(-6.4 * s, 1.5 * s); g.quadraticCurveTo(-5.6 * s, -7.6 * s, 0, -8.8 * s);
@@ -589,6 +680,13 @@ function drawPensador(k, x, y, t, sentado) {
   } else if (k === 'zhuxi') { // Zhu Xi: el gorro negro de letrado y la barba larga
     g.fillStyle = '#1e1a18'; g.fillRect(-5.4 * s, -29.5 * s, 10.8 * s, 6.4 * s);                    // el gorro
     g.fillStyle = '#8a8478'; g.beginPath(); g.moveTo(-2.6 * s, -17.6 * s); g.quadraticCurveTo(0, -9.5 * s, 2.6 * s, -17.6 * s); g.closePath(); g.fill();   // la barba
+  } else if (k === 'owen') { // Owen: el pelo hacia adelante y el pañuelo blanco al cuello
+    g.fillStyle = '#6a4a2e'; g.beginPath(); g.arc(0, -24 * s, 5.8 * s, Math.PI * 1.05, Math.PI * 1.95); g.fill();
+    g.fillStyle = '#f6f2e8'; g.fillRect(-2.4 * s, -17.6 * s, 4.8 * s, 2.4 * s);
+  } else if (k === 'rousseau') { // Rousseau: el gorro de piel del traje armenio
+    g.fillStyle = '#5a3e26'; g.beginPath(); g.ellipse(0, -27 * s, 5.6 * s, 3.6 * s, 0, Math.PI, 0); g.fill(); g.fillRect(-5.6 * s, -27.4 * s, 11.2 * s, 1.8 * s);
+  } else if (k === 'vittorino') { // Vittorino: el gorro alto y redondo
+    g.fillStyle = '#26222c'; g.fillRect(-5.2 * s, -31 * s, 10.4 * s, 8 * s);                       // el gorro
   }
   // cada pensador tiene su gesto propio
   const cyc = (t % 8) / 8, gesto = smooth((cyc - 0.2) / 0.1) * (1 - smooth((cyc - 0.6) / 0.15));

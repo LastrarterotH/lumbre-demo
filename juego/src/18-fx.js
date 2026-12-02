@@ -136,16 +136,47 @@ function drawLibros(t) {
       g.fillStyle = '#8a6040'; g.fillRect(-7, -9, 14, 9);
       g.fillStyle = '#6a4a2e'; for (let k = 0; k < 3; k++) g.fillRect(-5.8, -7.6 + k * 2.6, 11.6, 0.8);   // los surcos
       g.fillStyle = '#f2eee4'; for (const [cx2, cy2] of [[-4, -7.2], [-2.2, -7.2], [1.6, -4.6], [3.4, -4.6], [-0.6, -2.0], [4.4, -2.0]]) { g.beginPath(); g.arc(cx2, cy2, 0.85, 0, 7); g.fill(); }
+    } else if (S.era === 18) { // en New Lanark el saber es un ovillo de hilo de algodón sobre la tapa gris de un libro de la escuela
+      g.fillStyle = '#4a5562'; g.fillRect(-6.5, -9.5, 13, 9.5);
+      g.fillStyle = '#f2ecd8'; g.fillRect(-5.8, -10.2, 11.6, 1.0);                                    // las hojas
+      g.fillStyle = '#f6f2e6'; g.beginPath(); g.arc(3.2, -11.2, 2.8, 0, 7); g.fill();                 // el ovillo
+      g.strokeStyle = '#cfc6b0'; g.lineWidth = 0.5; g.beginPath(); g.arc(3.2, -11.2, 2.8, 0.4, 2.2); g.stroke(); g.beginPath(); g.arc(3.2, -11.2, 1.6, 2.6, 4.8); g.stroke();
+    } else if (S.era === 17) { // en Yverdon el saber es un cuaderno de lecciones de tapa verde, con una hoja del paseo prensada que asoma
+      g.fillStyle = '#4a6a4a'; g.fillRect(-6.5, -9.5, 13, 9.5);
+      g.fillStyle = '#f2ecd8'; g.fillRect(-5.8, -10.2, 11.6, 1.0);                                    // las hojas del cuaderno
+      g.fillStyle = '#c98a2e'; g.beginPath(); g.ellipse(3.6, -10.6, 2.6, 1.2, -0.4, 0, 7); g.fill();  // la hoja prensada
+      g.strokeStyle = '#e8dcb8'; g.lineWidth = 0.6; g.strokeRect(-4.6, -7.6, 6.4, 4.4);               // la etiqueta
+    } else if (S.era === 16) { // en Florencia el saber es un libro de modelos del taller: la tapa de cuero, la cinta roja y un dibujo a punta de plata asomando
+      g.fillStyle = '#7a4a2a'; g.fillRect(-6.5, -9.5, 13, 9.5);
+      g.fillStyle = '#efe4c8'; g.fillRect(-5.6, -10.3, 11.2, 1.2);                                    // las hojas que asoman
+      g.fillStyle = '#b8342a'; g.fillRect(-0.7, -9.5, 1.4, 9.5);                                       // la cinta
+      g.strokeStyle = '#d8c8a0'; g.lineWidth = 0.6; g.beginPath(); g.arc(-3.2, -5, 1.8, 0, 7); g.stroke();   // el medallón de la tapa
     } else if (S.era === 15) { // en Kaifeng el saber es un libro impreso cosido con hilo: la tapa azul, la etiqueta blanca del título y las puntadas del lomo
       g.fillStyle = '#2f4f7a'; g.fillRect(-6, -9.5, 12, 9.5);
       g.fillStyle = '#f2ecdc'; g.fillRect(1.6, -8.4, 2.6, 6.4);                                       // la etiqueta del título
       g.fillStyle = '#e8e2d2'; for (let k = 0; k < 4; k++) g.fillRect(-5.4, -8.6 + k * 2.4, 1.6, 0.6);   // las puntadas del lomo
-    } else if (S.era === 10) { // en Santiago el saber es una pizarra de piedra con su marco de madera y una sílaba en tiza
-      g.fillStyle = '#8a6040'; g.fillRect(-6.5, -9.5, 13, 9.5);
-      g.fillStyle = '#3a4048'; g.fillRect(-5.3, -8.3, 10.6, 7.1);
-      g.strokeStyle = '#eef0f2'; g.lineWidth = 0.9; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(-3.6, -3.4); g.lineTo(-3.6, -6.6); g.lineTo(-2.4, -4.6); g.lineTo(-1.2, -6.6); g.lineTo(-1.2, -3.4); g.stroke();   // la m
-      g.beginPath(); g.arc(1.6, -4.6, 1.2, 0, 7); g.moveTo(2.8, -4.6); g.lineTo(2.8, -3.4); g.stroke();   // la a
+    } else if (S.era === 20) { // en Montevideo el saber es una señal
+      g.strokeStyle = '#3a7ac8'; g.lineWidth = 2; for (let r = 4; r <= 10; r += 3) { g.beginPath(); g.arc(0, -2, r, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+      g.fillStyle = '#3a7ac8'; g.beginPath(); g.arc(0, -2, 1.8, 0, 7); g.fill();
+    } else if (S.era === 19) { // en el MIT el saber es un disquete
+      g.fillStyle = '#2a2a3a'; g.fillRect(-6, -11, 12, 12);
+      g.fillStyle = '#c8c8d8'; g.fillRect(-3, -11, 6, 4); g.fillStyle = '#f4f0e6'; g.fillRect(-4.5, -5, 9, 5);
+    } else if (S.era === 13) { // en Angicos el saber es una ficha con una palabra partida en sílabas
+      g.fillStyle = '#f4ecd8'; g.fillRect(-7, -9, 14, 9);
+      g.fillStyle = '#5a3a1e'; g.fillRect(-5.6, -6.2, 3, 1.6); g.fillRect(-1.5, -6.2, 3, 1.6); g.fillRect(2.6, -6.2, 3, 1.6);
+    } else if (S.era === 12) { // en Conwy el saber es una carta: el sobre con su sello rojo
+      g.fillStyle = '#f2ecdc'; g.fillRect(-7, -9, 14, 9);
+      g.strokeStyle = '#9a8a6a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-7, -9); g.lineTo(0, -4); g.lineTo(7, -9); g.stroke();
+      g.fillStyle = '#b8302a'; g.beginPath(); g.arc(0, -4.4, 1.6, 0, 7); g.fill();
+    } else if (S.era === 11) { // en Santiniketan el saber es una hoja de chhatim: verde, con su nervadura
+      g.fillStyle = '#4a7a3a'; g.beginPath(); g.ellipse(0, -5, 4.2, 6.8, 0, 0, 7); g.fill();
+      g.strokeStyle = '#a8c88a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0, -11.4); g.lineTo(0, 1.4); for (let k = 0; k < 3; k++) { g.moveTo(0, -8 + k * 2.6); g.lineTo(-2.6, -9.6 + k * 2.6); g.moveTo(0, -8 + k * 2.6); g.lineTo(2.6, -9.6 + k * 2.6); } g.stroke();
+    } else if (S.era === 10) { // en la Exposición de París el saber es un cuaderno escolar abierto: tapa azul, renglones y una plana de caligrafía
+      g.fillStyle = '#3a5a8a'; g.fillRect(-7, -9.8, 14, 9.8);                                          // la tapa
+      g.fillStyle = '#f6f2e6'; g.fillRect(-6.3, -9.1, 6.0, 8.4); g.fillRect(0.3, -9.1, 6.0, 8.4);       // las dos hojas
+      g.strokeStyle = '#9ab0cc'; g.lineWidth = 0.4; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-5.8, -7.4 + k * 1.8); g.lineTo(-0.8, -7.4 + k * 1.8); g.moveTo(0.8, -7.4 + k * 1.8); g.lineTo(5.8, -7.4 + k * 1.8); g.stroke(); }   // los renglones
+      g.strokeStyle = '#2a3a5a'; g.lineWidth = 0.7; g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < 4; k++) { const x = -5.4 + k * 1.2; g.moveTo(x, -6.0); g.quadraticCurveTo(x + 0.6, -7.6, x + 1.0, -6.0); } g.stroke();   // la plana de caligrafía
+      g.strokeStyle = '#a8261e'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(-5.9, -8.6); g.lineTo(-5.9, -1.0); g.stroke();   // el margen rojo
     } else if (S.era === 9) { // en Ámsterdam el saber es un pliego impreso: renglones parejos de tinta negra y la marca roja del impresor
       g.fillStyle = '#f8f4ea'; g.fillRect(-6, -9.5, 12, 9.5);
       g.fillStyle = '#1e1a16'; g.fillRect(-4.6, -8.2, 9.2, 1.6);   // el título en letra gruesa

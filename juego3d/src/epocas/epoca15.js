@@ -336,7 +336,7 @@ export default {
         luzS.intensity = ve ? 1.0 + 0.2 * Math.sin(t * 5) : 0; brasa.scale.setScalar(1 + 0.15 * Math.sin(t * 7));
         if (!ve) return;
         ch.userData.titilar(t);
-        tocable(x, z + 0.4, { k: 'secreto', id: 'elixir', x, y: z }, { rx: 26, ry: 18, dy: 12 });
+        secretoALaVista('elixir'); tocable(x, z + 0.4, { k: 'secreto', id: 'elixir', x, y: z }, { rx: 26, ry: 18, dy: 12 });
       };
     })();
 

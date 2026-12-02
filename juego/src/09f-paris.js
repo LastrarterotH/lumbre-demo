@@ -40,6 +40,9 @@ const TAREAS_PA = {
   leer: { n: 'leer', ic: '📖', dice: 'la lectio: el maestro lee y comenta, los estudiantes escuchan' },
   copiar: { n: 'copiar', ic: '✒️', dice: 'el scriptorium: se copian libros en pergamino' },
   disputar: { n: 'disputar', ic: '⚖️', dice: 'la disputatio: se discute una cuestión, a favor y en contra' },
+  // CANTAR LAS HORAS (revisión de mecánicas, 2026-10-20): lo principal que llamaba la campana del claustro. San Víctor era una casa
+  // de canónigos regulares (Regla de San Agustín y su Liber ordinis): la campana los llamaba al coro ocho veces al día
+  cantar: { n: 'cantar', ic: '🎶', dice: 'las horas: el coro de la abadía canta salmos e himnos, «y que el corazón medite lo que dice la voz»' },
   descansar: { n: 'descansar', ic: '🍷', dice: 'el descanso: la comida, el paseo, el sueño' }
 };
 /* las cuestiones que se disputan (de las que discutían de verdad las escuelas de París; la última, la de Abelardo) */

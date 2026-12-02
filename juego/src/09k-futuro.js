@@ -42,6 +42,15 @@ const DUDAS_FU = [
   { t: 'dato', q: '¿En qué año se imprimió el Orbis Pictus?' }, { t: 'porque', q: '¿Cómo se mide la Tierra con la sombra de un palo?' },
   { t: 'dato', q: '¿Cuál es la capital de Mongolia?' }, { t: 'porque', q: '¿Por qué la sal se disuelve en el agua y el aceite no?' },
   { t: 'dato', q: '¿Cuántas patas tiene una araña?' }, { t: 'porque', q: '¿Por qué los mamuts se extinguieron?' },
+  // 16-31: la misma secuencia de TIPOS que 0-15 (la entrada i+16 es del mismo tipo que la i): ampliar la lista no mueve la economía
+  { t: 'dato', q: '¿Cuántos planetas giran alrededor del Sol?' }, { t: 'porque', q: '¿Por qué la Luna cambia de forma?' },
+  { t: 'dato', q: '¿En qué año llegó el ser humano a la Luna?' }, { t: 'porque', q: '¿Por qué 0,5 y 1/2 son el mismo número?' },
+  { t: 'dato', q: '¿Quién escribió «Don Quijote»?' }, { t: 'porque', q: '¿Por qué cambia el verbo cuando cambia la persona?' },
+  { t: 'dato', q: '¿Cuántas cuerdas tiene un violín?' }, { t: 'porque', q: '¿Por qué suenan distintos un violín y una flauta tocando la misma nota?' },
+  { t: 'dato', q: '¿En qué siglo se inventó la imprenta de tipos móviles en Europa?' }, { t: 'porque', q: '¿Por qué se perdieron tantos libros de la biblioteca de Alejandría?' },
+  { t: 'dato', q: '¿Cómo se llama la escritura de cuña de las tablillas de Sumer?' }, { t: 'porque', q: '¿Por qué aprendemos mejor tocando las cosas, como quería Pestalozzi?' },
+  { t: 'dato', q: '¿En qué país nació Pestalozzi?' }, { t: 'porque', q: '¿Por qué la imprenta cambió tanto la escuela?' },
+  { t: 'dato', q: '¿Cuántos días tiene un año bisiesto?' }, { t: 'porque', q: '¿Por qué los ríos corren hacia el mar?' },
 ];
 /* los estudiantes del valle y los que llegan de lejos (nombres de hoy, de muchas partes; ninguno es una persona real) */
 const ESTUDIANTES_FU = ['Ana', 'Tomás', 'Aiyana', 'Mateo', 'Lucía', 'Kenji', 'Valentina', 'Amaru', 'Sofía', 'Diego', 'Nia', 'Ignacio',

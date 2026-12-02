@@ -27,6 +27,8 @@ import { conActores } from '../piezas.js';
 import { fase, tiene, niv, llave } from '../motor3d.js';
 import * as SE from '../secretos.js';
 import { INVITADOS, fiestaActiva, fiestaRecien, seguirFiesta } from '../fiesta.js';
+import * as ES from '../escenafinal.js';
+import { crearRobot } from '../futuro/robots.js';
 
 /* ---------- dónde está cada cosa ---------- */
 const PIEZA = id => PZ.PIEZAS.find(p => p.id === id);
@@ -111,7 +113,7 @@ export default {
     const aldeanos = mo.paseantes(10, { opciones: i => gente(i + 5), inicio: i => ({ x: 10.5 + (i % 4) * 0.5, z: 11.0 + Math.floor(i / 4) * 0.5 }), semilla: 2121 });
     aldeanos.lista.forEach((a, i) => { a.p.e.estilo = i % 3; });   // cómo bailan en la fiesta del final
     const anilloPatio = SE.ondas(2, 0.6, '#9fdcff'); anilloPatio.position.set(L.FOGON.x + 1.0, 0.02, L.FOGON.y + 1.0); dyn.add(anilloPatio);
-    let bAntes = -1, bCamino = null, bT0 = -99;
+    let bAntes = -1, bCamino = null, bT0 = -99, nieblaRoja = 0;
 
     /* ---------- por dónde se camina: lo libre del valle; la laguna, la cueva, las casas, el fogón, la niebla y las piezas no ---------- */
     let claveObst = '', patio = [], claro = [], fuegoRonda = [];
@@ -236,6 +238,8 @@ export default {
     /* ---------- LA FIESTA DEL FINAL (fiesta.js): los de todas las épocas llegan caminando y bailan alrededor de la escuela,
        del lado de la cámara, por fuera del anillo; la gente del valle baila en el patio, junto al fuego y la Abuela ---------- */
     let invitados = null, pistas = [];
+    const qsInv = new URLSearchParams(location.search), nInv = qsInv.has('lab') && qsInv.has('invitados') ? +qsInv.get('invitados') : null;   // QA del laboratorio: medir la fiesta con menos invitados
+    const LISTA_INV = nInv !== null ? INVITADOS.filter((_, i) => i % 2 === 0 || nInv > INVITADOS.length / 2).slice(0, nInv) : INVITADOS;
     function pistaBaile() {   // el prado del lado de la cámara, por fuera del anillo, repartidos (no un racimo en la entrada)
       const usados = [...patio, ...claro, { x: LUGAR_BLOOM_FU.x, z: LUGAR_BLOOM_FU.y }], cand = [], c = L.FOGON, a0 = Math.PI / 4;
       for (let x = 3.2; x < 17.3; x += 0.25) for (let z = 3.2; z < 17.3; z += 0.25) {
@@ -247,14 +251,15 @@ export default {
       }
       cand.sort((u, v) => u.d - v.d);
       const elegidos = [];
-      for (const q of cand) { if (elegidos.length >= INVITADOS.length) break; if (elegidos.some(u => Math.hypot(u.x - q.x, u.z - q.z) < 0.6)) continue; elegidos.push(q); }
+      for (const q of cand) { if (elegidos.length >= LISTA_INV.length) break; if (elegidos.some(u => Math.hypot(u.x - q.x, u.z - q.z) < 0.6)) continue; elegidos.push(q); }
       return elegidos.map(q => ({ ...q, clave: q.x.toFixed(2) + ',' + q.z.toFixed(2) }));
     }
     function armarInvitados() {
       pistas = pistaBaile();
       const entran = nacimientosVivos && fiestaRecien();
-      invitados = INVITADOS.map((op, i) => {
+      invitados = LISTA_INV.map((op, i) => {
         const p = persona(op, { pose: 'quieto', estilo: (i + 1) % 3 }), s = pistas[i];
+        if (op.adorno) op.adorno(K, p);   // lo que cada mundo cuelga y hornea en la malla (fiesta.js): el sombrero, la moña
         const v = { p, x: s ? s.x : L.FOGON.x, z: s ? s.z : L.FOGON.y, cola: [], clave: null, alfa: entran ? 0 : 1, espera: entran ? 0.15 * i : 0, vel: 0.85 + (i % 4) * 0.06 };
         if (s && entran) {   // llegan desde más allá, por el mismo rumbo, y entran apareciendo
           const ax = s.x - L.FOGON.x, az = s.z - L.FOGON.y, D = Math.hypot(ax, az) || 1;
@@ -263,8 +268,9 @@ export default {
         p.obj.position.set(v.x, 0, v.z); opacidad(p.obj, v.alfa);
         return v;
       });
+      if (new URLSearchParams(location.search).has('lab')) window.__fiesta = () => ({ lista: LISTA_INV.length, pistas: pistas.length, visibles: invitados.filter(v => v.p.obj.visible).length, bailan: invitados.filter(v => v.p.e.pose === 'bailar').length, sitios: pistas.map(q => [+q.x.toFixed(2), +q.z.toFixed(2)]) });   // QA del laboratorio
     }
-    function bailan(t, dt, fiesta) {
+    function bailan(t, dt, fiesta, susto, miraS) {
       if (!fiesta) { if (invitados) invitados.forEach(v => ver(v.p, false)); return; }
       if (!invitados) armarInvitados();
       invitados.forEach((v, i) => {
@@ -277,6 +283,8 @@ export default {
           const d = v.cola[0], dx = d.x - v.x, dz = d.z - v.z, D = Math.hypot(dx, dz);
           if (D < 0.05) v.cola.shift(); else { const k = Math.min(D, v.vel * dt); v.x += dx / D * k; v.z += dz / D * k; }
           ubicar(v.p, v.x, v.z, { x: v.x + dx, y: v.z + dz }); v.p.e.pose = 'andar';
+        } else if (susto) {   // la escena de después (escenafinal.js): todos quietos, mirando lo que baja de la niebla, y temblando un poco
+          ubicar(v.p, s.x + (sinTemblor ? 0 : 0.012 * Math.sin(performance.now() * 0.037 + i * 1.7)), s.z, miraS); v.p.e.pose = 'quieto';   // el temblor va con el reloj de la pared (el ×5 no lo apura) y no va con movimiento reducido
         } else {
           ubicar(v.p, s.x, s.z, { x: s.x + 1, y: s.z + 1 }); v.p.obj.rotation.y += 0.45 * Math.sin(t * 1.1 + i);   // de frente a quien mira la fiesta, girando un poco
           v.p.e.pose = 'bailar';
@@ -284,6 +292,74 @@ export default {
         animar(v.p, t, dt);
       });
     }
+
+    /* ---------- UNA ESCENA MÁS (escenafinal.js): tres robots suben al tablero por detrás de la niebla del fondo, bajan en fila y
+       rodean la escuela por la izquierda. Los dos chicos van adelante y siguen hasta el prado del frente (detrás del tramo alto
+       de la escuela no se veían al sentarse); el grande, el último de la fila, se queda asomado al patio y pide el cuento.
+       Después siguen en la fiesta. Todo sale del reloj de la escena (dónde va cada uno a cada segundo): saltarla o repetirla no
+       deja nada a medias ---------- */
+    const RUTA_R = [[5.3, 0.9], [5.3, 2.4], [5.3, 4.0], [4.9, 5.4], [4.0, 6.9], [3.55, 8.2]];
+    const ROBOTS = [
+      { alto: 2.4, ruta: [...RUTA_R, [3.55, 9.35]], espera: 2.6, cadencia: 1.4 },
+      { alto: 1.8, ruta: [...RUTA_R, [3.5, 9.6], [3.95, 11.05]], espera: 1.3, cadencia: 1.8 },
+      { alto: 1.6, ruta: [...RUTA_R, [3.5, 9.6], [3.85, 11.0], [4.5, 12.3]], espera: 0, cadencia: 2.0 },
+    ];
+    const SUBE_R = 1.5;   // el tramo en que suben al tablero desde más allá del borde, tapados por la niebla
+    const largoRuta = r => r.slice(1).reduce((u, q, i) => u + Math.hypot(q[0] - r[i][0], q[1] - r[i][1]), 0);
+    function enRuta(r, d) {   // el punto a la distancia d de la ruta y hacia dónde va
+      for (let i = 1; i < r.length; i++) {
+        const dx = r[i][0] - r[i - 1][0], dz = r[i][1] - r[i - 1][1], D = Math.hypot(dx, dz);
+        if (d <= D || i === r.length - 1) { const k = Math.min(1, d / D); return { x: r[i - 1][0] + dx * k, z: r[i - 1][1] + dz * k, ry: Math.atan2(dx, dz) }; }
+        d -= D;
+      }
+    }
+    let robots = null, rAntes = 0, rFiesta = 0;
+    const sinTemblor = typeof MOV_REDUCIDO !== 'undefined' && MOV_REDUCIDO;
+    /* lo que la escena pregunta cada cuadro, en objetos que se reusan (no se crea nada por cuadro) */
+    const GRANDE = { x: 0, z: 0, alto: 0 }, MIRA_S = { x: RUTA_R[2][0], y: RUTA_R[2][1] }, QUIEN = { grande: null, abuela: { x: L.FOGON.x - 0.55, z: L.FOGON.y - 0.55, alto: 0.6 } };
+    function losRobots(fiesta) {
+      const ts = ES.tiempo(), estan = fiesta && (ts >= 0 || ES.vista()), ahora = performance.now() / 1000;
+      if (fiesta && !rFiesta) rFiesta = ahora;
+      /* se arman escondidos a los 3 s de fiesta, lejos del estallido de la chaya y de la entrada de las franjas (armarlos en el
+         primer cuadro de la escena era un tirón en el celular) */
+      if (!robots && fiesta && (estan || ahora - rFiesta > 3)) {
+        const vel = Math.max(...ROBOTS.map(d => largoRuta(d.ruta) / (ES.T.llegan - ES.T.salen - d.espera)));   // el mismo paso para los tres: el que más tarda llega justo a tiempo
+        robots = ROBOTS.map((d, i) => {
+          const r = crearRobot(K, { alto: d.alto }); r.e.estilo = i; r.e.cadencia = d.cadencia; r.e.ojos = 1; r.obj.visible = false; dyn.add(r.obj);
+          return { ...d, r, largo: largoRuta(d.ruta), vel, pis: 0, estaba: false, ficha: { k: 'robot', i }, area: { rx: 9 * d.alto, ry: 19 * d.alto, dy: 19 * d.alto } };
+        });
+      }
+      if (!estan) { if (robots) robots.forEach(q => { q.r.obj.visible = false; q.estaba = false; }); return null; }
+      const dtr = Math.min(0.1, ahora - (rAntes || ahora)); rAntes = ahora;   // el reloj de la pared, como la escena
+      robots.forEach((q, i) => {
+        const e = q.r.e, o = q.r.obj, fin = q.ruta[q.ruta.length - 1];
+        const alFuego = Math.atan2(L.FOGON.x - fin[0], L.FOGON.y - fin[1]);
+        let pose = 'bailar', ojos = 1, x = fin[0], z = fin[1], ry = i === 0 ? alFuego : Math.PI / 4, y = 0, ve = true;   // en el baile, los del prado miran a quien mira la fiesta, como los invitados
+        if (ts >= 0) {
+          const d = (ts - ES.T.salen - q.espera) * q.vel;
+          if (d < 0) ve = false;
+          else if (d < q.largo) { const p = enRuta(q.ruta, d); x = p.x; z = p.z; ry = p.ry; y = -q.alto * 1.05 * (1 - Math.min(1, d / SUBE_R)); pose = 'andar'; ojos = 0; }
+          else if (ts < ES.T.pide) { pose = 'quieto'; ojos = 0; ry = alFuego; }
+          else if (ts < ES.T.sientan) { pose = i === 0 ? 'mano' : 'quieto'; ojos = i === 0 ? 1 : 0; ry = alFuego; }   // el grande pide la palabra, y los ojos se le ponen del azul de la chispa
+          else if (ts < ES.T.baile) { pose = 'sentado'; ojos = 1; ry = alFuego; }
+        }
+        o.visible = ve;
+        if (!ve) { q.estaba = false; q.pis = e.pisadas; e.ojos = 0; return; }
+        let da = ry - o.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
+        o.rotation.y = q.estaba ? o.rotation.y + da * Math.min(1, dtr * 6) : ry;   // al llegar se vuelven hacia el fuego, sin saltar
+        o.position.set(x, y, z);
+        e.pose = pose; e.ojos += (ojos - e.ojos) * Math.min(1, dtr * 2.2);
+        q.r.animar(ahora, dtr);
+        if (e.pisadas !== q.pis) { q.pis = e.pisadas; if (pose === 'andar' && y > -0.3) ES.pisada(i); }
+        if (ts < 0) tocable(x, z, q.ficha, q.area);   // en la fiesta, tocarlos repite la pregunta
+        q.estaba = true; q.x = x; q.z = z; q.sentado = pose === 'sentado' || pose === 'mano';
+      });
+      const g = robots[0];
+      if (!g.estaba) return null;
+      GRANDE.x = g.x; GRANDE.z = g.z; GRANDE.alto = g.alto * (g.sentado ? 0.71 : 1);   // sentado, el de lata queda en 0,71 de su alto
+      return GRANDE;
+    }
+    if (new URLSearchParams(location.search).has('lab')) window.__robots = () => robots && robots.map(q => ({ ve: q.r.obj.visible, pose: q.r.e.pose, ojos: +q.r.e.ojos.toFixed(2), x: +(q.x || 0).toFixed(2), z: +(q.z || 0).toFixed(2), y: +q.r.obj.position.y.toFixed(2) }));   // QA del laboratorio
 
     /* ---------- EL SECRETO DE LA ÉPOCA: el Ars Magna de Ramon Llull. Las noches de invierno, en la boca de la cueva pintada,
        un viejo de túnica gira tres discos de papel con las letras de las ideas: la máquina de encontrar todas las verdades ---------- */
@@ -299,7 +375,7 @@ export default {
         luzS.intensity = ve ? 1.1 + 0.2 * Math.sin(t * 5) : 0;
         if (!ve) return;
         g.userData.girar(t); ch.userData.titilar(t);
-        tocable(x, z + 0.2, { k: 'secreto', id: 'ars', x, y: z }, { rx: 26, ry: 18, dy: 14 });
+        secretoALaVista('ars'); tocable(x, z + 0.2, { k: 'secreto', id: 'ars', x, y: z }, { rx: 26, ry: 18, dy: 14 });
       };
     })();
 
@@ -307,6 +383,11 @@ export default {
     function sincronizar(t, dt) {
       const e21 = S.era === 21, luz = luzDia(), noche = nocheCasa(), deNoche = noche > 0.5, oscuro = luz < 0.5;
       const fiesta = e21 && fiestaActiva();   // el viaje terminó: todos bailan (fiesta.js)
+      /* la escena de después (escenafinal.js): mientras los robots bajan, la fiesta se detiene a mirarlos; la Abuela sigue dando palmas */
+      const tsE = fiesta ? ES.tiempo() : -1, susto = tsE >= ES.T.quietos && tsE < ES.T.baile, cuenta = tsE >= ES.T.abuela && tsE < ES.T.baile;
+      const grande = losRobots(fiesta), miraS = MIRA_S;
+      if (grande) { MIRA_S.x = grande.x; MIRA_S.y = grande.z; }
+      QUIEN.grande = grande; if (fiesta) ES.latir(QUIEN);
       vestir();
       const lk = Math.max(0, Math.min(1, (0.55 - luz) / 0.25));
       luciernagas.userData.k = estacion().i === 1 ? lk * lk * (3 - 2 * lk) * 0.3 : 0; luciernagas.visible = luciernagas.userData.k > 0.01;
@@ -326,14 +407,15 @@ export default {
 
       // --- la niebla: lo que no sabemos se aclara un poco con cada hito de la época, y respira ---
       if (matNiebla) matNiebla.opacity = (0.52 - 0.04 * Math.min(5, S.hitosEra || 0)) * (0.92 + 0.08 * Math.sin(t * 0.4));
+      if (matNiebla && ES.cieloRojo() !== nieblaRoja) { nieblaRoja = ES.cieloRojo(); matNiebla.color.set(mezcla('#f7f6f2', '#d9887a', nieblaRoja)); }   // bajo el cielo rojo de la escena, la niebla también
       niebla.position.x = 0.06 * Math.sin(t * 0.07); niebla.position.z = 0.05 * Math.cos(t * 0.05);
 
       // --- las maestras y los maestros: cada uno con su saber; de noche, a casa (salvo la del patio, con el fuego) ---
       guias.forEach((p, i) => {
         const tec = 87 + i, abierta = e21 && tiene(tec) && fase(tec) === 'meseta' && (i === 0 || i < S.docentes + 2);
         if (!ver(p, abierta && (fiesta || !deNoche || (i === 0 && !(S.ganadoFu && deNoche))))) return;   // en la noche del final, la maestra del patio deja el fuego a la Abuela; en la fiesta, todos
-        const m = MAESTROS[i], c = ANCLA[tec]; ubicar(p, m.x, m.y, i === 0 ? { x: L.FOGON.x, y: L.FOGON.y } : { x: c.x + 0.6, y: c.y + 0.6 });
-        p.e.pose = fiesta ? 'bailar' : deNoche ? 'quieto' : 'narrar'; p.e.estilo = i % 3; animar(p, t, dt); tocP(m.x, m.y, { k: 'docente', i }, p);
+        const m = MAESTROS[i], c = ANCLA[tec]; ubicar(p, m.x, m.y, susto ? miraS : i === 0 ? { x: L.FOGON.x, y: L.FOGON.y } : { x: c.x + 0.6, y: c.y + 0.6 });
+        p.e.pose = susto ? 'quieto' : fiesta ? 'bailar' : deNoche ? 'quieto' : 'narrar'; p.e.estilo = i % 3; animar(p, t, dt); tocP(m.x, m.y, { k: 'docente', i }, p);
       });
       // --- los que preguntan, los que piensan y los que se van con su «!» ---
       preguntan(t, dt, e21, deNoche);
@@ -343,8 +425,8 @@ export default {
       // --- la gente del valle: pasea de día; en la noche del final, todos se sientan alrededor del fuego con la Abuela ---
       const final = e21 && S.ganadoFu && (deNoche || fiesta);   // en la fiesta, de día también
       const vis = final ? Math.min(10, fuegoRonda.length) : deNoche ? 0 : Math.min(10, Math.max(4, Math.round((S.alumnos || 0) / 10)));
-      aldeanos.paso(t, dt, vis, { asiento: final ? i => fuegoRonda[i] ? fiesta ? { ...fuegoRonda[i], pose: 'bailar', mira: { x: fuegoRonda[i].x + 1, y: fuegoRonda[i].z + 1 } } : { ...fuegoRonda[i], pose: 'suelo' } : null : () => null, mira: { x: L.FOGON.x, y: L.FOGON.y } }, a => ({ k: 'alumno', i: a.i + 4 }));
-      if (ver(abuela, final)) { ubicar(abuela, L.FOGON.x - 0.55, L.FOGON.y - 0.55, { x: L.FOGON.x, y: L.FOGON.y }); abuela.e.pose = fiesta ? 'palmasSentada' : 'narrarSentada'; animar(abuela, t, dt); tocP(L.FOGON.x - 0.55, L.FOGON.y - 0.55, { k: 'pensador', id: 'abuela' }, abuela); }
+      aldeanos.paso(t, dt, vis, { asiento: final ? i => fuegoRonda[i] ? fiesta ? { ...fuegoRonda[i], pose: susto ? 'quieto' : 'bailar', mira: susto ? miraS : { x: fuegoRonda[i].x + 1, y: fuegoRonda[i].z + 1 } } : { ...fuegoRonda[i], pose: 'suelo' } : null : () => null, mira: { x: L.FOGON.x, y: L.FOGON.y } }, a => ({ k: 'alumno', i: a.i + 4 }));
+      if (ver(abuela, final)) { ubicar(abuela, L.FOGON.x - 0.55, L.FOGON.y - 0.55, { x: L.FOGON.x, y: L.FOGON.y }); abuela.e.pose = fiesta && !cuenta ? 'palmasSentada' : 'narrarSentada'; animar(abuela, t, dt); tocP(L.FOGON.x - 0.55, L.FOGON.y - 0.55, { k: 'pensador', id: 'abuela' }, abuela); }
 
       // --- Bloom: baja del bus en la parada, espera y, recibido, se queda junto al claro de las preguntas ---
       const estB = e21 ? estadoPensador('bloom') : 0;
@@ -359,7 +441,7 @@ export default {
           px = LUGAR_BLOOM_FU.x; pz = LUGAR_BLOOM_FU.y; mira = { x: L.TUTOR.x, y: L.TUTOR.y };
           if (bCamino) { const c = bCamino, d = c.cola[0]; if (!d) bCamino = null; else { const dx = d.x - c.x, dz = d.z - c.z, D = Math.hypot(dx, dz); if (D < 0.05) c.cola.shift(); else { const s = Math.min(D, 0.55 * dt); c.x += dx / D * s; c.z += dz / D * s; } px = c.x; pz = c.z; anda = true; mira = { x: px + dx, y: pz + dz }; } }
         }
-        ubicar(bloom, px, pz, mira); bloom.e.pose = anda ? 'andar' : fiesta && estB === 2 ? 'bailar' : estB === 2 ? 'narrar' : 'quieto'; animar(bloom, t, dt);
+        ubicar(bloom, px, pz, mira); bloom.e.pose = anda ? 'andar' : susto ? 'quieto' : fiesta && estB === 2 ? 'bailar' : estB === 2 ? 'narrar' : 'quieto'; animar(bloom, t, dt);
         tocP(px, pz, { k: 'pensador', id: 'bloom' }, bloom);
       }
 
@@ -373,7 +455,7 @@ export default {
       luzBiblio.intensity = tiene(90) ? n1 * 1.8 * (0.92 + 0.08 * Math.sin(t * 5)) : 0;
       luzFaro.intensity = tiene(92) && niv(92) >= 3 ? n1 * 2.4 : 0;
 
-      bailan(t, dt, fiesta); if (fiesta) seguirFiesta();
+      bailan(t, dt, fiesta, susto, miraS); if (fiesta && tsE < 0) seguirFiesta();
       secretoArs(t, dt, luz, e21);
       mo.luces(t);
       vivos.forEach(f => f(t, dt));

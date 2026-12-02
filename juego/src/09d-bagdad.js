@@ -55,7 +55,7 @@ const OBRAS_BA = [
   { a: 'Aristóteles', o: 'las Categorías', l: 'griego', t: 'ΚΑΤΗΓΟΡΙΑΙ', ar: 'كتاب المقولات', g: 'filo' },
   { a: 'Brahmagupta', o: 'el Sindhind', l: 'sanscrito', t: 'ब्राह्मस्फुटसिद्धान्त', ar: 'السند هند', g: 'mat' },
   { a: 'Hipócrates', o: 'los Aforismos', l: 'griego', t: 'ΑΦΟΡΙΣΜΟΙ', ar: 'كتاب الفصول', g: 'med' },
-  { a: 'Ibn al-Muqaffa', o: 'Kalila y Dimna', l: 'persa', t: 'Kalīlag ud Dimnag', ar: 'كليلة ودمنة', g: 'letras' },
+  { a: 'Doroteo de Sidón', o: 'el libro de los cinco', l: 'persa', t: 'Dōrōtheos (pahlavi)', ar: 'كتاب دوروثيوس', g: 'mat' },   // traducido hacia el 800 por al-Ṭabarī (Pingree, 1976); Kalila y Dimna se tradujo antes de que existiera Bagdad
   { a: 'Ptolomeo', o: 'el Almagesto', l: 'griego', t: 'ΜΑΘΗΜΑΤΙΚΗ ΣΥΝΤΑΞΙΣ', ar: 'المجسطي', g: 'mat' },
   { a: 'Porfirio', o: 'la Isagoge, en siríaco', l: 'siriaco', t: 'Eisagōgē (siríaco)', ar: 'إيساغوجي', g: 'filo' },
   { a: 'Charaka', o: 'el libro de Charaka', l: 'sanscrito', t: 'चरकसंहिता', ar: 'كتاب جرك', g: 'med' },

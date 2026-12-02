@@ -54,8 +54,8 @@ export function crearMotor3D(K, op = {}) {
   function liberar(obj) {
     obj.traverse(o => {
       if (o.isSkinnedMesh && !o.userData.tinta) o.skeleton.dispose();
-      if (o.geometry?.userData.propia) o.geometry.dispose();
-      const m = o.material; if (m && m.map?.userData.propia) { m.map.dispose(); m.dispose(); }
+      if (o.geometry?.userData?.propia) o.geometry.dispose();
+      const m = o.material; if (m && m.map?.userData?.propia) { m.map.dispose(); m.dispose(); }
     });
   }
   function animarRanuras(t, dt) {
@@ -159,16 +159,21 @@ export function crearMotor3D(K, op = {}) {
     const aro = new THREE.Mesh(GEO_ARO, MAT_ARO); aro.rotation.x = -Math.PI / 2; aro.position.y = 0.011; g.add(aro);
     dyn.add(g); return g;
   }
+  /* una época con relieve (Yverdon: la colina) da la altura del suelo: la luz se posa SOBRE él y se toca donde se ve (a y = 0 se enterraba en
+     la colina, y el toque, que el 2D calcula sobre el plano, caía debajo de la luz: 5 toques seguidos sin recoger, 2026-10-22) */
+  let alturaLuces = null;
   function luces(t) {
     const vistos = new Set();
     for (const n of colectibles) {
       vistos.add(n);
       let g = nodos.get(n); if (!g) { g = modeloLuz(n); nodos.set(n, g); }
+      const h = alturaLuces ? Math.max(0, alturaLuces(n.x, n.y)) : 0; g.position.y = h;
       const age = t - n.born, vida = n.mat ? 30 : 13, fade = age < 0.3 ? age / 0.3 : (age > vida - 2 ? Math.max(0, (vida - age) / 2) : 1);
       g.scale.setScalar(Math.max(0.01, fade));
       if (g.userData.chispa) { g.userData.chispa.position.y = 0.45 + 0.08 * Math.sin(t * 2.3); g.userData.chispa.rotation.y = t * 1.5; }
       g.userData.halo.material.opacity = 0.25 + 0.15 * Math.sin(t * 4.5 + n.x);
-      tocable(n.x, n.y, { k: 'colectible', node: n });
+      const sube = h * Z2D / (2 * T2Y);                // h unidades 3D = h·Z2D px del 2D: el mismo punto, más arriba en pantalla
+      tocable(n.x - sube, n.y - sube, { k: 'colectible', node: n });
     }
     for (const [n, g] of nodos) if (!vistos.has(n)) { dyn.remove(g); g.userData.halo.material.dispose(); nodos.delete(n); }
   }
@@ -206,5 +211,6 @@ export function crearMotor3D(K, op = {}) {
     retratos, tocP,
     caminos, rehacerCaminos, paseantes,
     luces, estacionHoy, desarmar,
+    set alturaLuces(f) { alturaLuces = f; },
   };
 }
